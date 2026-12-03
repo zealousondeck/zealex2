@@ -22,11 +22,12 @@ import {
   CreditCard,
   Smartphone,
   ReceiptText,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { BottomNav } from "@/components/dashboard/BottomNav";
-import { ThemeToggle } from "@/components/dashboard/ThemeToggle";
-import { ThemeProvider } from "@/lib/theme";
+import { ThemeProvider, useTheme } from "@/lib/theme";
 import { useNotifications, useRealtimeSync } from "@/lib/dashboard-data";
 import { useIsAdmin } from "@/lib/roles";
 import { supabase } from "@/integrations/supabase/client";
@@ -97,6 +98,8 @@ function DashboardLayout() {
 }
 
 function DashboardInner() {
+  const { theme, toggleTheme } = useTheme();
+
   useRealtimeSync();
 
   const navigate = useNavigate();
@@ -279,7 +282,6 @@ function DashboardInner() {
                 </span>
               )}
             </Link>
-            <ThemeToggle className="hidden h-10 w-10 rounded-full border-0 bg-transparent shadow-none hover:bg-secondary lg:grid" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -303,6 +305,10 @@ function DashboardInner() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleSignOut()} className="rounded-lg px-3 py-2.5 text-destructive focus:bg-destructive/10 focus:text-destructive">
                   <LogOut className="h-4 w-4" />Sign out
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={toggleTheme} className="rounded-lg px-3 py-2.5">
+                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  {theme === "dark" ? "Use light mode" : "Use dark mode"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -422,20 +428,7 @@ function DashboardInner() {
               )}
             </div>
           </div>
-          <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-            <span className="text-sm font-semibold text-muted-foreground">Theme</span>
-            <ThemeToggle className="rounded-full border-0 bg-transparent shadow-none hover:bg-secondary" />
-          </div>
-          <div className="shrink-0 px-4 pb-4">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full justify-start gap-3 rounded-xl"
-              onClick={() => void handleSignOut()}
-            >
-              <LogOut className="h-5 w-5" />Logout
-            </Button>
-          </div>
+          <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" />
         </nav>
       </div>
 

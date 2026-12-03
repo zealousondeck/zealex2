@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 import { listGiftCardCatalog, listGiftCardRates, submitGiftCardSell } from "@/lib/sogo/gift-cards";
 
 const searchSchema = z.object({
-  tab: z.enum(["sell", "buy"]).catch("sell"),
+  tab: z.enum(["sell"]).catch("sell"),
 });
 
 export const Route = createFileRoute("/_authenticated/dashboard/exchange")({
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/exchange")({
   component: ExchangePage,
 });
 
-type TradeMode = "sell" | "buy";
+type TradeMode = "sell";
 
 type GiftCardOption = {
   brand: string;
@@ -67,7 +67,6 @@ type RecentGiftCardTrade = {
 
 const tradeModes: { id: TradeMode; label: string }[] = [
   { id: "sell", label: "Sell Gift Card" },
-  { id: "buy", label: "Buy Gift Card" },
 ];
 
 function ExchangePage() {
@@ -103,7 +102,7 @@ function ExchangePage() {
         }))
       : giftCards;
 
-  const [mode, setMode] = useState<TradeMode>(tab);
+  const mode: TradeMode = "sell";
   const [brand, setBrand] = useState<string>(catalogCards[0]?.brand ?? giftCards[0].brand);
   const [amount, setAmount] = useState("100");
   const [cardType, setCardType] = useState("Physical");
@@ -147,12 +146,6 @@ function ExchangePage() {
       0,
   );
   const estimatedValue = numericAmount * rate;
-
-  function switchMode(next: TradeMode) {
-    setMode(next);
-    setBrand(catalogCards[0]?.brand ?? giftCards[0].brand);
-    navigate({ search: { tab: next }, replace: true });
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -334,7 +327,7 @@ function ExchangePage() {
             <CardContent className="p-4 md:p-5">
               <Tabs
                 value={mode}
-                onValueChange={(value) => switchMode(value as TradeMode)}
+                onValueChange={() => undefined}
                 className="space-y-5"
               >
                 <TabsList className="grid h-auto w-full grid-cols-2 items-stretch gap-1 rounded-2xl bg-secondary p-1">
@@ -513,81 +506,13 @@ function ExchangePage() {
                     </div>
                   )}
                 </TabsContent>
-
-                <TabsContent value="buy" className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="buy-brand">Select gift card brand</Label>
-                    <Select value={brand} onValueChange={setBrand}>
-                      <SelectTrigger id="buy-brand" className="h-12 rounded-xl">
-                        <SelectValue placeholder="Choose a card" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {giftCards.map((card) => (
-                          <SelectItem key={card.brand} value={card.brand}>
-                            {card.brand} · {card.currency}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="buy-value">Denomination</Label>
-                      <Input
-                        id="buy-value"
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="any"
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                        placeholder="100"
-                        className="h-12 rounded-xl"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="buy-currency">Currency</Label>
-                      <Select value={selectedCard.currency} defaultValue={selectedCard.currency}>
-                        <SelectTrigger id="buy-currency" className="h-12 rounded-xl">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={selectedCard.currency}>
-                            {selectedCard.currency}
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-secondary/40 p-4">
-                    <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      <span>Availability</span>
-                      <span>Updated live</span>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          {selectedCard.brand}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{selectedCard.category}</p>
-                      </div>
-                      <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-bold text-foreground">
-                        {selectedCard.change24h >= 0 ? "+" : ""}
-                        {selectedCard.change24h}%
-                      </span>
-                    </div>
-                  </div>
-                </TabsContent>
               </Tabs>
 
               <div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">Rate summary</span>
                   <span className="text-xs font-medium text-muted-foreground">
-                    {mode === "sell" ? "Payout preview" : "Estimated spend"}
+                    Payout preview
                   </span>
                 </div>
 
@@ -608,7 +533,7 @@ function ExchangePage() {
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                     <span className="text-muted-foreground">
-                      {mode === "sell" ? "Estimated payout" : "Estimated total"}
+                      Estimated payout
                     </span>
                     <span className="text-lg font-extrabold text-gold">
                       {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
@@ -631,7 +556,7 @@ function ExchangePage() {
                   </>
                 ) : (
                   <>
-                    {mode === "sell" ? "Sell Gift Card" : "Buy Gift Card"}
+                    Sell Gift Card
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -688,7 +613,7 @@ function ExchangePage() {
                 </div>
                 <div className="flex items-center justify-between border-t border-border pt-2">
                   <span className="text-muted-foreground">
-                    {mode === "sell" ? "Payout" : "Estimated amount"}
+                    Payout
                   </span>
                   <span className="text-base font-extrabold text-gold">
                     {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
