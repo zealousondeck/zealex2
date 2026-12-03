@@ -39,8 +39,11 @@ import { Route as AuthenticatedAdminWalletsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminWithdrawalsRouteImport } from './routes/_authenticated/admin.withdrawals'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardAnnouncementsRouteImport } from './routes/_authenticated/dashboard.announcements'
+import { Route as AuthenticatedDashboardBillsRouteImport } from './routes/_authenticated/dashboard.bills'
+import { Route as AuthenticatedDashboardCardsRouteImport } from './routes/_authenticated/dashboard.cards'
 import { Route as AuthenticatedDashboardCryptoRouteImport } from './routes/_authenticated/dashboard.crypto'
 import { Route as AuthenticatedDashboardDepositRouteImport } from './routes/_authenticated/dashboard.deposit'
+import { Route as AuthenticatedDashboardEsimRouteImport } from './routes/_authenticated/dashboard.esim'
 import { Route as AuthenticatedDashboardExchangeRouteImport } from './routes/_authenticated/dashboard.exchange'
 import { Route as AuthenticatedDashboardExchangeHistoryRouteImport } from './routes/_authenticated/dashboard.exchange-history'
 import { Route as AuthenticatedDashboardKycRouteImport } from './routes/_authenticated/dashboard.kyc'
@@ -210,6 +213,18 @@ const AuthenticatedDashboardAnnouncementsRoute =
     path: '/announcements',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardBillsRoute =
+  AuthenticatedDashboardBillsRouteImport.update({
+    id: '/bills',
+    path: '/bills',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardCardsRoute =
+  AuthenticatedDashboardCardsRouteImport.update({
+    id: '/cards',
+    path: '/cards',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardCryptoRoute =
   AuthenticatedDashboardCryptoRouteImport.update({
     id: '/crypto',
@@ -220,6 +235,12 @@ const AuthenticatedDashboardDepositRoute =
   AuthenticatedDashboardDepositRouteImport.update({
     id: '/deposit',
     path: '/deposit',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardEsimRoute =
+  AuthenticatedDashboardEsimRouteImport.update({
+    id: '/esim',
+    path: '/esim',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardExchangeRoute =
@@ -293,8 +314,11 @@ export interface FileRoutesByFullPath {
   '/admin/wallets': typeof AuthenticatedAdminWalletsRoute
   '/admin/withdrawals': typeof AuthenticatedAdminWithdrawalsRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
+  '/dashboard/bills': typeof AuthenticatedDashboardBillsRoute
+  '/dashboard/cards': typeof AuthenticatedDashboardCardsRoute
   '/dashboard/crypto': typeof AuthenticatedDashboardCryptoRoute
   '/dashboard/deposit': typeof AuthenticatedDashboardDepositRoute
+  '/dashboard/esim': typeof AuthenticatedDashboardEsimRoute
   '/dashboard/exchange': typeof AuthenticatedDashboardExchangeRoute
   '/dashboard/exchange-history': typeof AuthenticatedDashboardExchangeHistoryRoute
   '/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
@@ -331,8 +355,11 @@ export interface FileRoutesByTo {
   '/admin/wallets': typeof AuthenticatedAdminWalletsRoute
   '/admin/withdrawals': typeof AuthenticatedAdminWithdrawalsRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
+  '/dashboard/bills': typeof AuthenticatedDashboardBillsRoute
+  '/dashboard/cards': typeof AuthenticatedDashboardCardsRoute
   '/dashboard/crypto': typeof AuthenticatedDashboardCryptoRoute
   '/dashboard/deposit': typeof AuthenticatedDashboardDepositRoute
+  '/dashboard/esim': typeof AuthenticatedDashboardEsimRoute
   '/dashboard/exchange': typeof AuthenticatedDashboardExchangeRoute
   '/dashboard/exchange-history': typeof AuthenticatedDashboardExchangeHistoryRoute
   '/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
@@ -373,8 +400,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/wallets': typeof AuthenticatedAdminWalletsRoute
   '/_authenticated/admin/withdrawals': typeof AuthenticatedAdminWithdrawalsRoute
   '/_authenticated/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
+  '/_authenticated/dashboard/bills': typeof AuthenticatedDashboardBillsRoute
+  '/_authenticated/dashboard/cards': typeof AuthenticatedDashboardCardsRoute
   '/_authenticated/dashboard/crypto': typeof AuthenticatedDashboardCryptoRoute
   '/_authenticated/dashboard/deposit': typeof AuthenticatedDashboardDepositRoute
+  '/_authenticated/dashboard/esim': typeof AuthenticatedDashboardEsimRoute
   '/_authenticated/dashboard/exchange': typeof AuthenticatedDashboardExchangeRoute
   '/_authenticated/dashboard/exchange-history': typeof AuthenticatedDashboardExchangeHistoryRoute
   '/_authenticated/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
@@ -415,8 +445,11 @@ export interface FileRouteTypes {
     | '/admin/wallets'
     | '/admin/withdrawals'
     | '/dashboard/announcements'
+    | '/dashboard/bills'
+    | '/dashboard/cards'
     | '/dashboard/crypto'
     | '/dashboard/deposit'
+    | '/dashboard/esim'
     | '/dashboard/exchange'
     | '/dashboard/exchange-history'
     | '/dashboard/kyc'
@@ -453,8 +486,11 @@ export interface FileRouteTypes {
     | '/admin/wallets'
     | '/admin/withdrawals'
     | '/dashboard/announcements'
+    | '/dashboard/bills'
+    | '/dashboard/cards'
     | '/dashboard/crypto'
     | '/dashboard/deposit'
+    | '/dashboard/esim'
     | '/dashboard/exchange'
     | '/dashboard/exchange-history'
     | '/dashboard/kyc'
@@ -494,8 +530,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/wallets'
     | '/_authenticated/admin/withdrawals'
     | '/_authenticated/dashboard/announcements'
+    | '/_authenticated/dashboard/bills'
+    | '/_authenticated/dashboard/cards'
     | '/_authenticated/dashboard/crypto'
     | '/_authenticated/dashboard/deposit'
+    | '/_authenticated/dashboard/esim'
     | '/_authenticated/dashboard/exchange'
     | '/_authenticated/dashboard/exchange-history'
     | '/_authenticated/dashboard/kyc'
@@ -730,6 +769,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAnnouncementsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/bills': {
+      id: '/_authenticated/dashboard/bills'
+      path: '/bills'
+      fullPath: '/dashboard/bills'
+      preLoaderRoute: typeof AuthenticatedDashboardBillsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/cards': {
+      id: '/_authenticated/dashboard/cards'
+      path: '/cards'
+      fullPath: '/dashboard/cards'
+      preLoaderRoute: typeof AuthenticatedDashboardCardsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/crypto': {
       id: '/_authenticated/dashboard/crypto'
       path: '/crypto'
@@ -742,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/deposit'
       fullPath: '/dashboard/deposit'
       preLoaderRoute: typeof AuthenticatedDashboardDepositRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/esim': {
+      id: '/_authenticated/dashboard/esim'
+      path: '/esim'
+      fullPath: '/dashboard/esim'
+      preLoaderRoute: typeof AuthenticatedDashboardEsimRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/exchange': {
@@ -839,8 +899,11 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnnouncementsRoute: typeof AuthenticatedDashboardAnnouncementsRoute
+  AuthenticatedDashboardBillsRoute: typeof AuthenticatedDashboardBillsRoute
+  AuthenticatedDashboardCardsRoute: typeof AuthenticatedDashboardCardsRoute
   AuthenticatedDashboardCryptoRoute: typeof AuthenticatedDashboardCryptoRoute
   AuthenticatedDashboardDepositRoute: typeof AuthenticatedDashboardDepositRoute
+  AuthenticatedDashboardEsimRoute: typeof AuthenticatedDashboardEsimRoute
   AuthenticatedDashboardExchangeRoute: typeof AuthenticatedDashboardExchangeRoute
   AuthenticatedDashboardExchangeHistoryRoute: typeof AuthenticatedDashboardExchangeHistoryRoute
   AuthenticatedDashboardKycRoute: typeof AuthenticatedDashboardKycRoute
@@ -855,8 +918,11 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAnnouncementsRoute:
       AuthenticatedDashboardAnnouncementsRoute,
+    AuthenticatedDashboardBillsRoute: AuthenticatedDashboardBillsRoute,
+    AuthenticatedDashboardCardsRoute: AuthenticatedDashboardCardsRoute,
     AuthenticatedDashboardCryptoRoute: AuthenticatedDashboardCryptoRoute,
     AuthenticatedDashboardDepositRoute: AuthenticatedDashboardDepositRoute,
+    AuthenticatedDashboardEsimRoute: AuthenticatedDashboardEsimRoute,
     AuthenticatedDashboardExchangeRoute: AuthenticatedDashboardExchangeRoute,
     AuthenticatedDashboardExchangeHistoryRoute:
       AuthenticatedDashboardExchangeHistoryRoute,

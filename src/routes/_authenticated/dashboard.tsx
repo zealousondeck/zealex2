@@ -19,6 +19,9 @@ import {
   ChevronDown,
   Menu,
   X,
+  CreditCard,
+  Smartphone,
+  ReceiptText,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { BottomNav } from "@/components/dashboard/BottomNav";
@@ -73,6 +76,15 @@ const exchangeGroup = {
       icon: History,
       search: undefined,
     },
+  ],
+} as const;
+
+const servicesGroup = {
+  label: "Services",
+  items: [
+    { to: "/dashboard/cards", label: "Virtual Dollar Card", icon: CreditCard },
+    { to: "/dashboard/esim", label: "eSIMs", icon: Smartphone },
+    { to: "/dashboard/bills", label: "Bills Payment", icon: ReceiptText },
   ],
 } as const;
 
@@ -192,6 +204,29 @@ function DashboardInner() {
                 {item.label === "Gift Card Exchange" ? "Gift Cards" : item.label === "Crypto Exchange" ? "Crypto" : "History"}
               </Link>
             ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="gap-1 rounded-full px-3 text-sm font-semibold text-muted-foreground">
+                  Services <ChevronDown className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" className="w-56 rounded-xl p-1.5">
+                <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">
+                  Services
+                </DropdownMenuLabel>
+                {servicesGroup.items.map((item) => (
+                  <DropdownMenuItem key={item.to} asChild className="rounded-lg px-3 py-2.5">
+                    <Link to={item.to}>
+                      <item.icon className="h-4 w-4" />
+                      <span className="flex-1">{item.label}</span>
+                      <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">
+                        Soon
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link
               to="/dashboard/deposit"
               className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -342,6 +377,24 @@ function DashboardInner() {
                   ))}
                 </div>
               )}
+              <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                Services
+              </p>
+              {servicesGroup.items.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileNavOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  activeProps={{ className: "bg-gold-soft text-foreground" }}
+                >
+                  <item.icon className="h-5 w-5" />
+                  <span className="flex-1">{item.label}</span>
+                  <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">
+                    Soon
+                  </span>
+                </Link>
+              ))}
               {navItems.map((item) => (
                 <Link
                   key={item.to}

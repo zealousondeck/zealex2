@@ -149,6 +149,19 @@ function WalletPage() {
           )}
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4 text-sm">
+        <span className="font-medium text-muted-foreground">More services coming soon</span>
+        <Link to="/dashboard/cards" className="font-semibold text-gold hover:underline">
+          Virtual Dollar Card
+        </Link>
+        <Link to="/dashboard/esim" className="font-semibold text-gold hover:underline">
+          eSIMs
+        </Link>
+        <Link to="/dashboard/bills" className="font-semibold text-gold hover:underline">
+          Bills Payment
+        </Link>
+      </div>
     </div>
   );
 }
