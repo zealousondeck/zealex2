@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Loader2, RefreshCw } from "lucide-react";
 import {
+  useCheckWithdrawalTransfer,
   useAdminWithdrawals,
   useUpdateWithdrawalStatus,
   type AdminWithdrawal,
@@ -13,6 +15,16 @@ import { nairaFormatter } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/withdrawals")({
+  head: () => ({
+    meta: [
+      { title: "Withdrawals | Zealex Admin" },
+      { name: "description", content: "Review Zealex withdrawal requests and confirm Paystack transfer status." },
+      { property: "og:title", content: "Withdrawals | Zealex Admin" },
+      { property: "og:description", content: "Review Zealex withdrawal requests and confirm Paystack transfer status." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: WithdrawalsPage,
 });
 
@@ -61,7 +73,9 @@ function WithdrawalsPage() {
                 <th className="px-4 py-3">Reference</th>
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Amount</th>
+                <th className="px-4 py-3">Bank</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Transfer ref</th>
                 <th className="px-4 py-3">Requested</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -69,7 +83,7 @@ function WithdrawalsPage() {
             <tbody className="divide-y divide-border">
               {isLoading && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                  <td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">
                     Loading…
                   </td>
                 </tr>
@@ -81,6 +95,7 @@ function WithdrawalsPage() {
                     {d.user_id.slice(0, 8)}…
                   </td>
                   <td className="px-4 py-3 font-bold">{nairaFormatter.format(Number(d.amount))}</td>
+                  <td className="px-4 py-3 text-xs">{d.bank_name ?? "—"}</td>
                   <td className="px-4 py-3">
                     <span
                       className={cn(
@@ -91,6 +106,7 @@ function WithdrawalsPage() {
                       {d.status}
                     </span>
                   </td>
+                  <td className="px-4 py-3 font-mono text-xs">{d.transfer_reference ?? "—"}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     {new Date(d.created_at).toLocaleString()}
                   </td>
@@ -103,7 +119,7 @@ function WithdrawalsPage() {
               ))}
               {!isLoading && (data ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                  <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                     Nothing to show.
                   </td>
                 </tr>
@@ -127,6 +143,8 @@ function WithdrawDialog({
 }) {
   const [note, setNote] = useState(withdrawal.note ?? "");
   const mut = useUpdateWithdrawalStatus();
+  const check = useCheckWithdrawalTransfer();
+  const hasTransfer = Boolean(withdrawal.transfer_code || withdrawal.transfer_reference);
 
   async function decide(status: "approved" | "rejected" | "paid") {
     if (status === "rejected" && !note.trim()) {
@@ -143,6 +161,16 @@ function WithdrawDialog({
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  }
+
+  async function checkStatus() {
+    try {
+      const result = await check.mutateAsync({ id: withdrawal.id });
+      toast.info(result.message);
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not check the transfer status");
     }
   }
 
@@ -172,6 +200,17 @@ function WithdrawDialog({
           <p>
             <span className="text-muted-foreground">User:</span> {withdrawal.user_id}
           </p>
+          <p>
+            <span className="text-muted-foreground">Bank:</span> {withdrawal.bank_name ?? "Not recorded"}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Account:</span>{" "}
+            {withdrawal.account_name ?? "—"} · {withdrawal.account_number ?? "—"}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Transfer reference:</span>{" "}
+            <span className="font-mono text-xs">{withdrawal.transfer_reference ?? "Not sent"}</span>
+          </p>
           {withdrawal.note && (
             <p>
               <span className="text-muted-foreground">User note:</span> {withdrawal.note}
@@ -188,13 +227,23 @@ function WithdrawDialog({
             maxLength={400}
           />
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={() => decide("rejected")} disabled={mut.isPending}>
+            {hasTransfer && (
+              <Button variant="outline" onClick={checkStatus} disabled={check.isPending || mut.isPending}>
+                {check.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
+                Check Paystack status
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => decide("rejected")} disabled={mut.isPending || check.isPending}>
               Reject
             </Button>
-            <Button variant="outline" onClick={() => decide("approved")} disabled={mut.isPending}>
-              Approve
+            <Button
+              variant="outline"
+              onClick={() => decide("approved")}
+              disabled={mut.isPending || check.isPending || withdrawal.status !== "pending" || withdrawal.stage === "transfer_initiating" || withdrawal.stage === "transfer_pending_review"}
+            >
+              {mut.isPending ? "Sending…" : "Approve & send"}
             </Button>
-            <Button variant="gold" onClick={() => decide("paid")} disabled={mut.isPending}>
+            <Button variant="gold" onClick={() => decide("paid")} disabled={mut.isPending || check.isPending || hasTransfer}>
               Mark paid
             </Button>
           </div>

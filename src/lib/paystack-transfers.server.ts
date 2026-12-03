@@ -122,9 +122,11 @@ export async function initiateTransfer(opts: {
 export async function verifyTransfer(
   transferCodeOrReference: string,
 ): Promise<{ status: "success" | "pending" | "failed"; message?: string; code?: string }> {
-  const { ok, payload } = await paystackFetch(
-    `/transfer/${encodeURIComponent(transferCodeOrReference)}`,
-  );
+  const isTransferCode = transferCodeOrReference.startsWith("TRF_");
+  const endpoint = isTransferCode
+    ? `/transfer/${encodeURIComponent(transferCodeOrReference)}`
+    : `/transfer/verify/${encodeURIComponent(transferCodeOrReference)}`;
+  const { ok, payload } = await paystackFetch(endpoint);
   const data = payload?.data as
     | { status?: string; transfer_code?: string; gateway_response?: string }
     | undefined;

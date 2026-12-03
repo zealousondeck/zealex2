@@ -107,22 +107,30 @@ export function ZealexAssistant() {
       {/* Launcher */}
       <button
         type="button"
-        aria-label={open ? "Close Zealex Assistant" : "Ask Zealex AI"}
-        aria-expanded={open}
+        aria-label={open && minimized ? "Restore Zealex Assistant" : "Ask Zealex AI"}
+        aria-expanded={open && !minimized}
         onClick={() => {
-          setOpen((v) => !v);
-          setMinimized(false);
+          if (open && minimized) {
+            setMinimized(false);
+            return;
+          }
+          if (open) {
+            setOpen(false);
+            setMinimized(false);
+            return;
+          }
+          setOpen(true);
         }}
         className={cn(
           "pointer-events-auto group relative flex size-14 cursor-pointer items-center justify-center rounded-full",
           "bg-gradient-gold text-gold-foreground shadow-gold transition-transform duration-200",
           "hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-          open && "opacity-0 pointer-events-none",
+          open && !minimized && "pointer-events-none opacity-0",
         )}
       >
         <MessageCircle className="size-6" />
         <span className="pointer-events-none absolute right-full mr-3 hidden items-center rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background opacity-0 shadow transition-opacity group-hover:opacity-100 md:flex">
-          Ask Zealex AI
+          {open && minimized ? "Restore Zealex Assistant" : "Ask Zealex AI"}
         </span>
       </button>
 
@@ -157,7 +165,10 @@ export function ZealexAssistant() {
               size="icon-sm"
               aria-label="Close chat"
               className="text-gold-foreground hover:bg-black/10 hover:text-gold-foreground"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                setMinimized(false);
+              }}
             >
               <X className="size-4" />
             </Button>

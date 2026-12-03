@@ -447,7 +447,8 @@ async function refundWallet(
 }
 
 async function importClient() {
-  return import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
@@ -461,7 +462,7 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
     );
     if (!isAdmin) throw new Error("Unauthorized: admin privileges required");
 
-    const { supabaseAdmin } = await importClient();
+    const supabaseAdmin = await importClient();
     const { data: wd } = await supabaseAdmin
       .from("withdrawal_requests")
       .select(
@@ -497,43 +498,106 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
 
     if (data.status === "approved") {
       if (wd.status === "paid") return { ok: true, duplicate: true, status: "paid", amount };
-      if (alreadyHasTransfer) {
+      if (wd.transfer_code || ["transfer_initiating", "transfer_pending_review"].includes(wd.stage)) {
         // Idempotent: the transfer was already initiated in a previous click.
         return { ok: true, duplicate: true, status: wd.status, amount };
+      }
+      if (wd.status !== "pending") {
+        throw new Error("Only pending withdrawal requests can be approved");
       }
       if (!destination) throw new Error("No bank destination saved on this request");
       const accountName = destination.accountName?.trim();
       if (!accountName) throw new Error("The destination account name is missing — ask the user to resubmit");
 
-      // 1) Debit the wallet first so money can never move twice.
-      await debitWallet(supabaseAdmin, wd.user_id, amount);
+      // Register the recipient before debiting or reserving the request.
+      const { resolveBankCode, createRecipient, initiateTransfer } = await import(
+        "@/lib/paystack-transfers.server"
+      );
+      const bankCode = await resolveBankCode(destination.bankName);
+      if (!bankCode) {
+        throw new Error(`Could not match "${destination.bankName}" to a Paystack bank — check the saved account`);
+      }
+      const recipientCode = await createRecipient({
+        accountName,
+        accountNumber: destination.accountNumber,
+        bankCode,
+      });
+
+      const transferReference = (wd.transfer_reference
+        ? `zlx-${wd.reference}-${Date.now().toString(36)}`
+        : `zlx-${wd.reference}`
+      ).slice(0, 100);
+      const { data: claim, error: claimError } = await supabaseAdmin
+        .from("withdrawal_requests")
+        .update({
+          stage: "transfer_initiating",
+          bank_name: destination.bankName,
+          account_number: destination.accountNumber,
+          account_name: accountName,
+          transfer_recipient_code: recipientCode,
+          transfer_reference: transferReference,
+        })
+        .eq("id", wd.id)
+        .eq("status", "pending")
+        .neq("stage", "transfer_initiating")
+        .is("transfer_code", null)
+        .select("id")
+        .maybeSingle();
+      if (claimError) throw new Error("Could not reserve this withdrawal for processing");
+      if (!claim) return { ok: true, duplicate: true, status: wd.status, amount };
+
+      try {
+        await debitWallet(supabaseAdmin, wd.user_id, amount);
+      } catch (err) {
+        await supabaseAdmin
+          .from("withdrawal_requests")
+          .update({
+            stage: wd.stage,
+            transfer_recipient_code: wd.transfer_recipient_code,
+            transfer_reference: wd.transfer_reference,
+          })
+          .eq("id", wd.id);
+        throw err;
+      }
 
       let outcome;
       try {
-        // 2) Register the recipient with Paystack.
-        const { resolveBankCode, createRecipient } = await import("@/lib/paystack-transfers.server");
-        const bankCode = await resolveBankCode(destination.bankName);
-        if (!bankCode) {
-          throw new Error(`Could not match "${destination.bankName}" to a Paystack bank — check the saved account`);
-        }
-        const recipientCode = await createRecipient({
-          accountName,
-          accountNumber: destination.accountNumber,
-          bankCode,
-        });
-
-        // 3) Send the real transfer.
-        const { initiateTransfer } = await import("@/lib/paystack-transfers.server");
         outcome = await initiateTransfer({
           amountNaira: amount,
           recipientCode,
-          reference: `zlx-${wd.reference}`.slice(0, 100),
+          reference: transferReference,
           reason: `Zealex withdrawal ${wd.reference}`,
         });
       } catch (err) {
-        // Transfer never left — return the money.
-        await refundWallet(supabaseAdmin, wd.user_id, amount);
-        throw err instanceof Error ? err : new Error("Transfer failed");
+        const message = err instanceof Error ? err.message : "Transfer status could not be confirmed";
+        if (/misconfigured|invalid transfer amount/i.test(message)) {
+          await refundWallet(supabaseAdmin, wd.user_id, amount);
+          await supabaseAdmin
+            .from("withdrawal_requests")
+            .update({
+              stage: wd.stage,
+              transfer_recipient_code: wd.transfer_recipient_code,
+              transfer_reference: wd.transfer_reference,
+            })
+            .eq("id", wd.id);
+          throw err instanceof Error ? err : new Error("Transfer failed");
+        }
+        // A network timeout can occur after the provider accepted the transfer.
+        // Keep the debit and reference so an admin can check status before retrying.
+        await supabaseAdmin
+          .from("withdrawal_requests")
+          .update({ stage: "transfer_pending_review" })
+          .eq("id", wd.id);
+        await supabaseAdmin.from("notifications").insert({
+          user_id: wd.user_id,
+          title: "Withdrawal status is being confirmed",
+          body: `Your withdrawal to ${accountName} (${destination.bankName}) is being checked. Reference ${transferReference}.`,
+          category: "withdrawal",
+        });
+        await logAudit("withdrawal.transfer_uncertain", "withdrawal_requests", wd.id, {
+          transfer_reference: transferReference,
+        });
+        return { ok: true, duplicate: false, status: "pending", amount, transferSent: false };
       }
 
       if (outcome.status === "failed") {
@@ -543,18 +607,20 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
           .update({
             status: "pending",
             stage: "under_review",
-            transfer_reference: `zlx-${wd.reference}`.slice(0, 100),
+            transfer_reference: transferReference,
+            transfer_code: null,
           })
           .eq("id", wd.id);
         throw new Error(outcome.message ?? "The payment provider rejected this transfer");
       }
 
       // 4) Record the payout on the request; the webhook (or "Check status") finalizes it.
-      await supabaseAdmin
+      const savedStatus = outcome.status === "success" ? "paid" : "approved";
+      const { error: saveTransferError } = await supabaseAdmin
         .from("withdrawal_requests")
         .update({
-          status: "approved",
-          stage: "approved",
+          status: savedStatus,
+          stage: savedStatus,
           bank_name: destination.bankName,
           account_number: destination.accountNumber,
           account_name: accountName,
@@ -563,6 +629,9 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
           transfer_reference: outcome.transferReference ?? null,
         })
         .eq("id", wd.id);
+      if (saveTransferError) {
+        throw new Error("The transfer was initiated, but its final status could not be saved. Check Paystack status before retrying.");
+      }
 
       await supabaseAdmin.from("notifications").insert({
         user_id: wd.user_id,
@@ -578,11 +647,14 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
         transfer_reference: outcome.transferReference ?? null,
         note: data.note ?? null,
       });
-      return { ok: true, duplicate: false, status: "approved", amount, transferSent: true };
+      return { ok: true, duplicate: false, status: savedStatus, amount, transferSent: true };
     }
 
     // status === "paid": manual finalization (money sent outside the flow) or
     // confirming an existing transfer.
+    if (wd.transfer_code || ["transfer_initiating", "transfer_pending_review"].includes(wd.stage)) {
+      throw new Error("Use Check Paystack status to confirm this transfer before marking it paid");
+    }
     if (alreadyHasTransfer) {
       await supabaseAdmin
         .from("withdrawal_requests")
@@ -631,7 +703,7 @@ export const checkWithdrawalTransferServer = createServerFn({ method: "POST" })
     );
     if (!isAdmin) throw new Error("Unauthorized: admin privileges required");
 
-    const { supabaseAdmin } = await importClient();
+    const supabaseAdmin = await importClient();
     const { data: wd } = await supabaseAdmin
       .from("withdrawal_requests")
       .select(
@@ -647,14 +719,16 @@ export const checkWithdrawalTransferServer = createServerFn({ method: "POST" })
       return { status: "paid", message: "Already finalized as paid" };
     }
 
+    const transferLookup = wd.transfer_code ?? wd.transfer_reference;
+    if (!transferLookup) throw new Error("No transfer reference is available for this request");
     const { verifyTransfer } = await import("@/lib/paystack-transfers.server");
-    const result = await verifyTransfer(wd.transfer_code ?? wd.transfer_reference!);
+    const result = await verifyTransfer(transferLookup);
     const amount = Number(wd.amount);
 
     if (result.status === "success") {
       await supabaseAdmin
         .from("withdrawal_requests")
-        .update({ status: "paid", stage: "paid" })
+        .update({ status: "paid", stage: "paid", transfer_code: result.code ?? wd.transfer_code })
         .eq("id", wd.id);
       await supabaseAdmin.from("notifications").insert({
         user_id: wd.user_id,
@@ -715,6 +789,19 @@ export function useUpdateWithdrawalStatus() {
     },
     onSuccess: (_result, variables) => {
       qc.invalidateQueries({ queryKey: ["admin"] });
+      qc.invalidateQueries({ queryKey: ["withdrawals"] });
+    },
+  });
+}
+
+export function useCheckWithdrawalTransfer() {
+  const qc = useQueryClient();
+  const checkTransfer = useServerFn(checkWithdrawalTransferServer);
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) => checkTransfer({ data: { id } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      qc.invalidateQueries({ queryKey: ["withdrawals"] });
     },
   });
 }
