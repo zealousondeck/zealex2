@@ -26,9 +26,13 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { useAdminStats, useDailyTxSeries, useAdminUsers, useAdminDeposits } from "@/lib/admin-data";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  useAdminStats,
+  useDailyTxSeries,
+  useAdminDeposits,
+  useAdminRecentTransactions,
+  useAdminRecentSignups,
+} from "@/lib/admin-data";
 import { nairaFormatter } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
 
@@ -72,39 +76,11 @@ function StatCard({
   );
 }
 
-function useRecentTx() {
-  return useQuery({
-    queryKey: ["admin", "recent-tx"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("transactions")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(6);
-      return data ?? [];
-    },
-  });
-}
-
-function useRecentSignups() {
-  return useQuery({
-    queryKey: ["admin", "recent-signups"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id, full_name, email, avatar_url, created_at")
-        .order("created_at", { ascending: false })
-        .limit(6);
-      return data ?? [];
-    },
-  });
-}
-
 function AdminOverview() {
-  const { data: stats, isLoading } = useAdminStats();
+  const { data: stats, isLoading, isError, error } = useAdminStats();
   const { data: series } = useDailyTxSeries();
-  const { data: recentTx } = useRecentTx();
-  const { data: recentSignups } = useRecentSignups();
+  const { data: recentTx } = useAdminRecentTransactions();
+  const { data: recentSignups } = useAdminRecentSignups();
   const { data: pendingDeposits } = useAdminDeposits("pending");
 
   const pieData = [
@@ -121,65 +97,71 @@ function AdminOverview() {
         </p>
       </div>
 
+      {isError && (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {error instanceof Error ? error.message : "Unable to load admin metrics."}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <StatCard
           label="Total Users"
-          value={isLoading ? "…" : stats!.totalUsers}
+          value={isLoading ? "…" : stats?.totalUsers ?? "—"}
           icon={Users}
           tone="gold"
         />
         <StatCard
           label="Active Users"
-          value={isLoading ? "…" : stats!.activeUsers}
+          value={isLoading ? "…" : stats?.activeUsers ?? "—"}
           icon={Activity}
           tone="success"
         />
         <StatCard
           label="Pending KYC"
-          value={isLoading ? "…" : stats!.pendingKyc}
+          value={isLoading ? "…" : stats?.pendingKyc ?? "—"}
           icon={ShieldCheck}
           tone="warn"
           hint={`${stats?.approvedKyc ?? 0} approved`}
         />
         <StatCard
           label="Pending Deposits"
-          value={isLoading ? "…" : stats!.pendingDeposits}
+          value={isLoading ? "…" : stats?.pendingDeposits ?? "—"}
           icon={ArrowDownLeft}
           tone="warn"
         />
         <StatCard
           label="Pending Withdrawals"
-          value={isLoading ? "…" : stats!.pendingWithdrawals}
+          value={isLoading ? "…" : stats?.pendingWithdrawals ?? "—"}
           icon={ArrowUpRight}
           tone="warn"
         />
         <StatCard
           label="Pending Crypto"
-          value={isLoading ? "…" : stats!.pendingCrypto}
+          value={isLoading ? "…" : stats?.pendingCrypto ?? "—"}
           icon={Coins}
           tone="default"
         />
         <StatCard
           label="Pending Gift Cards"
-          value={isLoading ? "…" : stats!.pendingGift}
+          value={isLoading ? "…" : stats?.pendingGift ?? "—"}
           icon={Gift}
           tone="default"
         />
         <StatCard
           label="Completed Trades"
-          value={isLoading ? "…" : stats!.completedTx}
+          value={isLoading ? "…" : stats?.completedTx ?? "—"}
           icon={CheckCircle2}
           tone="success"
         />
         <StatCard
           label="Total Volume"
-          value={isLoading ? "…" : nairaFormatter.format(stats!.totalVolume)}
+          value={isLoading ? "…" : stats ? nairaFormatter.format(stats.totalVolume) : "—"}
           icon={TrendingUp}
           tone="gold"
         />
         <StatCard
           label="Est. Revenue"
-          value={isLoading ? "…" : nairaFormatter.format(stats!.totalRevenue)}
+          value={isLoading ? "…" : stats ? nairaFormatter.format(stats.totalRevenue) : "—"}
           icon={Banknote}
           tone="success"
           hint="2% spread assumption"

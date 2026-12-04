@@ -33,8 +33,8 @@ const STATUS_STYLES: Record<string, string> = {
 
 function UsersPage() {
   const [search, setSearch] = useState("");
-  const { data: users, isLoading } = useAdminUsers(search);
-  const { data: roles } = useAdminRoles();
+  const { data: users, isLoading, isError, error } = useAdminUsers(search);
+  const { data: roles, isError: rolesError } = useAdminRoles();
   const grant = useGrantRole();
   const revoke = useRevokeRole();
   const setStatus = useSetProfileStatus();
@@ -51,7 +51,7 @@ function UsersPage() {
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">Users</h1>
           <p className="text-sm text-muted-foreground">
-            {users?.length ?? 0} account{(users?.length ?? 0) === 1 ? "" : "s"}
+            {isError ? "Unable to load accounts" : `${users?.length ?? 0} account${(users?.length ?? 0) === 1 ? "" : "s"}`}
           </p>
         </div>
         <div className="relative w-full sm:w-80">
@@ -88,6 +88,13 @@ function UsersPage() {
                     </td>
                   </tr>
                 ))}
+              {(isError || rolesError) && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-6 text-center text-destructive">
+                    {error instanceof Error ? error.message : "Unable to load users or staff roles."}
+                  </td>
+                </tr>
+              )}
               {(users ?? []).map((u) => {
                 const userRoles = Array.from(rolesByUser.get(u.id) ?? []);
                 const isAdmin = userRoles.includes("admin") || userRoles.includes("super_admin");
@@ -240,7 +247,7 @@ function UsersPage() {
                   </tr>
                 );
               })}
-              {!isLoading && (users ?? []).length === 0 && (
+              {!isLoading && !isError && !rolesError && (users ?? []).length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted-foreground">
                     No users match.

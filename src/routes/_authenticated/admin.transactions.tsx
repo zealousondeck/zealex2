@@ -73,11 +73,17 @@ function TxPage() {
   }
 
   async function decide(t: AdminTx, s: "completed" | "rejected") {
+    let note: string | undefined;
+    if (s === "rejected") {
+      note = window.prompt("Enter a reason for rejecting this transaction:")?.trim();
+      if (!note) return toast.error("A rejection reason is required");
+    }
     try {
       await mut.mutateAsync({
         id: t.id,
         status: s,
         stage: s === "completed" ? "paid" : "under_review",
+        note,
       });
       toast.success(`Marked ${s}`);
     } catch (e) {
@@ -169,7 +175,7 @@ function TxPage() {
                     {new Date(t.created_at).toLocaleString()}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {t.status === "pending" ? (
+                    {t.status === "pending" && t.type === "sell" && ["crypto", "giftcard"].includes(t.category) ? (
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="outline" onClick={() => decide(t, "rejected")}>
                           Reject

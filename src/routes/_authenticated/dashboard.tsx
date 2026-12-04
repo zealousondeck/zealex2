@@ -66,7 +66,7 @@ const exchangeGroup = {
   items: [
     { to: "/dashboard/crypto", label: "Crypto Exchange", icon: Bitcoin, search: undefined },
     {
-      to: "/dashboard/exchange",
+      to: "/dashboard/crypto",
       label: "Gift Card Exchange",
       icon: Gift,
       search: { tab: "giftcard" as const },

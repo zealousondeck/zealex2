@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { computeNairaPayout } from "./finance";
+import { submitManualGiftCardTradeServer } from "./giftcard-exchange.server";
 
 /**
  * Gift card exchange — reads the admin-managed `giftcard_rates` table and
@@ -116,24 +117,24 @@ export type GiftCardTradeInput = {
   file: File | null;
 };
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 /** Creates a pending gift card trade: proof upload + real transaction record. */
 export function useSubmitGiftCardTrade() {
   const qc = useQueryClient();
+  const submitTrade = useServerFn(submitManualGiftCardTradeServer);
   return useMutation({
     mutationFn: async (input: GiftCardTradeInput) => {
       const { data: userData } = await supabase.auth.getUser();
       const uid = userData.user?.id;
       if (!uid) throw new Error("You need to be signed in");
 
-      if (!(input.rate > 0)) throw new Error("This card has no published rate yet");
       if (!(input.amount > 0)) throw new Error("Enter a valid card value");
       if (input.minAmount > 0 && input.amount < input.minAmount)
         throw new Error(`Minimum accepted value is ${input.minAmount}`);
       if (!input.country.trim()) throw new Error("Enter the card country");
-      if (input.cardType === "E-code" && input.code.trim().length < 10)
-        throw new Error("Enter the full redemption code (at least 10 characters)");
+      if (input.cardType === "E-code")
+        throw new Error("Manual E-code gift card review is not enabled yet. Do not submit redemption codes here.");
       if (input.cardType === "Physical" && input.notes.trim().length < 10)
         throw new Error("Describe the card in at least 10 characters");
       if (input.cardType === "Physical" && !input.file)
@@ -166,73 +167,28 @@ export function useSubmitGiftCardTrade() {
 
       let proofPath: string | null = null;
       if (input.file) {
+        if (!["image/jpeg", "image/png"].includes(input.file.type))
+          throw new Error("Image must be JPEG or PNG");
+        if (input.file.size > MAX_FILE_BYTES) throw new Error("Image must be 2 MB or smaller");
         const ext =
           input.file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const path = `${uid}/giftcard/${Date.now()}.${ext}`;
-        try {
-          const { error } = await supabase.storage.from("Trades").upload(path, input.file, {
-            upsert: false,
-          });
-          if (error) {
-            console.warn("[GiftCard] image upload failed; continuing with manual review", {
-              error: error.message,
-              path,
-              userId: uid,
-            });
-            proofPath = "pending_manual_upload";
-          } else {
-            proofPath = path;
-          }
-        } catch (error) {
-          console.warn("[GiftCard] image upload crashed; continuing with manual review", {
-            error: error instanceof Error ? error.message : String(error),
-            path,
-            userId: uid,
-          });
-          proofPath = "pending_manual_upload";
-        }
+        const { error } = await supabase.storage.from("Trades").upload(path, input.file, { upsert: false });
+        if (error) throw new Error("Unable to upload card proof; please retry");
+        proofPath = path;
       }
-
-      const reference = `GC-${Date.now().toString(36).toUpperCase()}-${Math.random()
-        .toString(36)
-        .slice(2, 6)
-        .toUpperCase()}`;
-
-      const notes = [
-        `Currency: ${input.currency}`,
-        `Card type: ${input.cardType}`,
-        `Country: ${input.country.trim().toUpperCase()}`,
-        input.cardType === "E-code" ? `Redemption code: ${input.code.trim()}` : null,
-        input.cardType === "Physical" ? `Card notes: ${input.notes.trim()}` : null,
-        `Quoted rate: ₦${Math.round(input.rate).toLocaleString()} per ${input.currency} unit`,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-
-      const { error: txError } = await supabase.from("transactions").insert({
-        user_id: uid,
-        type: "sell",
-        category: "giftcard",
-        asset: input.brand,
-        amount: payout,
-        quantity: input.amount,
-        status: "pending",
-        stage: "submitted",
-        reference,
-        proof_path: proofPath,
-        reviewer_notes: notes,
-      } as never);
-      if (txError) throw txError;
-
-      const { error: notificationError } = await supabase.from("notifications").insert({
-        user_id: uid,
-        title: "Gift card trade submitted",
-        body: `Your ${input.brand} card (${input.currency} ${input.amount}) is under review. Reference ${reference}.`,
-        category: "trade",
+      const result = await submitTrade({
+        data: {
+          brand: input.brand,
+          currency: input.currency,
+          cardType: input.cardType,
+          country: input.country,
+          amount: input.amount,
+          notes: input.notes,
+          proofPath: proofPath ?? undefined,
+        },
       });
-      if (notificationError) throw notificationError;
-
-      return { reference, payout };
+      return result;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transactions"] });

@@ -22,7 +22,7 @@ const STATUS_TONE: Record<string, string> = {
 
 function DepositsPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("pending");
-  const { data, isLoading } = useAdminDeposits(tab);
+  const { data, isLoading, isError, error } = useAdminDeposits(tab);
   const [active, setActive] = useState<AdminDeposit | null>(null);
 
   return (
@@ -72,6 +72,13 @@ function DepositsPage() {
                   </td>
                 </tr>
               )}
+              {isError && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-destructive">
+                    {error instanceof Error ? error.message : "Unable to load deposits."}
+                  </td>
+                </tr>
+              )}
               {(data ?? []).map((d) => (
                 <tr key={d.id} className="hover:bg-secondary/30">
                   <td className="px-4 py-3 font-mono text-xs">{d.reference}</td>
@@ -99,7 +106,7 @@ function DepositsPage() {
                   </td>
                 </tr>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && !isError && (data ?? []).length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
                     Nothing to show.
@@ -138,10 +145,7 @@ function DepositDialog({ deposit, onClose }: { deposit: AdminDeposit; onClose: (
       await mut.mutateAsync({
         id: deposit.id,
         status,
-        stage: status === "approved" ? "paid" : "under_review",
         note: note.trim() || undefined,
-        userId: deposit.user_id,
-        amount: Number(deposit.amount),
       });
       toast.success(`Deposit ${status}`);
       onClose();

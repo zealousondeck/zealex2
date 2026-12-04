@@ -38,7 +38,7 @@ const TONE: Record<string, string> = {
 
 function WithdrawalsPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("pending");
-  const { data, isLoading } = useAdminWithdrawals(tab);
+  const { data, isLoading, isError, error } = useAdminWithdrawals(tab);
   const [active, setActive] = useState<AdminWithdrawal | null>(null);
 
   return (
@@ -88,6 +88,13 @@ function WithdrawalsPage() {
                   </td>
                 </tr>
               )}
+              {isError && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-6 text-center text-destructive">
+                    {error instanceof Error ? error.message : "Unable to load withdrawals."}
+                  </td>
+                </tr>
+              )}
               {(data ?? []).map((d) => (
                 <tr key={d.id} className="hover:bg-secondary/30">
                   <td className="px-4 py-3 font-mono text-xs">{d.reference}</td>
@@ -117,7 +124,7 @@ function WithdrawalsPage() {
                   </td>
                 </tr>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && !isError && (data ?? []).length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                     Nothing to show.

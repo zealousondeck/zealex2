@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { ShieldCheck, Upload, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin } from "@/lib/roles";
+import { useHasPermission } from "@/lib/permissions";
+import { reviewKycServer } from "@/lib/admin-data";
+import { submitKycServer } from "@/lib/kyc.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,7 +61,7 @@ function useMyKyc() {
 }
 
 function KycPage() {
-  const { data: isAdmin } = useIsAdmin();
+  const { allowed: canReviewKyc } = useHasPermission("review_kyc");
   const { data: kyc, isLoading } = useMyKyc();
 
   return (
@@ -87,7 +90,7 @@ function KycPage() {
 
       {kyc && kyc.status === "rejected" && <KycForm resubmit />}
 
-      {isAdmin && <AdminKycQueue />}
+      {canReviewKyc && <AdminKycQueue />}
     </div>
   );
 }
@@ -147,6 +150,7 @@ function Field({ label, value }: { label: string; value: string }) {
 
 function KycForm({ resubmit = false }: { resubmit?: boolean }) {
   const queryClient = useQueryClient();
+  const submitKyc = useServerFn(submitKycServer);
   const [fullName, setFullName] = useState("");
   const [dob, setDob] = useState("");
   const [address, setAddress] = useState("");
@@ -185,25 +189,17 @@ function KycForm({ resubmit = false }: { resubmit?: boolean }) {
         proof ? uploadOne(proof, uid, "address") : Promise.resolve(null),
       ]);
 
-      const { error } = await supabase.from("kyc_submissions").insert({
-        user_id: uid,
-        full_name: fullName,
-        date_of_birth: dob,
-        address,
-        id_type: idType,
-        id_number: idNumber,
-        id_document_path: idPath,
-        selfie_path: selfiePath,
-        proof_of_address_path: proofPath,
-        status: "pending",
-      });
-      if (error) throw error;
-
-      await supabase.from("notifications").insert({
-        user_id: uid,
-        title: "KYC submitted",
-        body: "Your identity verification is under review.",
-        category: "kyc",
+      await submitKyc({
+        data: {
+          fullName,
+          dateOfBirth: dob,
+          address,
+          idType: idType as "nin" | "passport" | "drivers_license" | "voters_card",
+          idNumber,
+          idDocumentPath: idPath,
+          selfiePath,
+          proofOfAddressPath: proofPath ?? undefined,
+        },
       });
       queryClient.invalidateQueries({ queryKey: ["kyc", "me"] });
       toast.success("KYC submitted for review");
@@ -399,6 +395,7 @@ function AdminReviewDialog({
   const [notes, setNotes] = useState(submission.review_notes ?? "");
   const [busy, setBusy] = useState(false);
   const [urls, setUrls] = useState<{ id?: string; selfie?: string; proof?: string }>({});
+  const reviewKyc = useServerFn(reviewKycServer);
 
   useEffect(() => {
     let cancelled = false;
@@ -427,24 +424,12 @@ function AdminReviewDialog({
     }
     setBusy(true);
     try {
-      const { error } = await supabase
-        .from("kyc_submissions")
-        .update({
+      await reviewKyc({
+        data: {
+          id: submission.id,
           status,
-          review_notes: notes.trim() || null,
-          reviewed_at: new Date().toISOString(),
-        })
-        .eq("id", submission.id);
-      if (error) throw error;
-
-      await supabase.from("notifications").insert({
-        user_id: submission.user_id,
-        title: status === "approved" ? "KYC approved" : "KYC needs attention",
-        body:
-          status === "approved"
-            ? "Your identity was verified. All limits unlocked."
-            : `Your KYC was rejected: ${notes.trim() || "please resubmit"}`,
-        category: "kyc",
+          note: notes.trim() || undefined,
+        },
       });
       toast.success(`Marked ${status}`);
       onDone();

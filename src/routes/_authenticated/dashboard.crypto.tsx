@@ -172,8 +172,6 @@ function CryptoExchangePage() {
         symbol,
         network,
         amount: Number(amount) || 0,
-        payout: effectiveQuote.payout,
-        rate: effectiveQuote.zealexRate,
         txHash,
         proof,
       });

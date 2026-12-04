@@ -23,7 +23,7 @@ type Row = {
 
 function WalletsPage() {
   const [search, setSearch] = useState("");
-  const { data, isLoading } = useAdminWallets(search);
+  const { data, isLoading, isError, error } = useAdminWallets(search);
   const [active, setActive] = useState<Row | null>(null);
 
   return (
@@ -32,7 +32,7 @@ function WalletsPage() {
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">Wallets</h1>
           <p className="text-sm text-muted-foreground">
-            Total tracked: {(data ?? []).length} wallets
+            Showing {(data ?? []).length} wallets
           </p>
         </div>
         <div className="relative w-full sm:w-72">
@@ -66,6 +66,13 @@ function WalletsPage() {
                   </td>
                 </tr>
               )}
+              {isError && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-destructive">
+                    {error instanceof Error ? error.message : "Unable to load wallets."}
+                  </td>
+                </tr>
+              )}
               {(data ?? []).map((w) => (
                 <tr key={w.id} className="hover:bg-secondary/30">
                   <td className="px-4 py-3">
@@ -88,7 +95,7 @@ function WalletsPage() {
                   </td>
                 </tr>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && !isError && (data ?? []).length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                     No wallets.
@@ -119,7 +126,6 @@ function AdjustDialog({ wallet, onClose }: { wallet: Row; onClose: () => void })
     try {
       await mut.mutateAsync({
         walletId: wallet.id,
-        userId: wallet.user_id,
         delta: direction === "credit" ? n : -n,
         reason: reason.trim(),
       });

@@ -72,26 +72,27 @@ export const listCryptoAssets = createServerFn({ method: "GET" })
 
 const cryptoRateSchema = z.object({ asset: z.string().min(1).max(10), amount: z.number().positive().max(1_000_000_000).optional() });
 
+export async function fetchCryptoSellRate(assetInput: string, amountInput = 1) {
+  const asset = encodeURIComponent(assetInput);
+  const payload = await sogoRequest<SogoEnvelope<unknown>>(`/crypto/assets/${asset}/rate`, {
+    params: { amount: amountInput || 1 },
+  });
+  const row = getEnvelopeRecord(payload) ?? (payload as Record<string, unknown> | null) ?? {};
+  const rate = roundMoney(row.rate ?? row.buy_rate ?? row.sell_rate ?? 0);
+  return {
+    asset: String(row.asset ?? assetInput),
+    symbol: String(row.symbol ?? assetInput),
+    network: String(row.network ?? ""),
+    rate,
+    payout: roundMoney(computeNairaPayout(Number(amountInput || 1), rate)),
+  };
+}
+
 export const getCryptoRate = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => cryptoRateSchema.parse(data))
   .handler(async ({ data: input }) => {
-    const asset = encodeURIComponent(String(input.asset));
-    const params: Record<string, string | number | undefined> = { amount: input.amount || 1 };
-    const payload = await sogoRequest<SogoEnvelope<unknown>>(`/crypto/assets/${asset}/rate`, { params });
-    const row = getEnvelopeRecord(payload) ?? (payload as Record<string, unknown> | null) ?? {};
-    const rate = roundMoney(row.rate ?? row.buy_rate ?? row.sell_rate ?? 0);
-    const payout = roundMoney(
-      computeNairaPayout(Number(input.amount || 1), rate),
-    );
-
-    return {
-      asset: String(row.asset ?? input.asset),
-      symbol: String(row.symbol ?? input.asset),
-      network: String(row.network ?? ""),
-      rate,
-      payout,
-    };
+    return fetchCryptoSellRate(input.asset, input.amount || 1);
   });
 
 const depositAddressSchema = z.object({ asset: z.string().min(1).max(10), network: z.string().max(30).optional() });

@@ -1,6 +1,5 @@
 import { Check, Clock3, Copy, X } from "lucide-react";
 import { useState } from "react";
-import type { RefObject } from "react";
 import type { ReceiptInput } from "@/lib/receipts";
 
 const colors = {
@@ -18,7 +17,7 @@ const colors = {
   failedSoft: "#FBEDEC",
 };
 
-function getStatus(status: string) {
+export function getReceiptStatus(status: string) {
   const normalized = status.trim().toLowerCase();
   if (["completed", "success", "paid", "approved"].includes(normalized)) {
     return { label: "Successful", title: "Transaction Successful", Icon: Check, color: colors.success, soft: colors.successSoft };
@@ -29,17 +28,17 @@ function getStatus(status: string) {
   return { label: "Pending", title: "Transaction Processing", Icon: Clock3, color: colors.pending, soft: colors.pendingSoft };
 }
 
-function formatNaira(value: number | undefined, currency = "NGN") {
+export function formatReceiptNaira(value: number | undefined) {
   if (value === undefined || !Number.isFinite(Number(value))) return "—";
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
-    currency: currency === "NGN" ? "NGN" : "NGN",
+    currency: "NGN",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(value));
 }
 
-function formatDate(value: string | Date) {
+export function formatReceiptDate(value: string | Date) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Date unavailable";
   return new Intl.DateTimeFormat("en-NG", {
@@ -56,13 +55,11 @@ function maskedAccount(value?: string | null) {
 
 export function TransactionReceipt({
   receipt,
-  captureRef,
 }: {
   receipt: ReceiptInput;
-  captureRef: RefObject<HTMLDivElement | null>;
 }) {
   const [copied, setCopied] = useState(false);
-  const status = getStatus(receipt.status);
+  const status = getReceiptStatus(receipt.status);
   const StatusIcon = status.Icon;
   const transactionType = receipt.transactionType ?? receipt.title.replace(/\s*receipt$/i, "");
   const details = [
@@ -90,7 +87,6 @@ export function TransactionReceipt({
 
   return (
     <div
-      ref={captureRef}
       style={{
         position: "relative",
         isolation: "isolate",
@@ -164,10 +160,10 @@ export function TransactionReceipt({
           {status.title}
         </h2>
         <p style={{ margin: "16px 0 0", color: colors.foreground, fontSize: "32px", fontWeight: 800, letterSpacing: "-1px", overflowWrap: "anywhere" }}>
-          {formatNaira(receipt.amount)}
+          {formatReceiptNaira(receipt.amount)}
         </p>
         <p style={{ margin: "8px 0 0", color: colors.muted, fontSize: "12px" }}>
-          {formatDate(receipt.createdAt)}
+          {formatReceiptDate(receipt.createdAt)}
         </p>
       </section>
 

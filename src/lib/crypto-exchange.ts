@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getCryptoMarket, type MarketPrice } from "./crypto-market.functions";
 import { useAppSettings, useUpdateSetting } from "./settings";
 import { computeNairaPayout } from "./finance";
+import { submitCryptoSellServer } from "./crypto-exchange.server";
 
 export type SupportedCoin = {
   symbol: string;
@@ -57,8 +58,8 @@ export function useCryptoMargins() {
   const raw = (data?.[MARGINS_KEY] ?? {}) as Record<string, unknown>;
   const margins: Record<string, number> = { ...DEFAULT_MARGINS };
   for (const coin of SUPPORTED_COINS) {
-    const v = Number(raw[coin.symbol]);
-    if (Number.isFinite(v)) margins[coin.symbol] = v;
+    const value = Number(raw[coin.symbol]);
+    if (Number.isFinite(value)) margins[coin.symbol] = value;
   }
   return { margins, isLoading };
 }
@@ -87,7 +88,7 @@ export function buildQuote({
   margins: Record<string, number>;
   fallbackRate?: number;
 }): Quote {
-  const live = prices?.find((p) => p.symbol === symbol);
+  const live = prices?.find((price) => price.symbol === symbol);
   const marketNgn = live?.ngn && live.ngn > 0 ? live.ngn : (fallbackRate ?? 0);
   const margin = margins[symbol] ?? 0;
   const zealexRate = marketNgn * (1 - margin / 100);
@@ -104,104 +105,45 @@ export type CryptoOrderInput = {
   symbol: string;
   network: string;
   amount: number;
-  payout: number;
-  rate: number;
   txHash: string;
   proof: File | null;
 };
 
-/** Creates a pending crypto sell order (no wallet credit until an admin approves). */
+/** Creates a pending crypto sell order through a server-verified payout calculation. */
 export function useSubmitCryptoOrder() {
   const qc = useQueryClient();
+  const submitCrypto = useServerFn(submitCryptoSellServer);
   return useMutation({
     mutationFn: async (input: CryptoOrderInput) => {
       const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) throw new Error("You need to be signed in");
+      const userId = userData.user?.id;
+      if (!userId) throw new Error("You need to be signed in");
       if (input.amount <= 0) throw new Error("Enter a valid amount");
-      if (input.payout <= 0) throw new Error("Rate unavailable — please try again shortly");
-      if (!input.txHash.trim() && !input.proof)
+      if (!input.txHash.trim() && !input.proof) {
         throw new Error("Add a transaction hash or upload proof of transfer");
+      }
 
-      let proofPath: string | null = null;
+      let proofPath: string | undefined;
       if (input.proof) {
-        const ext = input.proof.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${uid}/crypto/${Date.now()}.${ext}`;
-        try {
-          const { error } = await supabase.storage
-            .from("Trades")
-            .upload(path, input.proof, { upsert: false });
-          if (error) {
-            console.warn("[Crypto] proof upload failed; continuing with manual review", {
-              error: error.message,
-              path,
-              userId: uid,
-            });
-            proofPath = "pending_manual_upload";
-          } else {
-            proofPath = path;
-          }
-        } catch (error) {
-          console.warn("[Crypto] proof upload crashed; continuing with manual review", {
-            error: error instanceof Error ? error.message : String(error),
-            path,
-            userId: uid,
-          });
-          proofPath = "pending_manual_upload";
+        if (input.proof.size > 2 * 1024 * 1024) throw new Error("Crypto proof must be 2 MB or smaller");
+        if (!["image/jpeg", "image/png"].includes(input.proof.type)) {
+          throw new Error("Crypto proof must be a JPEG or PNG image");
         }
+        const extension = input.proof.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        proofPath = `${userId}/crypto/${Date.now()}.${extension}`;
+        const { error } = await supabase.storage.from("Trades").upload(proofPath, input.proof, { upsert: false });
+        if (error) throw new Error("Unable to upload proof; please retry");
       }
 
-      const reference = `CX-${Date.now().toString(36).toUpperCase()}-${Math.random()
-        .toString(36)
-        .slice(2, 6)
-        .toUpperCase()}`;
-
-      const notes = [
-        `Network: ${input.network}`,
-        input.txHash.trim() ? `Tx hash: ${input.txHash.trim()}` : null,
-        `Quoted rate: ₦${Math.round(input.rate).toLocaleString()} / ${input.symbol}`,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-
-      const { error: txError } = await supabase.from("transactions").insert({
-        user_id: uid,
-        type: "sell",
-        category: "crypto",
-        asset: input.symbol,
-        amount: computeNairaPayout(input.amount, input.rate),
-        quantity: input.amount,
-        status: "pending",
-        stage: "submitted",
-        reference,
-        proof_path: proofPath,
-        reviewer_notes: notes,
-      } as never);
-      if (txError) {
-        console.error("[Crypto] transaction insert failed", {
-          error: txError,
-          reference,
-          userId: uid,
-        });
-        throw txError;
-      }
-
-      const { error: notificationError } = await supabase.from("notifications").insert({
-        user_id: uid,
-        title: "Crypto order submitted",
-        body: `Your ${input.amount} ${input.symbol} (${input.network}) order is under review. Reference ${reference}.`,
-        category: "trade",
+      return submitCrypto({
+        data: {
+          symbol: input.symbol as "BTC" | "ETH" | "USDT" | "BNB" | "SOL",
+          network: input.network,
+          amount: input.amount,
+          txHash: input.txHash,
+          proofPath,
+        },
       });
-      if (notificationError) {
-        console.error("[Crypto] notification insert failed", {
-          error: notificationError,
-          reference,
-          userId: uid,
-        });
-        throw notificationError;
-      }
-
-      return { reference };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
@@ -229,12 +171,12 @@ export function useMyCryptoOrders() {
     queryKey: ["crypto", "orders"],
     queryFn: async (): Promise<CryptoOrder[]> => {
       const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) return [];
+      const userId = userData.user?.id;
+      if (!userId) return [];
       const { data, error } = await supabase
         .from("transactions")
         .select("id, asset, amount, quantity, status, stage, reference, reviewer_notes, created_at")
-        .eq("user_id", uid)
+        .eq("user_id", userId)
         .eq("category", "crypto")
         .order("created_at", { ascending: false })
         .limit(25);

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -55,9 +54,7 @@ function SendCard() {
   const [userId, setUserId] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [category, setCategory] = useState("system");
-  const [pushOpt, setPushOpt] = useState(true);
-  const [emailOpt, setEmailOpt] = useState(false);
+  const [category, setCategory] = useState<"system" | "promo" | "security" | "transaction">("system");
 
   async function submit() {
     if (!title.trim()) return toast.error("Title required");
@@ -68,7 +65,6 @@ function SendCard() {
         body: body.trim(),
         category,
         targetUserId: audience === "one" ? userId : undefined,
-        email: emailOpt,
       });
       toast.success(`Sent to ${res.recipients} recipient(s)`);
       setTitle("");
@@ -168,18 +164,8 @@ function SendCard() {
         />
       </div>
 
-      <div className="space-y-2 rounded-xl border border-border bg-secondary/30 p-3">
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <Checkbox checked={pushOpt} onCheckedChange={(v) => setPushOpt(!!v)} />
-          In-app / push notification
-        </label>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <Checkbox checked={emailOpt} onCheckedChange={(v) => setEmailOpt(!!v)} />
-          Also send email
-          <span className="text-[10px] font-normal text-muted-foreground">
-            (requires email domain setup)
-          </span>
-        </label>
+      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
+        This sends an in-app notification only. Email and push delivery are not configured.
       </div>
 
       <Button variant="gold" className="w-full" onClick={submit} disabled={send.isPending}>

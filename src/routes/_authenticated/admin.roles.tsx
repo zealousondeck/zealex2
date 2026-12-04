@@ -30,7 +30,7 @@ function RolesPage() {
   if (!allowed)
     return (
       <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-        Only Super Admins and Admins can manage roles.
+        Only Super Admins can manage staff roles.
       </div>
     );
 

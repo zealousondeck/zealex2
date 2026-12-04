@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_authenticated/admin/audit")({
 });
 
 function AuditPage() {
-  const { data, isLoading } = useAuditLogs();
+  const { data, isLoading, isError, error } = useAuditLogs();
   return (
     <div className="space-y-5">
       <div>
@@ -32,6 +32,13 @@ function AuditPage() {
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
                     Loading…
+                  </td>
+                </tr>
+              )}
+              {isError && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-destructive">
+                    {error instanceof Error ? error.message : "Unable to load audit logs."}
                   </td>
                 </tr>
               )}
@@ -61,7 +68,7 @@ function AuditPage() {
                   </td>
                 </tr>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && !isError && (data ?? []).length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                     No admin actions recorded yet.

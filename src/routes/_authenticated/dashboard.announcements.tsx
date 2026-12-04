@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Megaphone, Loader2, Wrench, Gift, Info, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin } from "@/lib/roles";
+import { useHasPermission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +38,7 @@ const CATS = {
 } as const;
 
 function AnnouncementsPage() {
-  const { data: isAdmin } = useIsAdmin();
+  const { allowed: canManageAnnouncements } = useHasPermission("manage_announcements");
   const qc = useQueryClient();
 
   const { data: announcements = [], isLoading } = useQuery({
@@ -83,7 +83,7 @@ function AnnouncementsPage() {
         </div>
       </div>
 
-      {isAdmin && <AdminPublisher />}
+      {canManageAnnouncements && <AdminPublisher />}
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
@@ -131,7 +131,7 @@ function AnnouncementsPage() {
                 </div>
                 <h3 className="font-bold">{a.title}</h3>
                 <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{a.body}</p>
-                {isAdmin && <AdminActions a={a} />}
+                {canManageAnnouncements && <AdminActions a={a} />}
               </li>
             );
           })}
@@ -221,13 +221,17 @@ function AdminPublisher() {
 function AdminActions({ a }: { a: Announcement }) {
   const qc = useQueryClient();
   async function toggle() {
-    await supabase.from("announcements").update({ active: !a.active }).eq("id", a.id);
-    qc.invalidateQueries({ queryKey: ["announcements"] });
+    const { error } = await supabase.from("announcements").update({ active: !a.active }).eq("id", a.id);
+    if (error) return toast.error("Could not update announcement");
+    await qc.invalidateQueries({ queryKey: ["announcements"] });
+    toast.success(a.active ? "Announcement hidden" : "Announcement published");
   }
   async function remove() {
     if (!confirm("Delete announcement?")) return;
-    await supabase.from("announcements").delete().eq("id", a.id);
-    qc.invalidateQueries({ queryKey: ["announcements"] });
+    const { error } = await supabase.from("announcements").delete().eq("id", a.id);
+    if (error) return toast.error("Could not delete announcement");
+    await qc.invalidateQueries({ queryKey: ["announcements"] });
+    toast.success("Announcement deleted");
   }
   return (
     <div className="mt-3 flex gap-2 border-t border-border pt-3">
