@@ -26,6 +26,8 @@ type DepositRow = {
   status: string;
   note: string | null;
   created_at: string;
+  bank_name?: string | null;
+  account_number?: string | null;
 };
 
 function DepositPage() {
@@ -256,13 +258,13 @@ export function RequestHistory({ rows, title }: { rows: DepositRow[]; title: str
                       title: `${title.replace(/ history$/i, "")} receipt`,
                       reference: r.reference,
                       status: r.status,
-                      stage: r.stage,
                       createdAt: r.created_at,
-                      note: r.note,
-                      rows: [
-                        { label: "Amount", value: nairaFormatter.format(Number(r.amount)) },
-                        { label: "Currency", value: r.currency },
-                      ],
+                      transactionType: title.replace(/ history$/i, ""),
+                      asset: title.toLowerCase().includes("withdraw") ? "Bank transfer" : "Naira wallet",
+                      amount: Number(r.amount),
+                      currency: r.currency,
+                      bankName: r.bank_name,
+                      accountNumber: r.account_number,
                     }}
                   />
                 </div>

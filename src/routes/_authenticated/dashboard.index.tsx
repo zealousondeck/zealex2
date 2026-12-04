@@ -227,14 +227,13 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             title: `${tx.type} ${tx.asset} receipt`,
             reference: tx.reference,
             status: tx.status,
-            stage: tx.stage,
             createdAt: tx.created_at,
-            rows: [
-              { label: "Type", value: `${tx.type} · ${tx.category}` },
-              { label: "Asset", value: tx.asset },
-              { label: "Amount", value: nairaFormatter.format(Number(tx.amount)) },
-              ...(tx.quantity != null ? [{ label: "Quantity", value: String(tx.quantity) }] : []),
-            ],
+            transactionType: `${tx.type} · ${tx.category}`,
+            asset: tx.asset,
+            amount: Number(tx.amount),
+            currency: "NGN",
+            quantity: tx.quantity,
+            quantityLabel: tx.category === "giftcard" ? "Card value" : "Quantity",
           }}
         />
       </div>
