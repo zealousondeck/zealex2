@@ -1,3 +1,5 @@
+import { TransactionReceipt } from "@/components/TransactionReceipt";
+// (or `import TransactionReceipt from ...` if it uses `export default`)
 import { Download, FileText, Share2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
