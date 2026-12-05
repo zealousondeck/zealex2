@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.zealexexchange.www.twa",
+        "sha256_cert_fingerprints": ["FD:84:1B:84:63:61:97:DB:D7:4E:21:03:D8:63:91:7A:BC:83:BF:AA:25:A1:78:FA:4C:C8:A9:DA:AD:5D:49:88"]
+      }
+    }]
