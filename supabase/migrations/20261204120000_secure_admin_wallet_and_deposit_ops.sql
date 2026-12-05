@@ -171,19 +171,22 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.admin_mutate_role(uuid, uuid, public.app_role, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_mutate_role(uuid, uuid, public.app_role, boolean) TO service_role;
 
+DROP POLICY IF EXISTS "KYC reviewers read submissions" ON public.kyc_submissions;
 CREATE POLICY "KYC reviewers read submissions" ON public.kyc_submissions
   FOR SELECT TO authenticated
-  USING (public.has_any_role(auth.uid(), ARRAY['admin','super_admin','kyc_officer']::public.app_role[]));
+  USING (public.has_any_role(auth.uid(), ARRAY['admin','super_admin']::public.app_role[]));
+DROP POLICY IF EXISTS "KYC reviewers update submissions" ON public.kyc_submissions;
 CREATE POLICY "KYC reviewers update submissions" ON public.kyc_submissions
   FOR UPDATE TO authenticated
-  USING (public.has_any_role(auth.uid(), ARRAY['admin','super_admin','kyc_officer']::public.app_role[]))
-  WITH CHECK (public.has_any_role(auth.uid(), ARRAY['admin','super_admin','kyc_officer']::public.app_role[]));
+  USING (public.has_any_role(auth.uid(), ARRAY['admin','super_admin']::public.app_role[]))
+  WITH CHECK (public.has_any_role(auth.uid(), ARRAY['admin','super_admin']::public.app_role[]));
 
+DROP POLICY IF EXISTS "KYC reviewers read identity documents" ON storage.objects;
 CREATE POLICY "KYC reviewers read identity documents" ON storage.objects
   FOR SELECT TO authenticated
   USING (
     bucket_id = 'kyc-documents'
-    AND public.has_any_role(auth.uid(), ARRAY['admin','super_admin','kyc_officer']::public.app_role[])
+    AND public.has_any_role(auth.uid(), ARRAY['admin','super_admin']::public.app_role[])
   );
 
 REVOKE UPDATE ON public.kyc_submissions FROM authenticated;
@@ -204,7 +207,7 @@ AS $$
 DECLARE
   kyc_row public.kyc_submissions%ROWTYPE;
 BEGIN
-  IF NOT public.has_any_role(_admin_id, ARRAY['admin','super_admin','kyc_officer']::public.app_role[]) THEN
+  IF NOT public.has_any_role(_admin_id, ARRAY['admin','super_admin']::public.app_role[]) THEN
     RAISE EXCEPTION 'Unauthorized KYC reviewer';
   END IF;
   IF _target_status NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'Invalid KYC decision'; END IF;
@@ -438,6 +441,7 @@ GRANT EXECUTE ON FUNCTION public.mark_manual_withdrawal_paid(uuid, uuid, text) T
 
 GRANT INSERT, UPDATE, DELETE ON public.announcements TO authenticated;
 DROP POLICY IF EXISTS "Admins manage announcements" ON public.announcements;
+DROP POLICY IF EXISTS "Announcement managers manage announcements" ON public.announcements;
 CREATE POLICY "Announcement managers manage announcements" ON public.announcements
   FOR ALL TO authenticated
   USING (public.has_any_role(auth.uid(), ARRAY['admin','super_admin','support','moderator']::public.app_role[]))

@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   Bitcoin,
   Gift,
+  LifeBuoy,
   History,
   ChevronDown,
   Menu,
@@ -66,10 +67,10 @@ const exchangeGroup = {
   items: [
     { to: "/dashboard/crypto", label: "Crypto Exchange", icon: Bitcoin, search: undefined },
     {
-      to: "/dashboard/crypto",
+      to: "/dashboard/exchange",
       label: "Gift Card Exchange",
       icon: Gift,
-      search: { tab: "giftcard" as const },
+      search: { tab: "sell" as const },
     },
     {
       to: "/dashboard/exchange-history",
@@ -111,6 +112,7 @@ function DashboardInner() {
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 
   const [exchangeOpen, setExchangeOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -348,13 +350,11 @@ function DashboardInner() {
           <div className="flex-1 overflow-y-auto px-4 py-4">
             <div className="mx-auto flex max-w-3xl flex-col gap-1 pb-2">
               <Link
-                to={walletItem.to}
-                activeOptions={{ exact: walletItem.exact }}
+                to="/dashboard"
                 onClick={() => setMobileNavOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                activeProps={{ className: "bg-gold-soft text-foreground" }}
               >
-                <walletItem.icon className="h-5 w-5" />{walletItem.label}
+                <Wallet className="h-5 w-5" />Wallet
               </Link>
               <button
                 type="button"
@@ -387,21 +387,19 @@ function DashboardInner() {
                 Services
               </p>
               {servicesGroup.items.map((item) => (
-                <Link
+                <div
                   key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileNavOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  activeProps={{ className: "bg-gold-soft text-foreground" }}
+                  aria-disabled="true"
+                  className="flex cursor-default items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground"
                 >
                   <item.icon className="h-5 w-5" />
                   <span className="flex-1">{item.label}</span>
                   <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">
                     Soon
                   </span>
-                </Link>
+                </div>
               ))}
-              {navItems.map((item) => (
+              {navItems.filter((item) => item.label !== "Profile").map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
@@ -426,9 +424,46 @@ function DashboardInner() {
                   <LayoutDashboard className="h-5 w-5" /><span className="flex-1">Admin console</span>
                 </Link>
               )}
+              <button
+                type="button"
+                onClick={() => setSupportOpen((open) => !open)}
+                className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                aria-expanded={supportOpen}
+                aria-controls="dashboard-mobile-support"
+              >
+                <LifeBuoy className="h-5 w-5" />
+                <span className="flex-1">Support</span>
+                <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", supportOpen && "rotate-180")} />
+              </button>
+              {supportOpen && (
+                <div id="dashboard-mobile-support" className="ml-5 border-l border-border py-2 pl-5">
+                  <a
+                    href="mailto:zealousreturn@gmail.com"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    zealousreturn@gmail.com
+                  </a>
+                </div>
+              )}
             </div>
           </div>
-          <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" />
+          <div className="shrink-0 border-t border-border px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <Link
+              to="/dashboard/profile"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <User className="h-5 w-5" />Profile
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+            >
+              <LogOut className="h-5 w-5" />Log out
+            </button>
+          </div>
         </nav>
       </div>
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 
 const searchSchema = z.object({
   email: z.string().catch(""),
+  unconfirmed: z.string().catch(""),
 });
 
 export const Route = createFileRoute("/auth/verify")({
@@ -19,11 +20,18 @@ export const Route = createFileRoute("/auth/verify")({
 });
 
 function VerifyPage() {
-  const { email } = Route.useSearch();
+  const { email, unconfirmed } = Route.useSearch();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => setResendCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   async function handleVerify(value: string) {
     if (value.length !== 6 || !email) return;
@@ -46,7 +54,7 @@ function VerifyPage() {
   }
 
   async function handleResend() {
-    if (!email) return;
+    if (!email || resending || resendCooldown > 0) return;
     setResending(true);
     try {
       const { error } = await supabase.auth.resend({
@@ -55,9 +63,15 @@ function VerifyPage() {
         options: { emailRedirectTo: `${window.location.origin}/auth` },
       });
       if (error) throw error;
-      toast.success("A new code is on its way");
+      setResendCooldown(60);
+      toast.success("Verification email sent. Please check your inbox.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not resend code");
+      const message = err instanceof Error ? err.message.toLowerCase() : "";
+      toast.error(
+        message.includes("rate") || message.includes("too many")
+          ? "Please wait a moment before requesting another verification email."
+          : "We couldn't resend the verification email. Please try again shortly.",
+      );
     } finally {
       setResending(false);
     }
@@ -75,6 +89,11 @@ function VerifyPage() {
             <MailCheck className="h-7 w-7" />
           </span>
           <h1 className="mt-4 text-2xl font-bold">Verify your email</h1>
+          {unconfirmed === "true" && (
+            <p role="alert" className="mt-3 rounded-xl bg-gold-soft p-3 text-sm font-medium text-foreground">
+              Your email isn't verified yet. Enter your code below or request another verification email.
+            </p>
+          )}
           <p className="mt-1 text-sm text-muted-foreground">
             Enter the 6-digit code we sent to{" "}
             <span className="font-semibold text-foreground">{email || "your email"}</span>.
@@ -111,11 +130,17 @@ function VerifyPage() {
           <p className="mt-4 text-sm text-muted-foreground">
             Didn't get it?{" "}
             <button
+              type="button"
               onClick={handleResend}
-              disabled={resending}
+              disabled={resending || resendCooldown > 0}
+              aria-live="polite"
               className="font-semibold text-gold hover:underline disabled:opacity-60"
             >
-              Resend code
+              {resending
+                ? "Sending verification email..."
+                : resendCooldown > 0
+                  ? `Resend verification email in ${resendCooldown}s`
+                  : "Resend verification email"}
             </button>
           </p>
           <Link

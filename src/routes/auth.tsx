@@ -31,6 +31,7 @@ function AuthPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [duplicateEmail, setDuplicateEmail] = useState(false);
 
   // Already signed in → go straight to the dashboard.
   useEffect(() => {
@@ -60,7 +61,7 @@ function AuthPage() {
           setLoading(false);
           return;
         }
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email: emailResult.data,
           password: pwResult.data,
           options: {
@@ -69,6 +70,10 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        if (data.user?.identities?.length === 0) {
+          setDuplicateEmail(true);
+          return;
+        }
         toast.success("We sent a verification code to your email");
         navigate({ to: "/auth/verify", search: { email: emailResult.data } });
       } else {
@@ -78,8 +83,7 @@ function AuthPage() {
         });
         if (error) {
           if (error.message.toLowerCase().includes("email not confirmed")) {
-            toast.error("Please verify your email first");
-            navigate({ to: "/auth/verify", search: { email: emailResult.data } });
+            navigate({ to: "/auth/verify", search: { email: emailResult.data, unconfirmed: "true" } });
             return;
           }
           throw error;
@@ -134,7 +138,10 @@ function AuthPage() {
             {(["login", "signup"] as Tab[]).map((t) => (
               <button
                 key={t}
-                onClick={() => setTab(t)}
+                onClick={() => {
+                  setTab(t);
+                  setDuplicateEmail(false);
+                }}
                 className={cn(
                   "rounded-lg py-2.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   tab === t ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
@@ -144,6 +151,16 @@ function AuthPage() {
               </button>
             ))}
           </div>
+
+          {duplicateEmail && (
+            <div role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+              <p>This email is already registered. Please sign in or reset your password.</p>
+              <div className="mt-2 flex gap-4 font-semibold">
+                <Link to="/auth" onClick={() => setTab("login")} className="underline">Sign in</Link>
+                <Link to="/auth/forgot" className="underline">Forgot password</Link>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
             {tab === "signup" && (
@@ -164,7 +181,10 @@ function AuthPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setDuplicateEmail(false);
+                }}
                 placeholder="you@example.com"
                 autoComplete="email"
               />

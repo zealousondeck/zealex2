@@ -1,5 +1,3 @@
-import { TransactionReceipt } from "@/components/TransactionReceipt";
-// (or `import TransactionReceipt from ...` if it uses `export default`)
 import { Download, FileText, Share2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { downloadReceiptPdf, type ReceiptInput } from "@/lib/receipts";
 import {
+  TransactionReceipt,
   formatReceiptDate,
   formatReceiptNaira,
   getReceiptStatus,
@@ -223,7 +222,7 @@ export function ReceiptActions({
             if (navigator.share && navigator.canShare?.(shareData)) {
               await navigator.share(shareData);
             } else {
-              downloadImage(blob, receipt.reference, "png");
+              downloadImage(pngBlob, receipt.reference, "png");
             }
           })}>
             <Share2 className="mr-1.5 h-4 w-4" /> Share
