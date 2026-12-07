@@ -105,6 +105,19 @@ function Section({
 function Index() {
   return (
     <div className="min-h-screen bg-background">
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Zealex",
+          alternateName: [
+            "Zealex Exchange",
+            "zealexexchange.com",
+          ],
+          url: "https://www.zealexexchange.com/",
+        })}
+      </script>
+
       <Navbar />
 
       {/* Hero */}
