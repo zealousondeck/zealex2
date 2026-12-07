@@ -6,15 +6,14 @@ const BASE_URL = "https://www.zealexexchange.com";
 
 interface SitemapEntry {
   path: string;
-  changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  priority?: string;
+  changefreq: "weekly" | "monthly";
+  priority: string;
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        // Only include public pages that have been created and deployed.
         const entries: SitemapEntry[] = [
           {
             path: "/",
@@ -26,22 +25,36 @@ export const Route = createFileRoute("/sitemap.xml")({
             changefreq: "weekly",
             priority: "0.9",
           },
+          {
+            path: "/crypto-to-naira",
+            changefreq: "weekly",
+            priority: "0.9",
+          },
+          {
+            path: "/virtual-dollar-card",
+            changefreq: "monthly",
+            priority: "0.9",
+          },
+          {
+            path: "/bill-payments",
+            changefreq: "monthly",
+            priority: "0.9",
+          },
+          {
+            path: "/esim",
+            changefreq: "monthly",
+            priority: "0.9",
+          },
         ];
 
         const urls = entries.map((entry) =>
           [
             "  <url>",
             `    <loc>${BASE_URL}${entry.path}</loc>`,
-            entry.changefreq
-              ? `    <changefreq>${entry.changefreq}</changefreq>`
-              : null,
-            entry.priority
-              ? `    <priority>${entry.priority}</priority>`
-              : null,
+            `    <changefreq>${entry.changefreq}</changefreq>`,
+            `    <priority>${entry.priority}</priority>`,
             "  </url>",
-          ]
-            .filter(Boolean)
-            .join("\n"),
+          ].join("\n"),
         );
 
         const xml = [
