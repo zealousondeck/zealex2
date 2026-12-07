@@ -106,17 +106,40 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <script type="application/ld+json">
-        {JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Zealex",
-          alternateName: [
-            "Zealex Exchange",
-            "zealexexchange.com",
-          ],
-          url: "https://www.zealexexchange.com/",
-        })}
-      </script>
+  {JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://www.zealexexchange.com/#website",
+        "name": "Zealex",
+        "alternateName": [
+          "Zealex Exchange",
+          "zealexexchange.com"
+        ],
+        "url": "https://www.zealexexchange.com/"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://www.zealexexchange.com/#organization",
+        "name": "Zealex Exchange",
+        "alternateName": "Zealex",
+        "url": "https://www.zealexexchange.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.zealexexchange.com/icon-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "description": "Zealex Exchange is a digital exchange platform offering supported gift card and cryptocurrency exchanges for Naira, alongside digital financial services.",
+        "sameAs": [
+          "https://www.instagram.com/zealexexchange/",
+          "https://www.tiktok.com/@zealexexchange"
+        ]
+      }
+    ]
+  })}
+</script>
 
       <Navbar />
 
