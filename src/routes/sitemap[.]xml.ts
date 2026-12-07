@@ -15,35 +15,44 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const entries: SitemapEntry[] = [
+          // Main website
+          { path: "/", changefreq: "weekly", priority: "1.0" },
+
+          // Core services
+          { path: "/gift-card-exchange", changefreq: "weekly", priority: "0.9" },
+          { path: "/crypto-to-naira", changefreq: "weekly", priority: "0.9" },
+          { path: "/virtual-dollar-card", changefreq: "monthly", priority: "0.9" },
+          { path: "/bill-payments", changefreq: "monthly", priority: "0.8" },
+          { path: "/esim", changefreq: "monthly", priority: "0.8" },
+
+          // Zealex Insights
+          { path: "/blog", changefreq: "weekly", priority: "0.9" },
+
+          // Articles
           {
-            path: "/",
-            changefreq: "weekly",
-            priority: "1.0",
-          },
-          {
-            path: "/gift-card-exchange",
-            changefreq: "weekly",
-            priority: "0.9",
-          },
-          {
-            path: "/crypto-to-naira",
-            changefreq: "weekly",
-            priority: "0.9",
-          },
-          {
-            path: "/virtual-dollar-card",
+            path: "/blog/how-to-sell-gift-cards-in-nigeria",
             changefreq: "monthly",
-            priority: "0.9",
+            priority: "0.8",
           },
           {
-            path: "/bill-payments",
+            path: "/blog/how-to-convert-cryptocurrency-to-naira",
             changefreq: "monthly",
-            priority: "0.9",
+            priority: "0.8",
           },
           {
-            path: "/esim",
+            path: "/blog/virtual-dollar-cards-how-they-work",
             changefreq: "monthly",
-            priority: "0.9",
+            priority: "0.8",
+          },
+          {
+            path: "/blog/choose-a-reliable-gift-card-exchange-platform",
+            changefreq: "monthly",
+            priority: "0.8",
+          },
+          {
+            path: "/blog/what-is-an-esim-and-how-does-it-work",
+            changefreq: "monthly",
+            priority: "0.8",
           },
         ];
 
