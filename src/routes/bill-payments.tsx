@@ -17,17 +17,21 @@ export const Route = createFileRoute("/bill-payments")({
       {
         name: "description",
         content:
-          "Explore bill payment information for Zealex Exchange. Review supported payment categories and check service availability through your account.",
+          "Explore bill payment services on Zealex Exchange. Discover airtime, data and TV subscription payment categories, and check available services through your account.",
       },
-      { name: "robots", content: "noindex,follow" },
+      { name: "robots", content: "index, follow" },
       {
         property: "og:title",
-        content: "Bill Payment Services | Zealex",
+        content: "Bill Payment Services | Zealex Exchange",
       },
       {
         property: "og:description",
         content:
-          "Explore bill payment information and service availability through Zealex Exchange.",
+          "Explore bill payment categories and check service availability through your Zealex Exchange account.",
+      },
+      {
+        property: "og:url",
+        content: "https://www.zealexexchange.com/bill-payments",
       },
     ],
     links: [
