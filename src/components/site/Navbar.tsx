@@ -6,11 +6,38 @@ import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { label: "Rates", href: "#rates" },
-  { label: "How it works", href: "#how" },
-  { label: "Features", href: "#features" },
-  { label: "FAQ", href: "#faq" },
-];
+  { label: "Rates", to: "/", hash: "rates" },
+  { label: "How it works", to: "/", hash: "how" },
+  { label: "Features", to: "/", hash: "features" },
+  { label: "Blog", to: "/blog" },
+  { label: "FAQ", to: "/", hash: "faq" },
+] as const;
+
+type SiteLink = (typeof links)[number];
+
+function NavItem({
+  link,
+  className,
+  onClick,
+}: {
+  link: SiteLink;
+  className: string;
+  onClick?: () => void;
+}) {
+  if (link.to === "/blog") {
+    return (
+      <Link to="/blog" onClick={onClick} className={className}>
+        {link.label}
+      </Link>
+    );
+  }
+
+  return (
+    <Link to="/" hash={link.hash} onClick={onClick} className={className}>
+      {link.label}
+    </Link>
+  );
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -36,13 +63,12 @@ export function Navbar() {
 
         <nav className="hidden items-center gap-1 lg:order-2 lg:flex">
           {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
+            <NavItem
+              key={l.label}
+              link={l}
               className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {l.label}
-            </a>
+            </NavItem>
           ))}
         </nav>
 
@@ -72,14 +98,13 @@ export function Navbar() {
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
           {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
+            <NavItem
+              key={l.label}
+              link={l}
               onClick={() => setOpen(false)}
               className="rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              {l.label}
-            </a>
+            </NavItem>
           ))}
           <div className="mt-2 flex flex-col gap-2">
             <Button variant="outline" className="w-full font-semibold" asChild>

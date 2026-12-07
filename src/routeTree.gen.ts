@@ -12,15 +12,22 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BillPaymentsRouteImport } from './routes/bill-payments'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as CryptoToNairaRouteImport } from './routes/crypto-to-naira'
+import { Route as EsimRouteImport } from './routes/esim'
+import { Route as GiftCardExchangeRouteImport } from './routes/gift-card-exchange'
 import { Route as PaystackWebhookRouteImport } from './routes/paystack-webhook'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SogoWebhookRouteImport } from './routes/sogo-webhook'
+import { Route as VirtualDollarCardRouteImport } from './routes/virtual-dollar-card'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
 import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin.announcements'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
@@ -66,6 +73,31 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BillPaymentsRoute = BillPaymentsRouteImport.update({
+  id: '/bill-payments',
+  path: '/bill-payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CryptoToNairaRoute = CryptoToNairaRouteImport.update({
+  id: '/crypto-to-naira',
+  path: '/crypto-to-naira',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsimRoute = EsimRouteImport.update({
+  id: '/esim',
+  path: '/esim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiftCardExchangeRoute = GiftCardExchangeRouteImport.update({
+  id: '/gift-card-exchange',
+  path: '/gift-card-exchange',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaystackWebhookRoute = PaystackWebhookRouteImport.update({
   id: '/paystack-webhook',
   path: '/paystack-webhook',
@@ -84,6 +116,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SogoWebhookRoute = SogoWebhookRouteImport.update({
   id: '/sogo-webhook',
   path: '/sogo-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VirtualDollarCardRoute = VirtualDollarCardRouteImport.update({
+  id: '/virtual-dollar-card',
+  path: '/virtual-dollar-card',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -110,6 +147,11 @@ const AuthVerifyRoute = AuthVerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
   getParentRoute: () => AuthRoute,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
@@ -289,15 +331,22 @@ const AuthenticatedDashboardWithdrawRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/bill-payments': typeof BillPaymentsRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/esim': typeof EsimRoute
+  '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
+  '/virtual-dollar-card': typeof VirtualDollarCardRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
@@ -332,13 +381,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/bill-payments': typeof BillPaymentsRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/esim': typeof EsimRoute
+  '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
+  '/virtual-dollar-card': typeof VirtualDollarCardRoute
   '/api/chat': typeof ApiChatRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
@@ -375,15 +431,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/bill-payments': typeof BillPaymentsRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/esim': typeof EsimRoute
+  '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
+  '/virtual-dollar-card': typeof VirtualDollarCardRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/_authenticated/admin/deposits': typeof AuthenticatedAdminDepositsRoute
@@ -420,15 +483,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/bill-payments'
+    | '/blog'
+    | '/crypto-to-naira'
+    | '/esim'
+    | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
     | '/sitemap.xml'
     | '/sogo-webhook'
+    | '/virtual-dollar-card'
     | '/admin'
     | '/dashboard'
     | '/api/chat'
     | '/auth/forgot'
     | '/auth/verify'
+    | '/blog/$slug'
     | '/admin/announcements'
     | '/admin/audit'
     | '/admin/deposits'
@@ -463,13 +533,20 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/bill-payments'
+    | '/blog'
+    | '/crypto-to-naira'
+    | '/esim'
+    | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
     | '/sitemap.xml'
     | '/sogo-webhook'
+    | '/virtual-dollar-card'
     | '/api/chat'
     | '/auth/forgot'
     | '/auth/verify'
+    | '/blog/$slug'
     | '/admin/announcements'
     | '/admin/audit'
     | '/admin/deposits'
@@ -505,15 +582,22 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/bill-payments'
+    | '/blog'
+    | '/crypto-to-naira'
+    | '/esim'
+    | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
     | '/sitemap.xml'
     | '/sogo-webhook'
+    | '/virtual-dollar-card'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/api/chat'
     | '/auth/forgot'
     | '/auth/verify'
+    | '/blog/$slug'
     | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/audit'
     | '/_authenticated/admin/deposits'
@@ -550,10 +634,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  BillPaymentsRoute: typeof BillPaymentsRoute
+  BlogRoute: typeof BlogRouteWithChildren
+  CryptoToNairaRoute: typeof CryptoToNairaRoute
+  EsimRoute: typeof EsimRoute
+  GiftCardExchangeRoute: typeof GiftCardExchangeRoute
   PaystackWebhookRoute: typeof PaystackWebhookRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SogoWebhookRoute: typeof SogoWebhookRoute
+  VirtualDollarCardRoute: typeof VirtualDollarCardRoute
   ApiChatRoute: typeof ApiChatRoute
 }
 
@@ -578,6 +668,41 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bill-payments': {
+      id: '/bill-payments'
+      path: '/bill-payments'
+      fullPath: '/bill-payments'
+      preLoaderRoute: typeof BillPaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crypto-to-naira': {
+      id: '/crypto-to-naira'
+      path: '/crypto-to-naira'
+      fullPath: '/crypto-to-naira'
+      preLoaderRoute: typeof CryptoToNairaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esim': {
+      id: '/esim'
+      path: '/esim'
+      fullPath: '/esim'
+      preLoaderRoute: typeof EsimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift-card-exchange': {
+      id: '/gift-card-exchange'
+      path: '/gift-card-exchange'
+      fullPath: '/gift-card-exchange'
+      preLoaderRoute: typeof GiftCardExchangeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paystack-webhook': {
@@ -606,6 +731,13 @@ declare module '@tanstack/react-router' {
       path: '/sogo-webhook'
       fullPath: '/sogo-webhook'
       preLoaderRoute: typeof SogoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/virtual-dollar-card': {
+      id: '/virtual-dollar-card'
+      path: '/virtual-dollar-card'
+      fullPath: '/virtual-dollar-card'
+      preLoaderRoute: typeof VirtualDollarCardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -642,6 +774,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/verify'
       preLoaderRoute: typeof AuthVerifyRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRoute
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -965,14 +1104,30 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface BlogRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  BillPaymentsRoute: BillPaymentsRoute,
+  BlogRoute: BlogRouteWithChildren,
+  CryptoToNairaRoute: CryptoToNairaRoute,
+  EsimRoute: EsimRoute,
+  GiftCardExchangeRoute: GiftCardExchangeRoute,
   PaystackWebhookRoute: PaystackWebhookRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SogoWebhookRoute: SogoWebhookRoute,
+  VirtualDollarCardRoute: VirtualDollarCardRoute,
   ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
