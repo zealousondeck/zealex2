@@ -5,7 +5,6 @@ import {
   BookOpen,
   CalendarDays,
   Clock3,
-  Search,
 } from "lucide-react";
 import { blogArticles } from "@/data/blog";
 
