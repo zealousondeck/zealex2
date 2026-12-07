@@ -1,3 +1,4 @@
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -18,12 +19,22 @@ import { ZealexLoadingScreen } from "@/components/ui/zealex-spinner";
 import { ZealexAssistant } from "@/components/ZealexAssistant";
 import { supabase } from "@/integrations/supabase/client";
 
+const SITE_URL = "https://www.zealexexchange.com";
+
+const SITE_TITLE =
+  "Zealex Exchange | Gift Cards, Crypto & Digital Finance";
+
+const SITE_DESCRIPTION =
+  "Zealex Exchange is a digital exchange platform for supported gift card trades, cryptocurrency conversion to Naira and other digital financial services. Explore available services, check rates and trade with Zealex.";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">
+          Page not found
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
@@ -41,11 +52,19 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  const normalizedError = error instanceof Error ? error : new Error("Unknown application error");
+  const normalizedError =
+    error instanceof Error
+      ? error
+      : new Error("Unknown application error");
+
   console.error(normalizedError);
+
   const router = useRouter();
+
   useEffect(() => {
-    reportLovableError(normalizedError, { boundary: "tanstack_root_error_component" });
+    reportLovableError(normalizedError, {
+      boundary: "tanstack_root_error_component",
+    });
   }, [normalizedError]);
 
   return (
@@ -55,7 +74,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Something went wrong on our end. You can try refreshing or head back
+          home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -79,34 +99,67 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0a0a0a" },
-      { title: "Zealex Exchange — Trade Gift Cards & Crypto Instantly" },
+
+      { title: SITE_TITLE },
+
       {
         name: "description",
-        content:
-          "Zealex Exchange is a premium platform to trade gift cards and cryptocurrency at the best rates. Fast payouts, bank-grade security, and 24/7 support.",
+        content: SITE_DESCRIPTION,
       },
+
       { name: "author", content: "Zealex Exchange" },
-      { property: "og:title", content: "Zealex Exchange — Trade Gift Cards & Crypto Instantly" },
+
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
+
+      {
+        property: "og:site_name",
+        content: "Zealex Exchange",
+      },
+      {
+        property: "og:title",
+        content: SITE_TITLE,
+      },
       {
         property: "og:description",
-        content:
-          "Zealex Exchange is a premium platform to trade gift cards and cryptocurrency at the best rates. Fast payouts, bank-grade security, and 24/7 support.",
+        content: SITE_DESCRIPTION,
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Zealex" },
-      { name: "twitter:title", content: "Zealex Exchange — Trade Gift Cards & Crypto Instantly" },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      {
+        property: "og:url",
+        content: SITE_URL + "/",
+      },
+
+      {
+        name: "twitter:card",
+        content: "summary_large_image",
+      },
+      {
+        name: "twitter:site",
+        content: "@Zealex",
+      },
+      {
+        name: "twitter:title",
+        content: SITE_TITLE,
+      },
       {
         name: "twitter:description",
-        content:
-          "Zealex Exchange is a premium platform to trade gift cards and cryptocurrency at the best rates. Fast payouts, bank-grade security, and 24/7 support.",
+        content: SITE_DESCRIPTION,
       },
+
       {
         property: "og:image",
         content:
@@ -118,22 +171,45 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/74021bc3-84ad-406d-b818-e6db16ba7857/id-preview-037eb633--b2eef918-7243-48ec-b53c-3839d5d6baca.lovable.app-1783949892402.png",
       },
     ],
+
     links: [
+      {
+        rel: "canonical",
+        href: SITE_URL + "/",
+      },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "manifest", href: "/manifest.json" },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      {
+        rel: "icon",
+        href: "/favicon.svg",
+        type: "image/svg+xml",
+      },
+      {
+        rel: "manifest",
+        href: "/manifest.json",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "/icon-192.png",
+      },
     ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -157,7 +233,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const isNavigating = useRouterState({ select: (state) => state.isLoading });
+
+  const isNavigating = useRouterState({
+    select: (state) => state.isLoading,
+  });
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -169,26 +248,36 @@ function RootComponent() {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") {
+      if (
+        event !== "SIGNED_IN" &&
+        event !== "SIGNED_OUT" &&
+        event !== "USER_UPDATED"
+      ) {
         return;
       }
+
       router.invalidate();
+
       if (event === "SIGNED_IN") {
         queryClient.clear();
       } else if (event !== "SIGNED_OUT") {
         queryClient.invalidateQueries();
       }
     });
+
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {/* Required: nested routes render here. */}
       <Outlet />
+
       {isNavigating && <ZealexLoadingScreen />}
+
       <Toaster position="top-center" richColors />
-      {/* Shared floating assistant — one in-memory conversation across public and dashboard pages. */}
+
+      {/* Shared Zealex assistant */}
       <ZealexAssistant />
     </QueryClientProvider>
   );
