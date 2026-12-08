@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/logo.png",
+      "destination": "https://supabase.co"
+    },
+    {
+      "source": "/storage/:path*",
+      "destination": "https://supabase.co*"
+    }
+  ]
+}
