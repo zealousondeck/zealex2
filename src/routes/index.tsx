@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
@@ -31,16 +30,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  cryptoAssets,
-  faqs,
-  giftCards,
-  nairaFormatter,
-  testimonials,
-} from "@/lib/market-data";
+import { cryptoAssets, faqs, giftCards, nairaFormatter, testimonials } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
-import heroImg from "@/assets/hero-dashboard.jpg";
-import phoneImg from "@/assets/app-phone.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -93,10 +84,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className={cn("mx-auto max-w-7xl px-4 sm:px-6 lg:px-8", className)}
-    >
+    <section id={id} className={cn("mx-auto max-w-7xl px-4 sm:px-6 lg:px-8", className)}>
       {children}
     </section>
   );
@@ -106,40 +94,38 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <script type="application/ld+json">
-  {JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://www.zealexexchange.com/#website",
-        "name": "Zealex",
-        "alternateName": [
-          "Zealex Exchange",
-          "zealexexchange.com"
-        ],
-        "url": "https://www.zealexexchange.com/"
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://www.zealexexchange.com/#organization",
-        "name": "Zealex Exchange",
-        "alternateName": "Zealex",
-        "url": "https://www.zealexexchange.com/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://www.zealexexchange.com/icon-512.png",
-          "width": 512,
-          "height": 512
-        },
-        "description": "Zealex Exchange is a digital exchange platform offering supported gift card and cryptocurrency exchanges for Naira, alongside digital financial services.",
-        "sameAs": [
-          "https://www.instagram.com/zealexexchange/",
-          "https://www.tiktok.com/@zealexexchange"
-        ]
-      }
-    ]
-  })}
-</script>
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": "https://www.zealexexchange.com/#website",
+              name: "Zealex",
+              alternateName: ["Zealex Exchange", "zealexexchange.com"],
+              url: "https://www.zealexexchange.com/",
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://www.zealexexchange.com/#organization",
+              name: "Zealex Exchange",
+              alternateName: "Zealex",
+              url: "https://www.zealexexchange.com/",
+              logo: {
+                "@type": "ImageObject",
+                url: "https://www.zealexexchange.com/icon-512.png",
+                width: 512,
+                height: 512,
+              },
+              description:
+                "Zealex Exchange is a digital exchange platform offering supported gift card and cryptocurrency exchanges for Naira, alongside digital financial services.",
+              sameAs: [
+                "https://www.instagram.com/zealexexchange/",
+                "https://www.tiktok.com/@zealexexchange",
+              ],
+            },
+          ],
+        })}
+      </script>
 
       <Navbar />
 
@@ -160,10 +146,9 @@ function Index() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Zealex Exchange makes it easier to exchange supported gift cards
-              and cryptocurrencies for Naira. Explore available trading
-              options, check rates and manage your digital transactions from
-              one platform.
+              Zealex Exchange makes it easier to exchange supported gift cards and cryptocurrencies
+              for Naira. Explore available trading options, check rates and manage your digital
+              transactions from one platform.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -171,12 +156,7 @@ function Index() {
                 Start trading <ArrowRight className="h-4 w-4" />
               </Button>
 
-              <Button
-                variant="goldOutline"
-                size="xl"
-                className="font-semibold"
-                asChild
-              >
+              <Button variant="goldOutline" size="xl" className="font-semibold" asChild>
                 <a href="#rates">View exchange rates</a>
               </Button>
             </div>
@@ -194,7 +174,7 @@ function Index() {
             <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-gold opacity-15 blur-2xl" />
 
             <img
-              src={heroImg}
+              src="/hero-dashboard.jpg"
               alt="Zealex Exchange dashboard showing wallet and exchange information"
               width={1600}
               height={1200}
@@ -210,13 +190,11 @@ function Index() {
       <Section id="rates" className="py-16 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-[1fr_0.85fr]">
           <motion.div {...fadeUp}>
-            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
-              Exchange rates
-            </h2>
+            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Exchange rates</h2>
 
             <p className="mt-3 max-w-lg text-muted-foreground">
-              Explore the rates displayed on Zealex. Rates may change, and
-              supported trading options are subject to availability.
+              Explore the rates displayed on Zealex. Rates may change, and supported trading options
+              are subject to availability.
             </p>
 
             <div className="mt-8 space-y-6">
@@ -274,13 +252,11 @@ function Index() {
       <div className="bg-secondary/50 py-16 lg:py-24">
         <Section id="features">
           <motion.div {...fadeUp} className="max-w-2xl">
-            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
-              Why choose Zealex
-            </h2>
+            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Why choose Zealex</h2>
 
             <p className="mt-3 text-muted-foreground">
-              A convenient digital exchange experience designed to make
-              managing your trades and transactions easier.
+              A convenient digital exchange experience designed to make managing your trades and
+              transactions easier.
             </p>
           </motion.div>
 
@@ -296,13 +272,9 @@ function Index() {
                   <f.icon className="h-5 w-5" />
                 </span>
 
-                <h3 className="mt-4 font-display text-lg font-bold">
-                  {f.title}
-                </h3>
+                <h3 className="mt-4 font-display text-lg font-bold">{f.title}</h3>
 
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {f.desc}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -312,13 +284,11 @@ function Index() {
       {/* How it works */}
       <Section id="how" className="py-16 lg:py-24">
         <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
-            How it works
-          </h2>
+          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">How it works</h2>
 
           <p className="mt-3 text-muted-foreground">
-            Submit a supported trade, follow its progress and receive your
-            payout when it is approved.
+            Submit a supported trade, follow its progress and receive your payout when it is
+            approved.
           </p>
         </motion.div>
 
@@ -330,17 +300,13 @@ function Index() {
               transition={{ ...fadeUp.transition, delay: i * 0.06 }}
               className="relative rounded-2xl border border-border/60 bg-card p-6 shadow-soft"
             >
-              <span className="font-display text-sm font-extrabold text-gold">
-                0{i + 1}
-              </span>
+              <span className="font-display text-sm font-extrabold text-gold">0{i + 1}</span>
 
               <span className="mt-3 grid h-11 w-11 place-items-center rounded-xl bg-gradient-ink text-ink-foreground">
                 <s.icon className="h-5 w-5" />
               </span>
 
-              <h3 className="mt-4 font-display text-base font-bold">
-                {s.title}
-              </h3>
+              <h3 className="mt-4 font-display text-base font-bold">{s.title}</h3>
 
               <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
             </motion.div>
@@ -352,52 +318,34 @@ function Index() {
           {...fadeUp}
           className="mt-10 rounded-3xl border border-border/60 bg-gradient-ink p-6 text-ink-foreground sm:p-8"
         >
-          <p className="text-sm font-semibold text-gold">
-            Transaction progress tracker
-          </p>
+          <p className="text-sm font-semibold text-gold">Transaction progress tracker</p>
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            {["Submitted", "Under review", "Approved", "Paid"].map(
-              (stage, i) => (
-                <div
-                  key={stage}
-                  className="flex flex-1 items-center gap-3"
-                >
-                  <span
-                    className={cn(
-                      "grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-                      i <= 2
-                        ? "bg-gradient-gold text-gold-foreground"
-                        : "bg-white/10 text-ink-foreground/50",
-                    )}
-                  >
-                    {i <= 2 ? (
-                      <BadgeCheck className="h-4 w-4" />
-                    ) : (
-                      i + 1
-                    )}
-                  </span>
-
-                  <span
-                    className={cn(
-                      "text-sm font-semibold",
-                      i <= 2
-                        ? "text-ink-foreground"
-                        : "text-ink-foreground/50",
-                    )}
-                  >
-                    {stage}
-                  </span>
-
-                  {i < 3 && (
-                    <span
-                      className="hidden h-px flex-1 bg-white/10 sm:block"
-                      aria-hidden
-                    />
+            {["Submitted", "Under review", "Approved", "Paid"].map((stage, i) => (
+              <div key={stage} className="flex flex-1 items-center gap-3">
+                <span
+                  className={cn(
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
+                    i <= 2
+                      ? "bg-gradient-gold text-gold-foreground"
+                      : "bg-white/10 text-ink-foreground/50",
                   )}
-                </div>
-              ),
-            )}
+                >
+                  {i <= 2 ? <BadgeCheck className="h-4 w-4" /> : i + 1}
+                </span>
+
+                <span
+                  className={cn(
+                    "text-sm font-semibold",
+                    i <= 2 ? "text-ink-foreground" : "text-ink-foreground/50",
+                  )}
+                >
+                  {stage}
+                </span>
+
+                {i < 3 && <span className="hidden h-px flex-1 bg-white/10 sm:block" aria-hidden />}
+              </div>
+            ))}
           </div>
         </motion.div>
       </Section>
@@ -406,9 +354,7 @@ function Index() {
       <div className="bg-secondary/50 py-16 lg:py-24">
         <Section>
           <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
-              What traders say
-            </h2>
+            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">What traders say</h2>
 
             <p className="mt-3 text-muted-foreground">
               Feedback and experiences shared by Zealex users.
@@ -465,17 +411,13 @@ function Index() {
             </h2>
 
             <p className="mt-3 max-w-md text-ink-foreground/70">
-              Access your Zealex account, explore available services and
-              manage your transactions on the go.
+              Access your Zealex account, explore available services and manage your transactions on
+              the go.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Button variant="gold" size="lg">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5 fill-current"
-                  aria-hidden
-                >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
                   <path d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.9-1.21-1.77-3.1-2.01-3.77-2.04-1.6-.16-3.13.94-3.94.94-.81 0-2.07-.92-3.4-.9-1.75.03-3.36 1.02-4.26 2.58-1.82 3.15-.47 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.02 2.29-1.27 3.15-2.53.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.75-4.13zM14.5 4.6c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.28.69-3.02 1.56-.66.77-1.24 2-1.09 3.18 1.15.09 2.32-.58 3.04-1.45z" />
                 </svg>
                 App Store
@@ -486,11 +428,7 @@ function Index() {
                 size="lg"
                 className="border-white/20 bg-white/5 text-ink-foreground hover:bg-white/10"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5 fill-current"
-                  aria-hidden
-                >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
                   <path d="M3.6 2.3c-.2.3-.3.7-.3 1.2v17c0 .5.1.9.3 1.2l9.2-9.7L3.6 2.3zm10.5 8.4 2.6-2.7L6.3 2.2c-.3-.2-.6-.2-.9-.1l8.7 8.6zm3.9 1.3 2.5-1.4c.7-.4.7-1.1 0-1.5l-2.5-1.4-2.8 2.9 2.8 2.9zM5.4 21.9c.3.1.6.1.9-.1l10.4-5.8-2.6-2.7-8.7 8.6z" />
                 </svg>
                 Google Play
@@ -506,7 +444,7 @@ function Index() {
             className="flex justify-center"
           >
             <img
-              src={phoneImg}
+              src="/app-phone.jpg"
               alt="Zealex Exchange mobile app interface"
               width={1008}
               height={1200}
@@ -526,8 +464,7 @@ function Index() {
             </h2>
 
             <p className="mt-3 text-muted-foreground">
-              Find answers to common questions about trading, rates and using
-              the Zealex platform.
+              Find answers to common questions about trading, rates and using the Zealex platform.
             </p>
 
             <Button variant="gold" className="mt-6">
@@ -539,11 +476,7 @@ function Index() {
           <motion.div {...fadeUp}>
             <Accordion type="single" collapsible className="w-full">
               {faqs.map((f, i) => (
-                <AccordionItem
-                  key={i}
-                  value={`item-${i}`}
-                  className="border-border/60"
-                >
+                <AccordionItem key={i} value={`item-${i}`} className="border-border/60">
                   <AccordionTrigger className="text-left font-display text-base font-semibold hover:no-underline">
                     {f.q}
                   </AccordionTrigger>
@@ -569,8 +502,8 @@ function Index() {
           </h2>
 
           <p className="mx-auto mt-3 max-w-lg text-gold-foreground/80">
-            Explore supported trading options, check available rates and
-            experience digital exchange with Zealex.
+            Explore supported trading options, check available rates and experience digital exchange
+            with Zealex.
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -630,11 +563,7 @@ function RateRow({
             up ? "text-success" : "text-destructive",
           )}
         >
-          {up ? (
-            <TrendingUp className="h-3 w-3" />
-          ) : (
-            <TrendingDown className="h-3 w-3" />
-          )}
+          {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
           {up ? "+" : ""}
           {change}%
         </p>

@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { fetchPrivateFileUrl } from "@/lib/private-file-client";
 
 export const Route = createFileRoute("/_authenticated/dashboard/kyc")({
   component: KycPage,
@@ -394,26 +395,43 @@ function AdminReviewDialog({
 }) {
   const [notes, setNotes] = useState(submission.review_notes ?? "");
   const [busy, setBusy] = useState(false);
-  const [urls, setUrls] = useState<{ id?: string; selfie?: string; proof?: string }>({});
+  const [urls, setUrls] = useState<{
+    id?: { url: string; isPdf: boolean };
+    selfie?: { url: string; isPdf: boolean };
+    proof?: { url: string; isPdf: boolean };
+  }>({});
   const reviewKyc = useServerFn(reviewKycServer);
 
   useEffect(() => {
     let cancelled = false;
+    const objectUrls: string[] = [];
     async function sign(path: string | null) {
       if (!path) return undefined;
-      const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 600);
-      return data?.signedUrl;
+      const file = await fetchPrivateFileUrl("kyc-documents", path);
+      if (cancelled) {
+        URL.revokeObjectURL(file.url);
+        return undefined;
+      }
+      objectUrls.push(file.url);
+      return { url: file.url, isPdf: file.type === "application/pdf" };
     }
     (async () => {
-      const [id, selfie, proof] = await Promise.all([
-        sign(submission.id_document_path),
-        sign(submission.selfie_path),
-        sign(submission.proof_of_address_path),
-      ]);
-      if (!cancelled) setUrls({ id, selfie, proof });
+      try {
+        const [id, selfie, proof] = await Promise.all([
+          sign(submission.id_document_path),
+          sign(submission.selfie_path),
+          sign(submission.proof_of_address_path),
+        ]);
+        if (!cancelled) setUrls({ id, selfie, proof });
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(error instanceof Error ? error.message : "Unable to load KYC documents.");
+        }
+      }
     })();
     return () => {
       cancelled = true;
+      objectUrls.forEach(URL.revokeObjectURL);
     };
   }, [submission]);
 
@@ -468,9 +486,13 @@ function AdminReviewDialog({
             <Field label="ID number" value={submission.id_number} />
           </div>
           <div className="space-y-3">
-            <DocumentPreview label="ID document" url={urls.id} />
-            <DocumentPreview label="Selfie" url={urls.selfie} />
-            <DocumentPreview label="Proof of address" url={urls.proof} />
+            <DocumentPreview label="ID document" url={urls.id?.url} isPdf={urls.id?.isPdf} />
+            <DocumentPreview label="Selfie" url={urls.selfie?.url} isPdf={urls.selfie?.isPdf} />
+            <DocumentPreview
+              label="Proof of address"
+              url={urls.proof?.url}
+              isPdf={urls.proof?.isPdf}
+            />
           </div>
         </div>
 
@@ -499,7 +521,15 @@ function AdminReviewDialog({
   );
 }
 
-function DocumentPreview({ label, url }: { label: string; url?: string }) {
+function DocumentPreview({
+  label,
+  url,
+  isPdf = false,
+}: {
+  label: string;
+  url?: string;
+  isPdf?: boolean;
+}) {
   return (
     <div className="rounded-xl border border-border bg-background p-3">
       <div className="mb-2 flex items-center justify-between">
@@ -517,7 +547,7 @@ function DocumentPreview({ label, url }: { label: string; url?: string }) {
       </div>
       {!url ? (
         <p className="text-xs text-muted-foreground">Not provided</p>
-      ) : /\.pdf(\?|$)/i.test(url) ? (
+      ) : isPdf ? (
         <a
           href={url}
           target="_blank"

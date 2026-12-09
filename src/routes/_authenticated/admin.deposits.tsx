@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAdminDeposits, useUpdateDepositStatus, type AdminDeposit } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { nairaFormatter } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
+import { fetchPrivateFileUrl } from "@/lib/private-file-client";
 
 export const Route = createFileRoute("/_authenticated/admin/deposits")({
   component: DepositsPage,
@@ -130,10 +130,23 @@ function DepositDialog({ deposit, onClose }: { deposit: AdminDeposit; onClose: (
 
   useEffect(() => {
     if (!deposit.proof_path) return;
-    supabase.storage
-      .from("kyc-documents")
-      .createSignedUrl(deposit.proof_path, 600)
-      .then(({ data }) => setProofUrl(data?.signedUrl));
+    let cancelled = false;
+    let objectUrl: string | undefined;
+    void fetchPrivateFileUrl("kyc-documents", deposit.proof_path)
+      .then(({ url }) => {
+        objectUrl = url;
+        if (cancelled) URL.revokeObjectURL(url);
+        else setProofUrl(url);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          toast.error(error instanceof Error ? error.message : "Unable to load deposit proof.");
+        }
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
   }, [deposit]);
 
   async function decide(status: "approved" | "rejected") {

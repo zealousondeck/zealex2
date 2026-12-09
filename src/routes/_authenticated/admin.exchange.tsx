@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   useAdminTransactions,
@@ -13,9 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { nairaFormatter } from "@/lib/market-data";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
 import { useHasPermission } from "@/lib/permissions";
 import { useCryptoRates, useGiftcardRates } from "@/lib/rates";
+import { fetchPrivateFileUrl } from "@/lib/private-file-client";
 
 export const Route = createFileRoute("/_authenticated/admin/exchange")({
   component: () => <TradeConsole category="crypto" title="Crypto Exchange Orders" />,
@@ -53,6 +53,12 @@ export function TradeConsole({
   const [notes, setNotes] = useState("");
   const [proofUrl, setProofUrl] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (proofUrl?.startsWith("blob:")) URL.revokeObjectURL(proofUrl);
+    };
+  }, [proofUrl]);
+
   if (!allowed) {
     return (
       <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
@@ -67,8 +73,12 @@ export function TradeConsole({
     setProofUrl(null);
     const proof = (t as any).proof_path as string | undefined;
     if (proof && proof !== "pending_manual_upload") {
-      const { data: s } = await supabase.storage.from("Trades").createSignedUrl(proof, 300);
-      setProofUrl(s?.signedUrl ?? null);
+      try {
+        const file = await fetchPrivateFileUrl("Trades", proof);
+        setProofUrl(file.url);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Unable to load transaction proof.");
+      }
     }
   }
 
@@ -283,7 +293,9 @@ function RateController({ category }: { category: "crypto" | "giftcard" }) {
     <section className="rounded-2xl border border-border bg-card p-4">
       <div className="mb-3">
         <h2 className="font-bold">{category === "crypto" ? "Crypto" : "Gift card"} pricing</h2>
-        <p className="text-xs text-muted-foreground">Update the buy and sell values used by this console.</p>
+        <p className="text-xs text-muted-foreground">
+          Update the buy and sell values used by this console.
+        </p>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {editors.map((row) => (
@@ -329,8 +341,22 @@ function RateEditor({
     <div className="rounded-xl border border-border bg-secondary/30 p-3">
       <p className="mb-2 truncate text-sm font-semibold">{label}</p>
       <div className="grid grid-cols-2 gap-2">
-        <Input type="number" min="0" step="0.01" value={buy} onChange={(e) => setBuy(e.target.value)} aria-label={`${kind} buy rate`} />
-        <Input type="number" min="0" step="0.01" value={sell} onChange={(e) => setSell(e.target.value)} aria-label={`${kind} sell rate`} />
+        <Input
+          type="number"
+          min="0"
+          step="0.01"
+          value={buy}
+          onChange={(e) => setBuy(e.target.value)}
+          aria-label={`${kind} buy rate`}
+        />
+        <Input
+          type="number"
+          min="0"
+          step="0.01"
+          value={sell}
+          onChange={(e) => setSell(e.target.value)}
+          aria-label={`${kind} sell rate`}
+        />
       </div>
       <Button
         className="mt-2 w-full"

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { getSiteUrl } from "@/lib/site-url";
 
 const searchSchema = z.object({
   email: z.string().catch(""),
@@ -29,7 +30,10 @@ function VerifyPage() {
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
-    const timer = window.setTimeout(() => setResendCooldown((value) => Math.max(0, value - 1)), 1000);
+    const timer = window.setTimeout(
+      () => setResendCooldown((value) => Math.max(0, value - 1)),
+      1000,
+    );
     return () => window.clearTimeout(timer);
   }, [resendCooldown]);
 
@@ -60,7 +64,7 @@ function VerifyPage() {
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
-        options: { emailRedirectTo: `${window.location.origin}/auth` },
+        options: { emailRedirectTo: `${getSiteUrl()}/auth/confirm` },
       });
       if (error) throw error;
       setResendCooldown(60);
@@ -90,8 +94,12 @@ function VerifyPage() {
           </span>
           <h1 className="mt-4 text-2xl font-bold">Verify your email</h1>
           {unconfirmed === "true" && (
-            <p role="alert" className="mt-3 rounded-xl bg-gold-soft p-3 text-sm font-medium text-foreground">
-              Your email isn't verified yet. Enter your code below or request another verification email.
+            <p
+              role="alert"
+              className="mt-3 rounded-xl bg-gold-soft p-3 text-sm font-medium text-foreground"
+            >
+              Your email isn't verified yet. Enter your code below or request another verification
+              email.
             </p>
           )}
           <p className="mt-1 text-sm text-muted-foreground">

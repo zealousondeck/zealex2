@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -65,7 +66,7 @@ function AuthPage() {
           email: emailResult.data,
           password: pwResult.data,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth`,
+            emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
             data: { full_name: nameResult.data },
           },
         });
@@ -83,7 +84,10 @@ function AuthPage() {
         });
         if (error) {
           if (error.message.toLowerCase().includes("email not confirmed")) {
-            navigate({ to: "/auth/verify", search: { email: emailResult.data, unconfirmed: "true" } });
+            navigate({
+              to: "/auth/verify",
+              search: { email: emailResult.data, unconfirmed: "true" },
+            });
             return;
           }
           throw error;
@@ -102,7 +106,7 @@ function AuthPage() {
     setGoogleLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: getSiteUrl(),
       });
       if (result.error) {
         toast.error("Google sign-in failed");
@@ -144,7 +148,9 @@ function AuthPage() {
                 }}
                 className={cn(
                   "rounded-lg py-2.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  tab === t ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
+                  tab === t
+                    ? "bg-card text-foreground shadow-soft"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t === "login" ? "Log in" : "Sign up"}
@@ -153,11 +159,18 @@ function AuthPage() {
           </div>
 
           {duplicateEmail && (
-            <div role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            >
               <p>This email is already registered. Please sign in or reset your password.</p>
               <div className="mt-2 flex gap-4 font-semibold">
-                <Link to="/auth" onClick={() => setTab("login")} className="underline">Sign in</Link>
-                <Link to="/auth/forgot" className="underline">Forgot password</Link>
+                <Link to="/auth" onClick={() => setTab("login")} className="underline">
+                  Sign in
+                </Link>
+                <Link to="/auth/forgot" className="underline">
+                  Forgot password
+                </Link>
               </div>
             </div>
           )}
@@ -222,7 +235,13 @@ function AuthPage() {
               </div>
             </div>
 
-            <Button type="submit" variant="gold" size="lg" className="mt-1 w-full rounded-xl font-bold shadow-gold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" disabled={loading}>
+            <Button
+              type="submit"
+              variant="gold"
+              size="lg"
+              className="mt-1 w-full rounded-xl font-bold shadow-gold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              disabled={loading}
+            >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {tab === "login" ? "Log in" : "Create account"}
             </Button>

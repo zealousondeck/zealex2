@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
@@ -32,6 +32,8 @@ import {
 import { StatusBadge } from "./dashboard.deposit";
 import { cn } from "@/lib/utils";
 import { listGiftCardCatalog, listGiftCardRates, submitGiftCardSell } from "@/lib/sogo/gift-cards";
+import { useKycGate } from "@/lib/giftcard-exchange";
+import { isValidGiftCardEcode } from "@/lib/giftcard-validation";
 
 const searchSchema = z.object({
   tab: z.enum(["sell"]).catch("sell"),
@@ -65,9 +67,7 @@ type RecentGiftCardTrade = {
   created_at: string;
 };
 
-const tradeModes: { id: TradeMode; label: string }[] = [
-  { id: "sell", label: "Sell Gift Card" },
-];
+const tradeModes: { id: TradeMode; label: string }[] = [{ id: "sell", label: "Sell Gift Card" }];
 
 function ExchangePage() {
   const { tab } = Route.useSearch();
@@ -77,6 +77,7 @@ function ExchangePage() {
   const fetchCatalog = useServerFn(listGiftCardCatalog);
   const fetchRates = useServerFn(listGiftCardRates);
   const submitSell = useServerFn(submitGiftCardSell);
+  const { data: kyc, isLoading: isKycLoading } = useKycGate();
 
   const catalogQuery = useQuery({
     queryKey: ["sogo", "giftcards", "catalog"],
@@ -111,7 +112,7 @@ function ExchangePage() {
   const [subType, setSubType] = useState("");
   const [redemptionCode, setRedemptionCode] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
-  const [cardPhoto, setCardPhoto] = useState<File | null>(null);
+  const [cardPhotos, setCardPhotos] = useState<File[]>([]);
   const [submitState, setSubmitState] = useState<"idle" | "loading">("idle");
 
   useEffect(() => {
@@ -149,6 +150,10 @@ function ExchangePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (kyc?.status !== "approved") {
+      toast.error("Approved identity verification is required before selling gift cards.");
+      return;
+    }
     if (numericAmount <= 0) {
       toast.error("Enter a valid gift card value");
       return;
@@ -157,8 +162,10 @@ function ExchangePage() {
       toast.error("Select the gift card country");
       return;
     }
-    if (cardType === "E-code" && redemptionCode.trim().length < 10) {
-      toast.error("Enter a redemption code with at least 10 characters");
+    if (cardType === "E-code" && !isValidGiftCardEcode(redemptionCode)) {
+      toast.error(
+        "Enter a valid e-code (10–64 letters or numbers, optionally grouped with hyphens).",
+      );
       return;
     }
     if (cardType !== "E-code" && additionalNotes.trim().length < 10) {
@@ -169,65 +176,58 @@ function ExchangePage() {
       toast.error("Enter the specific country for this EU card");
       return;
     }
-    if (cardType !== "E-code" && selectedCard.sub_types?.length && !selectedCard.sub_types.includes(subType)) {
+    if (
+      cardType !== "E-code" &&
+      selectedCard.sub_types?.length &&
+      !selectedCard.sub_types.includes(subType)
+    ) {
       toast.error("Select a gift card variant");
       return;
     }
-    if (cardType !== "E-code" && !cardPhoto) {
-      toast.error("Upload a photo of the physical gift card");
+    if (cardType !== "E-code" && cardPhotos.length < 1) {
+      toast.error("Upload between 1 and 5 photos of the physical gift card");
       return;
     }
-    if (cardPhoto && cardPhoto.size > 2 * 1024 * 1024) {
-      toast.error("Gift card image must be 2 MB or smaller");
+    if (cardPhotos.length > 5) {
+      toast.error("Upload no more than 5 gift card images");
       return;
     }
-    if (
-      cardPhoto &&
-      cardPhoto.type !== "image/jpeg" &&
-      cardPhoto.type !== "image/png"
-    ) {
-      toast.error("Upload a JPEG or PNG image of the gift card");
-      return;
+    for (const cardPhoto of cardPhotos) {
+      if (cardPhoto.size > 2 * 1024 * 1024) {
+        toast.error("Each gift card image must be 2 MB or smaller");
+        return;
+      }
+      if (!["image/jpeg", "image/png"].includes(cardPhoto.type)) {
+        toast.error("Upload only JPEG or PNG gift card images");
+        return;
+      }
     }
 
     setSubmitState("loading");
     try {
-      let giftCardPhotoPath: string | null = null;
-      if (cardPhoto) {
-        let userId: string | null = null;
-        let path = "";
-        try {
-          const { data: userData } = await supabase.auth.getUser();
-          userId = userData.user?.id ?? null;
-          if (!userId) throw new Error("You need to be signed in");
+      let giftCardPhotoPaths: string[] = [];
+      if (cardPhotos.length > 0) {
+        const { data: userData } = await supabase.auth.getUser();
+        const userId = userData.user?.id;
+        if (!userId) throw new Error("You need to be signed in");
 
-          const ext =
-            cardPhoto.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") ||
-            (cardPhoto.type === "application/pdf" ? "pdf" : "jpg");
-          path = `${userId}/giftcard/${Date.now()}.${ext}`;
-          const { error } = await supabase.storage
-            .from("Trades")
-            .upload(path, cardPhoto, { upsert: false });
-          if (error) throw error;
-          giftCardPhotoPath = path;
-        } catch (error) {
-          console.warn("[GiftCard] photo upload failed; continuing with manual review", {
-            error: error instanceof Error ? error.message : String(error),
-            path: path || undefined,
-            userId,
-          });
-          giftCardPhotoPath = "pending_manual_upload";
-        }
+        giftCardPhotoPaths = await Promise.all(
+          cardPhotos.map(async (cardPhoto, index) => {
+            const ext = cardPhoto.type === "image/png" ? "png" : "jpg";
+            const path = `${userId}/giftcard/${Date.now()}-${index}.${ext}`;
+            const { error } = await supabase.storage
+              .from("Trades")
+              .upload(path, cardPhoto, { upsert: false, contentType: cardPhoto.type });
+            if (error) throw new Error(`Unable to upload gift card image: ${error.message}`);
+            return path;
+          }),
+        );
       }
 
-      const additionalInfo = [
+      const additionalInfo =
         cardType === "E-code"
           ? redemptionCode.trim()
-          : `Additional notes: ${additionalNotes.trim()}`,
-        giftCardPhotoPath ? `Gift card photo: ${giftCardPhotoPath}` : null,
-      ]
-        .filter((line): line is string => Boolean(line))
-        .join("\n");
+          : `Additional notes: ${additionalNotes.trim()}`;
 
       const providerResult = await submitSell({
         data: {
@@ -237,10 +237,10 @@ function ExchangePage() {
           cardCurrency: selectedCard.currency,
           cardAmount: numericAmount,
           additionalInfo,
+          redemptionCode: cardType === "E-code" ? redemptionCode.trim() : undefined,
           subType: subType || undefined,
-          specificCountry:
-            cardCountry === "EU" ? specificCountry.trim() || undefined : undefined,
-          giftCardPhotoPath: giftCardPhotoPath ?? undefined,
+          specificCountry: cardCountry === "EU" ? specificCountry.trim() || undefined : undefined,
+          giftCardPhotoPaths: giftCardPhotoPaths.length > 0 ? giftCardPhotoPaths : undefined,
         },
       });
 
@@ -249,6 +249,7 @@ function ExchangePage() {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       toast.success(`Gift card trade submitted: ${providerResult.providerReference}`);
       setAmount("100");
+      setCardPhotos([]);
       navigate({ to: "/dashboard/exchange-history", replace: false });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -306,6 +307,19 @@ function ExchangePage() {
         </div>
       </header>
 
+      {isKycLoading ? (
+        <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          Checking identity verification…
+        </p>
+      ) : kyc?.status !== "approved" ? (
+        <p className="rounded-xl border border-gold/40 bg-gold-soft/40 p-4 text-sm text-foreground">
+          Approved identity verification is required before you can sell gift cards.{" "}
+          <Link to="/dashboard/kyc" className="font-semibold underline">
+            Complete KYC
+          </Link>
+        </p>
+      ) : null}
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_340px]">
         <div className="space-y-6">
           <Card className="overflow-hidden border-border bg-card shadow-soft">
@@ -325,11 +339,7 @@ function ExchangePage() {
             </CardHeader>
 
             <CardContent className="p-4 md:p-5">
-              <Tabs
-                value={mode}
-                onValueChange={() => undefined}
-                className="space-y-5"
-              >
+              <Tabs value={mode} onValueChange={() => undefined} className="space-y-5">
                 <TabsList className="grid h-auto w-full grid-cols-2 items-stretch gap-1 rounded-2xl bg-secondary p-1">
                   {tradeModes.map((tab) => (
                     <TabsTrigger
@@ -399,16 +409,16 @@ function ExchangePage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="sell-card-type">Card format</Label>
-                        <Select
-                          value={cardType}
-                          onValueChange={(value) => {
-                            setCardType(value);
-                            if (value === "E-code") {
-                              setCardPhoto(null);
-                              setSubType("");
-                            }
-                          }}
-                        >
+                      <Select
+                        value={cardType}
+                        onValueChange={(value) => {
+                          setCardType(value);
+                          if (value === "E-code") {
+                            setCardPhotos([]);
+                            setSubType("");
+                          }
+                        }}
+                      >
                         <SelectTrigger id="sell-card-type" className="h-12 rounded-xl">
                           <SelectValue />
                         </SelectTrigger>
@@ -431,7 +441,6 @@ function ExchangePage() {
                         className="h-12 rounded-xl"
                       />
                     </div>
-
                   </div>
 
                   {cardCountry === "EU" && (
@@ -472,7 +481,8 @@ function ExchangePage() {
                         id="sell-redemption-code"
                         value={redemptionCode}
                         onChange={(e) => setRedemptionCode(e.target.value)}
-                        placeholder="Enter redemption code"
+                        placeholder="10–64 letters or numbers; hyphens optional"
+                        maxLength={70}
                         required
                         className="h-12 rounded-xl"
                       />
@@ -493,16 +503,28 @@ function ExchangePage() {
 
                   {cardType !== "E-code" && (
                     <div className="space-y-2">
-                      <Label htmlFor="sell-photo">Gift card photo</Label>
+                      <Label htmlFor="sell-photo">Gift card photos</Label>
                       <Input
                         id="sell-photo"
                         type="file"
                         accept="image/jpeg,image/png"
+                        multiple
                         required
-                        onChange={(e) => setCardPhoto(e.target.files?.[0] ?? null)}
+                        onChange={(e) => {
+                          const files = Array.from(e.currentTarget.files ?? []);
+                          if (files.length < 1 || files.length > 5) {
+                            toast.error("Upload between 1 and 5 gift card images");
+                            setCardPhotos([]);
+                            e.currentTarget.value = "";
+                            return;
+                          }
+                          setCardPhotos(files);
+                        }}
                         className="h-12 rounded-xl pt-2.5"
                       />
-                      <p className="text-xs text-muted-foreground">JPEG or PNG, up to 2 MB</p>
+                      <p className="text-xs text-muted-foreground">
+                        JPEG or PNG, up to 2 MB each (1–5 images). {cardPhotos.length} selected.
+                      </p>
                     </div>
                   )}
                 </TabsContent>
@@ -511,9 +533,7 @@ function ExchangePage() {
               <div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">Rate summary</span>
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Payout preview
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">Payout preview</span>
                 </div>
 
                 <div className="space-y-3 text-sm">
@@ -532,9 +552,7 @@ function ExchangePage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                    <span className="text-muted-foreground">
-                      Estimated payout
-                    </span>
+                    <span className="text-muted-foreground">Estimated payout</span>
                     <span className="text-lg font-extrabold text-gold">
                       {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
                     </span>
@@ -548,7 +566,12 @@ function ExchangePage() {
                 size="lg"
                 className="mt-5 w-full justify-center font-semibold"
                 onClick={handleSubmit}
-                disabled={submitState === "loading" || numericAmount <= 0}
+                disabled={
+                  submitState === "loading" ||
+                  numericAmount <= 0 ||
+                  isKycLoading ||
+                  kyc?.status !== "approved"
+                }
               >
                 {submitState === "loading" ? (
                   <>
@@ -612,9 +635,7 @@ function ExchangePage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-border pt-2">
-                  <span className="text-muted-foreground">
-                    Payout
-                  </span>
+                  <span className="text-muted-foreground">Payout</span>
                   <span className="text-base font-extrabold text-gold">
                     {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
                   </span>

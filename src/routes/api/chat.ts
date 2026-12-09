@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createOpenAI } from "@ai-sdk/openai";
-import { streamText } from "ai";
+import { createUIMessageStream, createUIMessageStreamResponse, streamText } from "ai";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { getAnswer } from "@/lib/chat";
 
 /**
  * Zealex Assistant — streaming chat endpoint.
@@ -30,7 +31,12 @@ Omit that line entirely if you used no confirmed fact. Never mention fact ids an
 type AssistantFact = { id: string; label: string; body: string; active: boolean };
 
 const DEFAULT_FACTS: AssistantFact[] = [
-  { id: "payout_timing", label: "Payout timing", body: "Payouts are typically completed within about 5 minutes.", active: true },
+  {
+    id: "payout_timing",
+    label: "Payout timing",
+    body: "Payouts are typically completed within about 5 minutes.",
+    active: true,
+  },
   {
     id: "supported_countries",
     label: "Supported countries",
@@ -164,6 +170,19 @@ function isRateLimited(ip: string): boolean {
 
 const friendly = (message: string, status: number) => Response.json({ error: message }, { status });
 
+function fallbackResponse(question: string): Response {
+  const answer = getAnswer(question);
+  const stream = createUIMessageStream({
+    execute: ({ writer }) => {
+      const id = crypto.randomUUID();
+      writer.write({ type: "text-start", id });
+      writer.write({ type: "text-delta", id, delta: answer });
+      writer.write({ type: "text-end", id });
+    },
+  });
+  return createUIMessageStreamResponse({ stream });
+}
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
@@ -200,13 +219,15 @@ export const Route = createFileRoute("/api/chat")({
           return friendly("Please type a question about Zealex and try again.", 400);
         }
 
-        // Provider is created per request so no state is shared between calls.
-        const gateway = createOpenAI({
-          baseURL: "https://ai.gateway.lovable.dev/v1",
-          apiKey: process.env.LOVABLE_API_KEY,
-        });
-
         try {
+          const apiKey = process.env["LOVABLE_API_KEY"]?.trim();
+          if (!apiKey) return fallbackResponse(question);
+
+          // Provider is created per request so no state is shared between calls.
+          const gateway = createOpenAI({
+            baseURL: "https://ai.gateway.lovable.dev/v1",
+            apiKey,
+          });
           const facts = await loadFacts();
           const result = streamText({
             model: gateway.responses("openai/gpt-6-astra"),
@@ -225,11 +246,9 @@ export const Route = createFileRoute("/api/chat")({
             },
           });
           return result.toUIMessageStreamResponse();
-        } catch {
-          return friendly(
-            "Zealex Assistant is unavailable right now. Please try again shortly.",
-            503,
-          );
+        } catch (error) {
+          console.error("[Zealex Assistant] AI provider request failed", error);
+          return fallbackResponse(question);
         }
       },
     },

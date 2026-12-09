@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { roundMoney } from "@/lib/finance";
+import { isValidGiftCardEcode } from "@/lib/giftcard-validation";
 import { reserveTradeIntent, updateTradeIntent } from "@/lib/sogo/idempotency";
 import {
   extractSogoProviderTransactionId,
@@ -34,8 +35,10 @@ function getEnvelopeList(payload: unknown): unknown[] {
 function getEnvelopeRecord(payload: unknown): Record<string, unknown> | undefined {
   const container = payload as SogoEnvelopeData | null;
   if (container && typeof container === "object") {
-    if (container.data && typeof container.data === "object") return container.data as Record<string, unknown>;
-    if (container.result && typeof container.result === "object") return container.result as Record<string, unknown>;
+    if (container.data && typeof container.data === "object")
+      return container.data as Record<string, unknown>;
+    if (container.result && typeof container.result === "object")
+      return container.result as Record<string, unknown>;
     return container as Record<string, unknown>;
   }
   return undefined;
@@ -127,28 +130,72 @@ export const listGiftCardRates = createServerFn({ method: "GET" })
     }));
   });
 
-const giftCardSellSchema = z.object({
-  slug: z.string().min(1).max(100),
-  cardCountry: z.string().length(2),
-  cardType: z.enum(["ecode", "physical"]),
-  cardCurrency: z.string().length(3),
-  cardAmount: z.number().positive().max(99999),
-  additionalInfo: z.string().min(10).max(1000),
-  subType: z.string().max(100).optional(),
-  specificCountry: z.string().max(100).optional(),
-  giftCardPhotoPath: z.string().max(500).optional(),
-});
+const giftCardSellSchema = z
+  .object({
+    slug: z.string().min(1).max(100),
+    cardCountry: z.string().length(2),
+    cardType: z.enum(["ecode", "physical"]),
+    cardCurrency: z.string().length(3),
+    cardAmount: z.number().positive().max(99999),
+    additionalInfo: z.string().min(10).max(1000),
+    redemptionCode: z.string().trim().max(64).optional(),
+    subType: z.string().max(100).optional(),
+    specificCountry: z.string().max(100).optional(),
+    giftCardPhotoPaths: z.array(z.string().max(500)).min(1).max(5).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.cardType === "ecode" &&
+      (!data.redemptionCode || !isValidGiftCardEcode(data.redemptionCode))
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["redemptionCode"],
+        message:
+          "Enter a valid e-code (10–64 letters or numbers, optionally grouped with hyphens).",
+      });
+    }
+    if (
+      data.cardType === "physical" &&
+      (!data.giftCardPhotoPaths || data.giftCardPhotoPaths.length < 1)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["giftCardPhotoPaths"],
+        message: "Upload between 1 and 5 gift card images.",
+      });
+    }
+    if (
+      data.giftCardPhotoPaths &&
+      new Set(data.giftCardPhotoPaths).size !== data.giftCardPhotoPaths.length
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["giftCardPhotoPaths"],
+        message: "Each gift card image must be unique.",
+      });
+    }
+  });
 
 export const submitGiftCardSell = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => giftCardSellSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (
-      data.giftCardPhotoPath &&
-      data.giftCardPhotoPath !== "pending_manual_upload" &&
-      !data.giftCardPhotoPath.startsWith(`${context.userId}/giftcard/`)
-    ) {
+    const { data: kyc, error: kycError } = await supabaseAdmin
+      .from("kyc_submissions")
+      .select("status")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (kycError) throw new Error("Could not confirm your verification status");
+    if (kyc?.status !== "approved") {
+      throw new Error("Approved identity verification is required before selling gift cards.");
+    }
+
+    const giftCardPhotoPaths = data.giftCardPhotoPaths ?? [];
+    if (giftCardPhotoPaths.some((path) => !path.startsWith(`${context.userId}/giftcard/`))) {
       throw new Error("Invalid gift card image path.");
     }
 
@@ -162,9 +209,10 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
         cardCurrency: data.cardCurrency,
         cardAmount: data.cardAmount,
         additionalInfo: data.additionalInfo,
+        redemptionCode: data.redemptionCode,
         subType: data.subType,
         specificCountry: data.specificCountry,
-        giftCardPhotoPath: data.giftCardPhotoPath,
+        giftCardPhotoPaths,
       },
     });
 
@@ -179,41 +227,59 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
     }
 
     const idempotencyKey = reservation.intentKey;
-    const payload = new FormData();
-    payload.set("slug", data.slug);
-    payload.set("card_country", data.cardCountry);
-    payload.set("card_type", data.cardType);
-    payload.set("card_currency", data.cardCurrency);
-    payload.set("card_amount", String(data.cardAmount));
-    payload.set("additional_info", data.additionalInfo);
-    payload.set("payout_currency", "NGN");
-    if (data.subType) payload.set("sub_type", data.subType);
-    if (data.specificCountry) payload.set("specific_country", data.specificCountry);
-
-    if (
-      data.cardType === "physical" &&
-      data.giftCardPhotoPath &&
-      data.giftCardPhotoPath !== "pending_manual_upload"
-    ) {
-      const { data: image, error: imageError } = await supabaseAdmin.storage
-        .from("Trades")
-        .download(data.giftCardPhotoPath);
-      if (imageError || !image) {
-        console.warn("[SOGO] gift-card image download failed; continuing without image", {
-          error: imageError?.message ?? "Image not found",
-          path: data.giftCardPhotoPath,
-          userId: context.userId,
-        });
-      } else if (image.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png"].includes(image.type)) {
-        throw new Error("Gift card images must be JPEG or PNG and no larger than 2 MB.");
-      } else {
-        payload.append("images[]", image, data.giftCardPhotoPath.split("/").pop() ?? "gift-card-image");
-      }
-    }
-
     const failedReference = `GC-${Date.now().toString(36).toUpperCase()}`;
-
     try {
+      const payload = new FormData();
+      payload.set("slug", data.slug);
+      payload.set("card_country", data.cardCountry);
+      payload.set("card_type", data.cardType);
+      payload.set("card_currency", data.cardCurrency);
+      payload.set("card_amount", String(data.cardAmount));
+      payload.set(
+        "additional_info",
+        data.cardType === "ecode" ? (data.redemptionCode ?? "").trim() : data.additionalInfo,
+      );
+      payload.set("payout_currency", "NGN");
+      if (data.subType) payload.set("sub_type", data.subType);
+      if (data.specificCountry) payload.set("specific_country", data.specificCountry);
+
+      if (data.cardType === "physical") {
+        const images = await Promise.all(
+          giftCardPhotoPaths.map(async (path) => {
+            const { data: image, error: imageError } = await supabaseAdmin.storage
+              .from("Trades")
+              .download(path);
+            if (imageError || !image) throw new Error("A gift card image could not be verified.");
+            if (image.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png"].includes(image.type)) {
+              throw new Error("Gift card images must be JPEG or PNG and no larger than 2 MB.");
+            }
+            const bytes = new Uint8Array(await image.slice(0, 8).arrayBuffer());
+            const isJpeg =
+              image.type === "image/jpeg" &&
+              bytes[0] === 0xff &&
+              bytes[1] === 0xd8 &&
+              bytes[2] === 0xff;
+            const isPng =
+              image.type === "image/png" &&
+              bytes.length === 8 &&
+              bytes[0] === 0x89 &&
+              bytes[1] === 0x50 &&
+              bytes[2] === 0x4e &&
+              bytes[3] === 0x47 &&
+              bytes[4] === 0x0d &&
+              bytes[5] === 0x0a &&
+              bytes[6] === 0x1a &&
+              bytes[7] === 0x0a;
+            if (!isJpeg && !isPng)
+              throw new Error("Gift card image contents do not match JPEG or PNG format.");
+            return { image, path };
+          }),
+        );
+        for (const { image, path } of images) {
+          payload.append("images[]", image, path.split("/").pop() ?? "gift-card-image");
+        }
+      }
+
       const raw = await sogoRequest<SogoEnvelope<unknown>>("/gift-cards/sell", {
         method: "POST",
         body: payload,
@@ -222,7 +288,8 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
 
       const envelopeRecord = getEnvelopeRecord(raw);
       const providerReference =
-        extractSogoReference(raw) ?? (envelopeRecord ? extractSogoReference(envelopeRecord) : undefined);
+        extractSogoReference(raw) ??
+        (envelopeRecord ? extractSogoReference(envelopeRecord) : undefined);
       const providerTransactionId =
         extractSogoProviderTransactionId(raw) ??
         (envelopeRecord ? extractSogoProviderTransactionId(envelopeRecord) : undefined);
@@ -230,11 +297,21 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
         extractSogoStatus(raw) ?? (envelopeRecord ? extractSogoStatus(envelopeRecord) : undefined);
       if (!providerReference) throw new Error("Sogo did not return a transaction reference.");
 
-      const responseData = (envelopeRecord && "data" in envelopeRecord ? envelopeRecord.data : raw) as Record<string, unknown> | null;
-      const transaction = responseData && typeof responseData.transaction === "object" ? (responseData.transaction as Record<string, unknown>) : undefined;
-      const payoutValue = responseData && "payout_amount" in responseData ? responseData.payout_amount : transaction?.amount;
+      const responseData = (
+        envelopeRecord && "data" in envelopeRecord ? envelopeRecord.data : raw
+      ) as Record<string, unknown> | null;
+      const transaction =
+        responseData && typeof responseData.transaction === "object"
+          ? (responseData.transaction as Record<string, unknown>)
+          : undefined;
+      const payoutValue =
+        responseData && "payout_amount" in responseData
+          ? responseData.payout_amount
+          : transaction?.amount;
       const amount = roundMoney(
-        typeof payoutValue === "object" && payoutValue !== null ? (payoutValue as Record<string, unknown>).raw : (payoutValue ?? 0),
+        typeof payoutValue === "object" && payoutValue !== null
+          ? (payoutValue as Record<string, unknown>).raw
+          : (payoutValue ?? 0),
       );
       if (!(amount > 0)) throw new Error("Sogo did not return a valid payout amount.");
 
@@ -250,6 +327,7 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
           status: "pending",
           stage: "submitted",
           reference: providerReference,
+          proof_path: giftCardPhotoPaths[0] ?? null,
           reviewer_notes: providerStatus
             ? `Sogo provider status: ${providerStatus}`
             : "Sogo sell request submitted",
@@ -269,7 +347,8 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
       const result: ProviderReferenceResult = {
         providerReference,
         providerStatus,
-        providerTransactionId: transaction && typeof transaction.id !== "undefined" ? String(transaction.id) : undefined,
+        providerTransactionId:
+          transaction && typeof transaction.id !== "undefined" ? String(transaction.id) : undefined,
       };
 
       return result;
