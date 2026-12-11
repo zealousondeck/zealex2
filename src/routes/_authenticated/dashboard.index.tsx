@@ -9,6 +9,7 @@ import {
   Receipt,
   ShieldCheck,
   Users,
+  ArrowRight,
 } from "lucide-react";
 import { useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
@@ -23,10 +24,10 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 });
 
 const quickActions = [
-  { to: "/dashboard/crypto", label: "Sell Crypto", icon: Bitcoin },
-  { to: "/dashboard/exchange", label: "Sell Gift Card", icon: Gift },
-  { to: "/dashboard/withdraw", label: "Withdraw", icon: ArrowUpRight },
+  { to: "/dashboard/exchange", search: { tab: "crypto", mode: "sell" }, label: "Sell Crypto", icon: Bitcoin },
+  { to: "/dashboard/exchange", search: { tab: "giftcard", mode: "sell" }, label: "Sell Gift Card", icon: Gift },
   { to: "/dashboard/deposit", label: "Deposit", icon: ArrowDownLeft },
+  { to: "/dashboard/withdraw", label: "Withdraw", icon: ArrowUpRight },
   { to: "/dashboard/kyc", label: "Verify KYC", icon: ShieldCheck },
   { to: "/dashboard/referrals", label: "Refer & earn", icon: Users },
 ] as const;
@@ -35,10 +36,11 @@ function WalletPage() {
   const [hidden, setHidden] = useState(false);
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
-  const { data: transactions, isLoading: txLoading } = useTransactions(6);
+  const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
 
   const balance = wallet?.balance ?? 0;
-  const firstName = profile?.full_name?.split(" ")[0] ?? "trader";
+  const firstName =
+    profile?.full_name?.trim().split(/\s+/)[0] || profile?.email?.split("@")[0] || "trader";
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -68,22 +70,30 @@ function WalletPage() {
             </span>
           )}
         </div>
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mt-7 grid grid-cols-2 gap-3">
           <Link
             to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "sell" }}
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-3 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-colors hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
           >
             <Bitcoin className="h-4 w-4" /> Sell Crypto
           </Link>
           <Link
             to="/dashboard/exchange"
+            search={{ tab: "giftcard", mode: "sell" }}
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Gift className="h-4 w-4" /> Sell Gift Card
           </Link>
           <Link
+            to="/dashboard/deposit"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowDownLeft className="h-4 w-4" /> Deposit
+          </Link>
+          <Link
             to="/dashboard/withdraw"
-            className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-1"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowUpRight className="h-4 w-4" /> Withdraw
           </Link>
@@ -95,11 +105,12 @@ function WalletPage() {
         <h2 className="mb-4 text-xs font-bold uppercase tracking-normal text-muted-foreground">
           Quick actions
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-3">
           {quickActions.map((action) => (
             <Link
               key={action.label}
               to={action.to}
+              search={"search" in action ? action.search as never : undefined}
               className={cn(
                 "flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-4 text-center shadow-soft transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 quickActions.indexOf(action) < 3 && "min-h-32 border-gold/30 bg-card sm:min-h-36",
@@ -125,10 +136,10 @@ function WalletPage() {
             Recent transactions
           </h2>
           <Link
-            to="/dashboard/exchange"
-            className="text-sm font-semibold text-gold hover:underline"
+            to="/dashboard/transactions"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-gold hover:underline"
           >
-            New
+            View all transactions <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
@@ -138,6 +149,10 @@ function WalletPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
+          ) : txError ? (
+            <p role="alert" className="p-6 text-sm text-destructive">
+              Unable to load recent transactions. Please try again.
+            </p>
           ) : (transactions ?? []).length === 0 ? (
             <EmptyTransactions />
           ) : (
@@ -147,6 +162,11 @@ function WalletPage() {
               ))}
             </ul>
           )}
+        </div>
+        <div className="mt-3 text-right">
+          <Link to="/dashboard/transactions" className="text-sm font-semibold text-gold hover:underline">
+            View all transactions
+          </Link>
         </div>
       </div>
 
@@ -190,7 +210,16 @@ function EmptyTransactions() {
 
 export function TransactionRow({ tx }: { tx: Transaction }) {
   const isCredit = tx.type === "sell" || tx.type === "deposit";
-  const Icon = tx.category === "giftcard" ? Gift : Bitcoin;
+  const Icon =
+    tx.category === "giftcard"
+      ? Gift
+      : tx.category === "deposit"
+        ? ArrowDownLeft
+        : tx.category === "withdrawal"
+          ? ArrowUpRight
+          : tx.category === "bill"
+            ? Receipt
+            : Bitcoin;
   return (
     <li className="space-y-3 px-4 py-3.5">
       <div className="flex items-center gap-3">
@@ -219,7 +248,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       </div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1">
-          <StageTracker stage={tx.stage ?? "submitted"} compact />
+          <StageTracker stage={tx.stage ?? "submitted"} status={tx.status} note={tx.reviewer_notes} compact />
         </div>
         <ReceiptActions
           size="xs"
@@ -234,6 +263,8 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             currency: "NGN",
             quantity: tx.quantity,
             quantityLabel: tx.category === "giftcard" ? "Card value" : "Quantity",
+            stage: tx.stage,
+            note: tx.reviewer_notes,
           }}
         />
       </div>
@@ -244,8 +275,11 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     completed: "bg-success/10 text-success",
+    paid: "bg-success/10 text-success",
     pending: "bg-gold-soft text-gold-foreground",
+    processing: "bg-gold-soft text-gold-foreground",
     failed: "bg-destructive/10 text-destructive",
+    rejected: "bg-destructive/10 text-destructive",
   };
   return (
     <span

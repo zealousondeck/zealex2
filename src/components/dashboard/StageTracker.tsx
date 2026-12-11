@@ -11,8 +11,37 @@ const LABELS: Record<Stage, string> = {
   paid: "Paid",
 };
 
-export function StageTracker({ stage, compact = false }: { stage: string; compact?: boolean }) {
-  const currentIndex = Math.max(0, STAGES.indexOf((stage as Stage) ?? "submitted"));
+export function StageTracker({
+  stage,
+  status,
+  note,
+  compact = false,
+}: {
+  stage: string;
+  status?: string;
+  note?: string | null;
+  compact?: boolean;
+}) {
+  if (status === "failed" || status === "rejected" || status === "cancelled") {
+    return (
+      <div className="space-y-1">
+        <p className="text-xs font-semibold text-destructive">
+          {status === "rejected" ? "Rejected" : status === "cancelled" ? "Cancelled" : "Failed"}
+        </p>
+        {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      </div>
+    );
+  }
+
+  const normalizedStage =
+    status === "completed" || status === "paid" || ["payout_executed", "completed"].includes(stage)
+      ? "paid"
+      : stage === "approved"
+        ? "approved"
+        : stage === "under_review" || status === "processing"
+          ? "under_review"
+          : "submitted";
+  const currentIndex = STAGES.indexOf(normalizedStage);
   return (
     <ol className={cn("flex items-center", compact ? "gap-1" : "gap-2")}>
       {STAGES.map((s, i) => {

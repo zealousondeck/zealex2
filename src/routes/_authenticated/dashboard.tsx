@@ -25,6 +25,7 @@ import {
   ReceiptText,
   Moon,
   Sun,
+  ChevronRight,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { BottomNav } from "@/components/dashboard/BottomNav";
@@ -62,22 +63,12 @@ const navItems = [
 ] as const;
 
 const exchangeGroup = {
-  label: "Exchange",
+  label: "Services",
   icon: ArrowLeftRight,
   items: [
-    { to: "/dashboard/crypto", label: "Crypto Exchange", icon: Bitcoin, search: undefined },
-    {
-      to: "/dashboard/exchange",
-      label: "Gift Card Exchange",
-      icon: Gift,
-      search: { tab: "sell" as const },
-    },
-    {
-      to: "/dashboard/exchange-history",
-      label: "Exchange History",
-      icon: History,
-      search: undefined,
-    },
+    { to: "/dashboard/exchange", label: "Crypto Exchange", icon: Bitcoin, search: { tab: "crypto" as const, mode: "sell" as const } },
+    { to: "/dashboard/exchange", label: "Gift Card Exchange", icon: Gift, search: { tab: "giftcard" as const, mode: "sell" as const } },
+    { to: "/dashboard/transactions", label: "Transactions", icon: History, search: undefined },
   ],
 } as const;
 
@@ -112,6 +103,8 @@ function DashboardInner() {
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 
   const [exchangeOpen, setExchangeOpen] = useState(false);
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  const [giftCardsOpen, setGiftCardsOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -166,13 +159,13 @@ function DashboardInner() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 shadow-soft backdrop-blur-xl">
-        <div className="relative mx-auto grid h-16 max-w-[1500px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:flex lg:gap-8 lg:px-8">
+        <div className="relative mx-auto grid h-16 max-w-[1500px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center justify-start lg:shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-10 w-10 rounded-xl lg:hidden"
+              className="h-10 w-10 rounded-xl"
               onClick={() => setMobileNavOpen((open) => !open)}
               aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileNavOpen}
@@ -180,16 +173,13 @@ function DashboardInner() {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="hidden lg:block">
-              <Logo />
-            </div>
           </div>
 
-          <div className="justify-self-center lg:hidden">
+          <div className="justify-self-center">
             <Logo />
           </div>
 
-          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="hidden">
             <Link
               to={walletItem.to}
               activeOptions={{ exact: walletItem.exact }}
@@ -272,6 +262,16 @@ function DashboardInner() {
           </nav>
 
           <div className="flex min-w-0 items-center justify-end gap-1 lg:ml-auto">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 rounded-full"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+            >
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
             <Link
               to="/dashboard/notifications"
               className="relative grid h-10 w-10 place-items-center rounded-full text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -319,7 +319,7 @@ function DashboardInner() {
       </header>
 
       <div
-        className={cn("fixed inset-0 z-50 lg:hidden", mobileNavOpen ? "visible" : "invisible pointer-events-none")}
+        className={cn("fixed inset-0 z-50", mobileNavOpen ? "visible" : "invisible pointer-events-none")}
         aria-hidden={!mobileNavOpen}
       >
         <button
@@ -332,7 +332,7 @@ function DashboardInner() {
         <nav
           id="dashboard-mobile-nav"
           aria-label="Mobile navigation"
-          className={cn("absolute inset-y-0 left-0 flex h-full w-[85%] max-w-sm flex-col bg-card shadow-card transition-transform duration-300", mobileNavOpen ? "translate-x-0" : "-translate-x-full")}
+          className={cn("absolute inset-y-0 left-0 flex h-full w-[85%] max-w-sm flex-col border-r border-border bg-card shadow-card transition-transform duration-300", mobileNavOpen ? "translate-x-0" : "-translate-x-full")}
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
             <Logo />
@@ -354,6 +354,13 @@ function DashboardInner() {
                 onClick={() => setMobileNavOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
+                <Wallet className="h-5 w-5" />Home
+              </Link>
+              <Link
+                to="/dashboard/wallet"
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
                 <Wallet className="h-5 w-5" />Wallet
               </Link>
               <button
@@ -364,55 +371,81 @@ function DashboardInner() {
                 aria-label={exchangeOpen ? "Collapse exchange menu" : "Expand exchange menu"}
               >
                 <exchangeGroup.icon className="h-4 w-4" />
-                <span className="flex-1">{exchangeGroup.label}</span>
+                <span className="flex-1">SERVICES</span>
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", exchangeOpen && "rotate-180")} />
               </button>
               {exchangeOpen && (
                 <div className="ml-5 flex flex-col gap-1 border-l border-border pl-2">
-                  {exchangeGroup.items.map((item) => (
-                    <Link
-                      key={item.label}
-                      to={item.to}
-                      search={item.search as never}
-                      onClick={() => setMobileNavOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      activeProps={{ className: "bg-gold-soft text-foreground" }}
-                    >
-                      <item.icon className="h-4 w-4" />{item.label}
-                    </Link>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setCryptoOpen((open) => !open)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-muted-foreground hover:bg-secondary"
+                    aria-expanded={cryptoOpen}
+                  >
+                    <Bitcoin className="h-4 w-4" /><span className="flex-1">Crypto</span>
+                    <ChevronDown className={cn("h-4 w-4 transition-transform", cryptoOpen && "rotate-180")} />
+                  </button>
+                  {cryptoOpen && (
+                    <div className="ml-5 flex flex-col gap-1 border-l border-border pl-2">
+                      {(["buy", "sell"] as const).map((mode) => (
+                        <Link
+                          key={mode}
+                          to="/dashboard/exchange"
+                          search={{ tab: "crypto", mode }}
+                          onClick={() => setMobileNavOpen(false)}
+                          className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        >
+                          {mode === "buy" ? "Buy Crypto" : "Sell Crypto"}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setGiftCardsOpen((open) => !open)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-muted-foreground hover:bg-secondary"
+                    aria-expanded={giftCardsOpen}
+                  >
+                    <Gift className="h-4 w-4" /><span className="flex-1">Gift Cards</span>
+                    <ChevronDown className={cn("h-4 w-4 transition-transform", giftCardsOpen && "rotate-180")} />
+                  </button>
+                  {giftCardsOpen && (
+                    <div className="ml-5 flex flex-col gap-1 border-l border-border pl-2">
+                      {(["buy", "sell"] as const).map((mode) => (
+                        <Link
+                          key={mode}
+                          to="/dashboard/exchange"
+                          search={{ tab: "giftcard", mode }}
+                          onClick={() => setMobileNavOpen(false)}
+                          className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        >
+                          {mode === "buy" ? "Buy Gift Card" : "Sell Gift Card"}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground">
+                    <ArrowLeftRight className="h-4 w-4" /><span className="flex-1">Buy RMB</span>
+                    <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">Coming Soon</span>
+                  </div>
+                  <Link
+                    to="/dashboard/bills"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <ReceiptText className="h-4 w-4" />Pay Bills
+                  </Link>
                 </div>
               )}
-              <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                Services
-              </p>
-              {servicesGroup.items.map((item) => (
-                <div
-                  key={item.to}
-                  aria-disabled="true"
-                  className="flex cursor-default items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground"
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span className="flex-1">{item.label}</span>
-                  <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">
-                    Soon
-                  </span>
-                </div>
-              ))}
-              {navItems.filter((item) => item.label !== "Profile").map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  activeOptions={{ exact: item.exact }}
-                  onClick={() => setMobileNavOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  activeProps={{ className: "bg-gold-soft text-foreground" }}
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span className="flex-1">{item.label}</span>
-                  {item.label === "Notifications" && unread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-bold text-gold-foreground">{unread}</span>
-                  )}
+              <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">OTHERS</p>
+              {[
+                { to: "/dashboard/transactions", label: "Transactions", icon: History },
+                { to: "/dashboard/referrals", label: "Rewards / Refer & Earn", icon: Users },
+                { to: "/dashboard/kyc", label: "Verify KYC", icon: ShieldCheck },
+                { to: "/dashboard/notifications", label: "Alerts", icon: Bell },
+              ].map((item) => (
+                <Link key={item.to} to={item.to} onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground">
+                  <item.icon className="h-5 w-5" />{item.label}
                 </Link>
               ))}
               {isAdmin && (
@@ -436,13 +469,23 @@ function DashboardInner() {
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", supportOpen && "rotate-180")} />
               </button>
               {supportOpen && (
-                <div id="dashboard-mobile-support" className="ml-5 border-l border-border py-2 pl-5">
+                <div id="dashboard-mobile-support" className="ml-5 flex flex-col gap-3 border-l border-border py-2 pl-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      window.dispatchEvent(new Event("zealex:open-assistant"));
+                    }}
+                    className="text-left text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    Live Assistant
+                  </button>
                   <a
                     href="mailto:zealousreturn@gmail.com"
                     onClick={() => setMobileNavOpen(false)}
                     className="text-sm text-muted-foreground hover:text-foreground"
                   >
-                    zealousreturn@gmail.com
+                    Contact Support · support@zealexexchange.com
                   </a>
                 </div>
               )}

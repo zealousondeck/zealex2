@@ -2,12 +2,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ShieldCheck, Upload, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import {
+  ShieldCheck,
+  Upload,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  BadgeCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasPermission } from "@/lib/permissions";
 import { reviewKycServer } from "@/lib/admin-data";
-import { submitKycServer } from "@/lib/kyc.functions";
+import { startDojahKycServer, submitKycServer } from "@/lib/kyc.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +30,46 @@ import {
 import { cn } from "@/lib/utils";
 import { fetchPrivateFileUrl } from "@/lib/private-file-client";
 
+type DojahWidgetOptions = {
+  app_id: string;
+  p_key: string;
+  type: "custom";
+  embed: boolean;
+  config: { widget_id: string };
+  reference_id: string;
+  onSuccess: () => void;
+  onError: (error: unknown) => void;
+  onClose: () => void;
+};
+
+declare global {
+  interface Window {
+    Connect?: new (options: DojahWidgetOptions) => {
+      setup: () => void;
+      open: () => void;
+    };
+  }
+}
+
+const DOJAH_WIDGET_URL = "https://widget.dojah.io/widget.js";
+
+function loadDojahWidget(): Promise<void> {
+  if (window.Connect) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${DOJAH_WIDGET_URL}"]`);
+    if (!script) {
+      script = document.createElement("script");
+      script.src = DOJAH_WIDGET_URL;
+      script.async = false;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", () => resolve(), { once: true });
+    script.addEventListener("error", () => reject(new Error("Dojah widget failed to load")), {
+      once: true,
+    });
+  });
+}
+
 export const Route = createFileRoute("/_authenticated/dashboard/kyc")({
   component: KycPage,
 });
@@ -29,17 +77,27 @@ export const Route = createFileRoute("/_authenticated/dashboard/kyc")({
 type Kyc = {
   id: string;
   user_id: string;
-  full_name: string;
-  date_of_birth: string;
-  address: string;
-  id_type: string;
-  id_number: string;
+  full_name: string | null;
+  date_of_birth: string | null;
+  address: string | null;
+  id_type: string | null;
+  id_number: string | null;
   id_document_path: string | null;
   selfie_path: string | null;
   proof_of_address_path: string | null;
   status: string;
   review_notes: string | null;
   created_at: string;
+  provider: string | null;
+  provider_reference: string | null;
+  provider_status: string | null;
+  provider_verified_at: string | null;
+  attempt_count: number;
+  provider_result: {
+    steps?: Record<string, boolean | null>;
+    id_type?: string | null;
+    id_last4?: string | null;
+  } | null;
 };
 
 function useMyKyc() {
@@ -86,12 +144,84 @@ function KycPage() {
       ) : kyc ? (
         <StatusCard kyc={kyc} />
       ) : (
-        <KycForm />
+        <>
+          <DojahVerificationButton />
+          <KycForm />
+        </>
       )}
 
-      {kyc && kyc.status === "rejected" && <KycForm resubmit />}
+      {kyc && kyc.status !== "approved" && (
+        <>
+          {kyc.status === "rejected" && <DojahVerificationButton />}
+          {kyc.status === "rejected" && <KycForm resubmit />}
+          {kyc.status === "pending" && kyc.provider !== "dojah" && (
+            <DojahVerificationButton />
+          )}
+        </>
+      )}
 
       {canReviewKyc && <AdminKycQueue />}
+    </div>
+  );
+}
+
+function DojahVerificationButton() {
+  const queryClient = useQueryClient();
+  const startDojah = useServerFn(startDojahKycServer);
+  const [starting, setStarting] = useState(false);
+
+  async function start() {
+    setStarting(true);
+    try {
+      const config = await startDojah({ data: undefined });
+      await loadDojahWidget();
+      if (!window.Connect) throw new Error("Dojah widget did not initialize");
+      const refreshStatus = () => {
+        void queryClient.invalidateQueries({ queryKey: ["kyc", "me"] });
+      };
+      const connect = new window.Connect({
+        app_id: config.appId,
+        p_key: config.publicKey,
+        type: "custom",
+        embed: false,
+        config: { widget_id: config.widgetId },
+        reference_id: config.providerReference,
+        onSuccess: refreshStatus,
+        onClose: refreshStatus,
+        onError: (error) => {
+          const value =
+            error && typeof error === "object"
+              ? (error as { status?: unknown }).status
+              : undefined;
+          if (value === 402 || value === 424) {
+            console.warn("[Dojah] verification unavailable", value);
+          }
+          toast.error("Verification temporarily unavailable, try the manual form");
+        },
+      });
+      connect.setup();
+      connect.open();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not start Dojah verification");
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-gold/30 bg-gold-soft/30 p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-bold">Fast identity check</p>
+          <p className="text-sm text-muted-foreground">
+            Verify securely with Dojah, or use the manual form below.
+          </p>
+        </div>
+        <Button type="button" variant="gold" onClick={start} disabled={starting}>
+          {starting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          Verify with Dojah
+        </Button>
+      </div>
     </div>
   );
 }
@@ -129,15 +259,29 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
           <p className="font-bold">{s.label}</p>
           <p className="text-sm text-muted-foreground">{s.msg}</p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <Field label="Full name" value={kyc.full_name} />
-            <Field label="ID type" value={kyc.id_type} />
-            <Field label="Date of birth" value={kyc.date_of_birth} />
-            <Field label="ID number" value={kyc.id_number} />
+            <Field label="Full name" value={kyc.full_name ?? "Provided in Dojah"} />
+            <Field
+              label="ID type"
+              value={kyc.provider_result?.id_type ?? kyc.id_type ?? "Pending"}
+            />
+            <Field label="Date of birth" value={kyc.date_of_birth ?? "Provided in Dojah"} />
+            <Field label="ID number" value={maskedId(kyc)} />
           </div>
+          {kyc.provider === "dojah" && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Dojah status: {kyc.provider_status ?? "Pending"} · {kyc.attempt_count} attempt
+              {kyc.attempt_count === 1 ? "" : "s"}
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
+}
+
+function maskedId(kyc: Kyc): string {
+  const last4 = kyc.provider_result?.id_last4 ?? kyc.id_number?.slice(-4);
+  return last4 ? `••••${last4}` : "Not provided";
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -332,6 +476,7 @@ function FileField({
 function AdminKycQueue() {
   const queryClient = useQueryClient();
   const [active, setActive] = useState<Kyc | null>(null);
+  const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const { data } = useQuery({
     queryKey: ["kyc", "queue"],
     queryFn: async () => {
@@ -343,21 +488,60 @@ function AdminKycQueue() {
       return (data ?? []) as Kyc[];
     },
   });
+  const filtered = (data ?? []).filter((kyc) => filter === "all" || kyc.status === filter);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-        Admin · KYC queue
-      </h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          Admin · KYC queue
+        </h2>
+        <select
+          aria-label="Filter KYC submissions"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value as typeof filter)}
+          className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+        >
+          <option value="all">All</option>
+          <option value="pending">Pending review</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
       <ul className="divide-y divide-border">
-        {(data ?? []).map((k) => (
+        {filtered.map((k) => (
           <li key={k.id} className="flex items-center justify-between gap-3 py-3">
             <div className="min-w-0">
-              <p className="truncate font-semibold">{k.full_name}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate font-semibold">{k.full_name ?? "Name collected by Dojah"}</p>
+                {k.provider === "dojah" && k.status === "approved" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-1 text-[11px] font-semibold text-success">
+                    <BadgeCheck className="h-3.5 w-3.5" /> Verified via Dojah
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-muted-foreground">
-                {k.id_type.toUpperCase()} · {k.id_number} ·{" "}
-                <span className="uppercase">{k.status}</span>
+                {(k.provider_result?.id_type ?? k.id_type ?? "ID").toUpperCase()} ·{" "}
+                {maskedId(k)} · <span className="uppercase">{k.status}</span>
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Provider: {k.provider ?? "Manual"} · Result: {k.provider_status ?? "—"} · Attempts:{" "}
+                {k.attempt_count} · Verified:{" "}
+                {k.provider_verified_at
+                  ? new Date(k.provider_verified_at).toLocaleString()
+                  : "—"}
+              </p>
+              {k.provider_result?.steps && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Steps:{" "}
+                  {Object.entries(k.provider_result.steps)
+                    .map(
+                      ([step, passed]) =>
+                        `${step}: ${passed === true ? "passed" : passed === false ? "failed" : "pending"}`,
+                    )
+                    .join(" · ")}
+                </p>
+              )}
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => setActive(k)}>
@@ -366,7 +550,7 @@ function AdminKycQueue() {
             </div>
           </li>
         ))}
-        {(data ?? []).length === 0 && (
+        {filtered.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">No pending submissions.</p>
         )}
       </ul>
@@ -466,7 +650,9 @@ function AdminReviewDialog({
       >
         <div className="flex items-center justify-between border-b border-border p-4">
           <div>
-            <h3 className="font-bold">Review KYC · {submission.full_name}</h3>
+            <h3 className="font-bold">
+              Review KYC · {submission.full_name ?? "Dojah applicant"}
+            </h3>
             <p className="text-xs text-muted-foreground">
               Submitted {new Date(submission.created_at).toLocaleString()} · Status{" "}
               <span className="uppercase">{submission.status}</span>
@@ -480,10 +666,16 @@ function AdminReviewDialog({
         <div className="grid gap-5 p-5 md:grid-cols-2">
           <div className="space-y-3 text-sm">
             <Field label="Full name" value={submission.full_name} />
-            <Field label="Date of birth" value={submission.date_of_birth} />
-            <Field label="Address" value={submission.address} />
-            <Field label="ID type" value={submission.id_type} />
-            <Field label="ID number" value={submission.id_number} />
+            <Field
+              label="Date of birth"
+              value={submission.date_of_birth ?? "Provided in Dojah"}
+            />
+            <Field label="Address" value={submission.address ?? "Provided in Dojah"} />
+            <Field
+              label="ID type"
+              value={submission.provider_result?.id_type ?? submission.id_type ?? "Pending"}
+            />
+            <Field label="ID number" value={maskedId(submission)} />
           </div>
           <div className="space-y-3">
             <DocumentPreview label="ID document" url={urls.id?.url} isPdf={urls.id?.isPdf} />

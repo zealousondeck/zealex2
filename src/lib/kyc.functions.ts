@@ -28,13 +28,15 @@ export const submitKycServer = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previous, error: previousError } = await supabaseAdmin
       .from("kyc_submissions")
-      .select("status")
+      .select("id, status, provider")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
     if (previousError) throw new Error("Could not check your existing verification status");
-    if (previous?.status === "pending") throw new Error("Your KYC submission is already under review");
+    if (previous?.status === "pending" && previous.provider !== "dojah") {
+      throw new Error("Your KYC submission is already under review");
+    }
     if (previous?.status === "approved") throw new Error("Your identity is already verified");
 
     const paths = [data.idDocumentPath, data.selfiePath, data.proofOfAddressPath].filter((value): value is string => Boolean(value));
@@ -46,8 +48,7 @@ export const submitKycServer = createServerFn({ method: "POST" })
       }
     }
 
-    const { error } = await supabaseAdmin.from("kyc_submissions").insert({
-      user_id: userId,
+    const submission = {
       full_name: data.fullName,
       date_of_birth: data.dateOfBirth,
       address: data.address,
@@ -57,7 +58,15 @@ export const submitKycServer = createServerFn({ method: "POST" })
       selfie_path: data.selfiePath,
       proof_of_address_path: data.proofOfAddressPath ?? null,
       status: "pending",
-    });
+      provider: null,
+      provider_reference: null,
+      provider_status: null,
+      provider_result: null,
+      provider_verified_at: null,
+    };
+    const { error } = previous?.status === "pending"
+      ? await supabaseAdmin.from("kyc_submissions").update(submission).eq("id", previous.id)
+      : await supabaseAdmin.from("kyc_submissions").insert({ ...submission, user_id: userId });
     if (error) throw new Error("Could not submit KYC for review");
 
     const { error: notificationError } = await supabaseAdmin.from("notifications").insert({
@@ -68,4 +77,28 @@ export const submitKycServer = createServerFn({ method: "POST" })
     });
     if (notificationError) console.error("[kyc] submission notification failed", notificationError.message);
     return { status: "pending" as const };
+  });
+
+export const startDojahKycServer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const appId = process.env.DOJAH_APP_ID;
+    const publicKey = process.env.DOJAH_PUBLIC_KEY;
+    const widgetId = process.env.DOJAH_WIDGET_ID;
+    if (!appId || !publicKey || !widgetId) {
+      throw new Error("Dojah verification is not configured. Please use the manual form.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: providerReference, error } = await supabaseAdmin.rpc("start_dojah_kyc", {
+      _user_id: context.userId,
+    });
+    if (error || !providerReference) {
+      if (error?.message.includes("attempt limit")) {
+        throw new Error("You have reached the Dojah attempt limit. Please try again later.");
+      }
+      throw new Error("Could not start Dojah verification. Please use the manual form.");
+    }
+
+    return { appId, publicKey, widgetId, providerReference };
   });

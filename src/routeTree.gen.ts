@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BillPaymentsRouteImport } from './routes/bill-payments'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CryptoToNairaRouteImport } from './routes/crypto-to-naira'
+import { Route as DojahWebhookRouteImport } from './routes/dojah-webhook'
 import { Route as EsimRouteImport } from './routes/esim'
 import { Route as GiftCardExchangeRouteImport } from './routes/gift-card-exchange'
 import { Route as PaystackWebhookRouteImport } from './routes/paystack-webhook'
@@ -58,6 +59,8 @@ import { Route as AuthenticatedDashboardKycRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardNotificationsRouteImport } from './routes/_authenticated/dashboard.notifications'
 import { Route as AuthenticatedDashboardProfileRouteImport } from './routes/_authenticated/dashboard.profile'
 import { Route as AuthenticatedDashboardReferralsRouteImport } from './routes/_authenticated/dashboard.referrals'
+import { Route as AuthenticatedDashboardTransactionsRouteImport } from './routes/_authenticated/dashboard.transactions'
+import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
 import { Route as AuthenticatedDashboardWithdrawRouteImport } from './routes/_authenticated/dashboard.withdraw'
 import { Route as ApiFilesSplatRouteImport } from './routes/api.files.$'
 
@@ -88,6 +91,11 @@ const BlogRoute = BlogRouteImport.update({
 const CryptoToNairaRoute = CryptoToNairaRouteImport.update({
   id: '/crypto-to-naira',
   path: '/crypto-to-naira',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DojahWebhookRoute = DojahWebhookRouteImport.update({
+  id: '/dojah-webhook',
+  path: '/dojah-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EsimRoute = EsimRouteImport.update({
@@ -328,6 +336,18 @@ const AuthenticatedDashboardReferralsRoute =
     path: '/referrals',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardTransactionsRoute =
+  AuthenticatedDashboardTransactionsRouteImport.update({
+    id: '/transactions',
+    path: '/transactions',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardWalletRoute =
+  AuthenticatedDashboardWalletRouteImport.update({
+    id: '/wallet',
+    path: '/wallet',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardWithdrawRoute =
   AuthenticatedDashboardWithdrawRouteImport.update({
     id: '/withdraw',
@@ -346,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -387,6 +408,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
+  '/dashboard/transactions': typeof AuthenticatedDashboardTransactionsRoute
+  '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard/withdraw': typeof AuthenticatedDashboardWithdrawRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -398,6 +421,7 @@ export interface FileRoutesByTo {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -437,6 +461,8 @@ export interface FileRoutesByTo {
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
+  '/dashboard/transactions': typeof AuthenticatedDashboardTransactionsRoute
+  '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard/withdraw': typeof AuthenticatedDashboardWithdrawRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -450,6 +476,7 @@ export interface FileRoutesById {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -491,6 +518,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/_authenticated/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/_authenticated/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
+  '/_authenticated/dashboard/transactions': typeof AuthenticatedDashboardTransactionsRoute
+  '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/_authenticated/dashboard/withdraw': typeof AuthenticatedDashboardWithdrawRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -504,6 +533,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -545,6 +575,8 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/profile'
     | '/dashboard/referrals'
+    | '/dashboard/transactions'
+    | '/dashboard/wallet'
     | '/dashboard/withdraw'
     | '/api/files/$'
     | '/admin/'
@@ -556,6 +588,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -595,6 +628,8 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/profile'
     | '/dashboard/referrals'
+    | '/dashboard/transactions'
+    | '/dashboard/wallet'
     | '/dashboard/withdraw'
     | '/api/files/$'
     | '/admin'
@@ -607,6 +642,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -648,6 +684,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/notifications'
     | '/_authenticated/dashboard/profile'
     | '/_authenticated/dashboard/referrals'
+    | '/_authenticated/dashboard/transactions'
+    | '/_authenticated/dashboard/wallet'
     | '/_authenticated/dashboard/withdraw'
     | '/api/files/$'
     | '/_authenticated/admin/'
@@ -661,6 +699,7 @@ export interface RootRouteChildren {
   BillPaymentsRoute: typeof BillPaymentsRoute
   BlogRoute: typeof BlogRouteWithChildren
   CryptoToNairaRoute: typeof CryptoToNairaRoute
+  DojahWebhookRoute: typeof DojahWebhookRoute
   EsimRoute: typeof EsimRoute
   GiftCardExchangeRoute: typeof GiftCardExchangeRoute
   PaystackWebhookRoute: typeof PaystackWebhookRoute
@@ -714,6 +753,13 @@ declare module '@tanstack/react-router' {
       path: '/crypto-to-naira'
       fullPath: '/crypto-to-naira'
       preLoaderRoute: typeof CryptoToNairaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dojah-webhook': {
+      id: '/dojah-webhook'
+      path: '/dojah-webhook'
+      fullPath: '/dojah-webhook'
+      preLoaderRoute: typeof DojahWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/esim': {
@@ -1017,6 +1063,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardReferralsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/transactions': {
+      id: '/_authenticated/dashboard/transactions'
+      path: '/transactions'
+      fullPath: '/dashboard/transactions'
+      preLoaderRoute: typeof AuthenticatedDashboardTransactionsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/wallet': {
+      id: '/_authenticated/dashboard/wallet'
+      path: '/wallet'
+      fullPath: '/dashboard/wallet'
+      preLoaderRoute: typeof AuthenticatedDashboardWalletRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/withdraw': {
       id: '/_authenticated/dashboard/withdraw'
       path: '/withdraw'
@@ -1088,6 +1148,8 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardNotificationsRoute: typeof AuthenticatedDashboardNotificationsRoute
   AuthenticatedDashboardProfileRoute: typeof AuthenticatedDashboardProfileRoute
   AuthenticatedDashboardReferralsRoute: typeof AuthenticatedDashboardReferralsRoute
+  AuthenticatedDashboardTransactionsRoute: typeof AuthenticatedDashboardTransactionsRoute
+  AuthenticatedDashboardWalletRoute: typeof AuthenticatedDashboardWalletRoute
   AuthenticatedDashboardWithdrawRoute: typeof AuthenticatedDashboardWithdrawRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
@@ -1109,6 +1171,9 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
       AuthenticatedDashboardNotificationsRoute,
     AuthenticatedDashboardProfileRoute: AuthenticatedDashboardProfileRoute,
     AuthenticatedDashboardReferralsRoute: AuthenticatedDashboardReferralsRoute,
+    AuthenticatedDashboardTransactionsRoute:
+      AuthenticatedDashboardTransactionsRoute,
+    AuthenticatedDashboardWalletRoute: AuthenticatedDashboardWalletRoute,
     AuthenticatedDashboardWithdrawRoute: AuthenticatedDashboardWithdrawRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   }
@@ -1162,6 +1227,7 @@ const rootRouteChildren: RootRouteChildren = {
   BillPaymentsRoute: BillPaymentsRoute,
   BlogRoute: BlogRouteWithChildren,
   CryptoToNairaRoute: CryptoToNairaRoute,
+  DojahWebhookRoute: DojahWebhookRoute,
   EsimRoute: EsimRoute,
   GiftCardExchangeRoute: GiftCardExchangeRoute,
   PaystackWebhookRoute: PaystackWebhookRoute,

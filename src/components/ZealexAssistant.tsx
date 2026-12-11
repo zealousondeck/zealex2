@@ -68,6 +68,15 @@ export function ZealexAssistant() {
     transport,
   });
 
+  useEffect(() => {
+    const openAssistant = () => {
+      setOpen(true);
+      setMinimized(false);
+    };
+    window.addEventListener("zealex:open-assistant", openAssistant);
+    return () => window.removeEventListener("zealex:open-assistant", openAssistant);
+  }, []);
+
   // Fact labels come from the admin-managed settings (public read). Best-effort.
   useEffect(() => {
     if (!open) return;

@@ -1,8 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
+import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -38,7 +40,8 @@ import { StageTracker } from "@/components/dashboard/StageTracker";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard/crypto")({
-  component: CryptoExchangePage,
+  validateSearch: z.object({ mode: z.enum(["buy", "sell"]).catch("sell") }),
+  component: CryptoExchangeRoute,
   head: () => ({
     meta: [
       { title: "Sell Crypto · Zealex Exchange" },
@@ -68,7 +71,12 @@ type CryptoAssetOption = {
   rate?: number;
 };
 
-function CryptoExchangePage() {
+function CryptoExchangeRoute() {
+  const { mode } = Route.useSearch();
+  return <CryptoExchangePage mode={mode} />;
+}
+
+export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" }) {
   const market = useCryptoMarket();
   const { margins } = useCryptoMargins();
   const { data: adminRates } = useCryptoRates();
@@ -204,6 +212,29 @@ function CryptoExchangePage() {
     } finally {
       setAddressLoading(false);
     }
+  }
+
+  if (mode === "buy") {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft sm:p-8">
+        <div className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold">
+          <BadgeCheck className="h-4 w-4 text-gold" /> Buy Crypto
+        </div>
+        <h1 className="text-2xl font-bold">Crypto purchases are not available yet</h1>
+        <p className="text-sm text-muted-foreground">
+          The configured provider supports sell orders and deposit addresses only; there is no
+          crypto purchase endpoint or atomic wallet-debit workflow in this app. No payment has been
+          taken. You can still sell supported crypto.
+        </p>
+        <Link
+          to="/dashboard/exchange"
+          search={{ tab: "crypto", mode: "sell" }}
+          className="inline-flex rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-gold-foreground"
+        >
+          Sell Crypto
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -368,6 +399,12 @@ function CryptoExchangePage() {
 
           {address && (
             <div className="rounded-xl border border-dashed border-gold/50 bg-gold-soft/40 p-4">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">
+                Only send {symbol} over {network}. Other assets or networks may be lost.
+              </div>
+              <div className="mb-4 flex justify-center rounded-xl bg-white p-3">
+                <QRCodeSVG value={address} size={168} level="M" includeMargin />
+              </div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Send {symbol} on {network} to
               </p>

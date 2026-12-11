@@ -22,6 +22,7 @@ export type Transaction = {
   stage: string;
   reference: string;
   created_at: string;
+  reviewer_notes?: string | null;
 };
 
 export type AppNotification = {
@@ -83,14 +84,57 @@ export function useTransactions(limit?: number) {
   return useQuery({
     queryKey: ["transactions", limit ?? "all"],
     queryFn: async (): Promise<Transaction[]> => {
-      let query = supabase
+      const [tradeResult, depositResult, withdrawalResult] = await Promise.all([
+        supabase
         .from("transactions")
         .select("*")
-        .order("created_at", { ascending: false });
-      if (limit) query = query.limit(limit);
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data ?? []) as Transaction[];
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("deposit_requests")
+          .select("*")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("withdrawal_requests")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ]);
+      if (tradeResult.error) throw tradeResult.error;
+      if (depositResult.error) throw depositResult.error;
+      if (withdrawalResult.error) throw withdrawalResult.error;
+
+      const trades = (tradeResult.data ?? []) as Transaction[];
+      const deposits = (depositResult.data ?? []).map((row) => ({
+        id: `deposit:${row.id}`,
+        user_id: row.user_id,
+        type: "deposit",
+        category: "deposit",
+        asset: row.currency || "NGN",
+        amount: Number(row.amount),
+        quantity: null,
+        status: row.status,
+        stage: row.stage,
+        reference: row.reference,
+        created_at: row.created_at,
+        reviewer_notes: row.note,
+      }));
+      const withdrawals = (withdrawalResult.data ?? []).map((row) => ({
+        id: `withdrawal:${row.id}`,
+        user_id: row.user_id,
+        type: "withdraw",
+        category: "withdrawal",
+        asset: "NGN",
+        amount: Number(row.amount),
+        quantity: null,
+        status: row.status,
+        stage: row.stage,
+        reference: row.reference,
+        created_at: row.created_at,
+        reviewer_notes: row.note,
+      }));
+      const all = [...trades, ...deposits, ...withdrawals].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+      return limit ? all.slice(0, limit) : all;
     },
   });
 }

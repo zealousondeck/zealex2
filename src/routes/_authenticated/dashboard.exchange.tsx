@@ -34,9 +34,11 @@ import { cn } from "@/lib/utils";
 import { listGiftCardCatalog, listGiftCardRates, submitGiftCardSell } from "@/lib/sogo/gift-cards";
 import { useKycGate } from "@/lib/giftcard-exchange";
 import { isValidGiftCardEcode } from "@/lib/giftcard-validation";
+import { CryptoExchangePage } from "./dashboard.crypto";
 
 const searchSchema = z.object({
-  tab: z.enum(["sell"]).catch("sell"),
+  tab: z.enum(["crypto", "giftcard"]).catch("giftcard"),
+  mode: z.enum(["buy", "sell"]).catch("sell"),
 });
 
 export const Route = createFileRoute("/_authenticated/dashboard/exchange")({
@@ -70,7 +72,7 @@ type RecentGiftCardTrade = {
 const tradeModes: { id: TradeMode; label: string }[] = [{ id: "sell", label: "Sell Gift Card" }];
 
 function ExchangePage() {
-  const { tab } = Route.useSearch();
+  const { tab, mode: selectedMode } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
 
@@ -263,6 +265,28 @@ function ExchangePage() {
     { label: "Secure trading", value: "Verified", icon: ShieldCheck },
     { label: "Fast settlements", value: "5–15 min", icon: Clock3 },
   ];
+
+  if (tab === "crypto") return <CryptoExchangePage mode={selectedMode} />;
+  if (selectedMode === "buy") {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft sm:p-8">
+        <div className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold">
+          <Sparkles className="h-4 w-4 text-gold" /> Buy Gift Card
+        </div>
+        <h1 className="text-2xl font-bold">Gift card purchases are not available yet</h1>
+        <p className="text-sm text-muted-foreground">
+          This project currently has no gift-card purchase provider or safe wallet-debit workflow.
+          No payment has been taken. Selling gift cards is available using the verified flow.
+        </p>
+        <Button
+          variant="gold"
+          onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })}
+        >
+          Sell Gift Card
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-10">
