@@ -1,4 +1,4 @@
-﻿import { Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export function Footer() {
             <Logo invert />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-foreground/60">
               Zealex Exchange is the premium way to trade gift cards and cryptocurrency at the best
-              rates â€” with instant payouts and bank-grade security.
+              rates — with instant payouts and bank-grade security.
             </p>
             <form className="mt-6 flex max-w-sm gap-2" onSubmit={(e) => e.preventDefault()}>
               <div className="relative flex-1">
@@ -72,7 +72,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-ink-foreground/50 sm:flex-row">
-          <p>Â© {new Date().getFullYear()} Zealex Exchange is owned and operated by Jinfson Enterprises (RC 8786365). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Zealex Exchange is owned and operated by Jinfson Enterprises (RC 8786365). All rights reserved.</p>
           <p>Trade responsibly. Rates are subject to market conditions.</p>
         </div>
       </div>

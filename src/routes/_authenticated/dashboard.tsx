@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
 });
 
-const walletItem = { to: "/dashboard", label: "Wallet", icon: Wallet, exact: true } as const;
+const walletItem = { to: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true } as const;
 
 const navItems = [
   { to: "/dashboard/deposit", label: "Deposit", icon: ArrowDownLeft, exact: false },
@@ -222,20 +222,7 @@ function DashboardInner() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Link
-              to="/dashboard/deposit"
-              className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}
-            >
-              Deposit
-            </Link>
-            <Link
-              to="/dashboard/withdraw"
-              className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}
-            >
-              Withdraw
-            </Link>
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="gap-1 rounded-full px-3 text-sm font-semibold text-muted-foreground">Wallet <ChevronDown className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="center" className="w-48 rounded-xl p-1.5"><DropdownMenuItem asChild className="rounded-lg px-3 py-2.5"><Link to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Home</Link><Link to="/dashboard/wallet"><Wallet className="h-4 w-4" />Wallet Overview</Link></DropdownMenuItem><DropdownMenuItem asChild className="rounded-lg px-3 py-2.5"><Link to="/dashboard/deposit"><ArrowDownLeft className="h-4 w-4" />Deposit</Link></DropdownMenuItem><DropdownMenuItem asChild className="rounded-lg px-3 py-2.5"><Link to="/dashboard/withdraw"><ArrowUpRight className="h-4 w-4" />Withdraw</Link></DropdownMenuItem></DropdownMenuContent></DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-1 rounded-full px-3 text-sm font-semibold text-muted-foreground">
@@ -348,7 +335,7 @@ function DashboardInner() {
             <div className="mx-auto flex max-w-3xl flex-col gap-1 pb-2">
               
               <Link
-                to="/dashboard/wallet"
+                to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Home</Link><Link to="/dashboard/wallet"
                 onClick={() => setMobileNavOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
@@ -476,7 +463,7 @@ function DashboardInner() {
                     onClick={() => setMobileNavOpen(false)}
                     className="text-sm text-muted-foreground hover:text-foreground"
                   >
-                    Contact Support Â· support@zealexexchange.com
+                    Contact Support · support@zealexexchange.com
                   </a>
                 </div>
               )}

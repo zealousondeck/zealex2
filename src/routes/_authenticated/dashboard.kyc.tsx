@@ -1,4 +1,4 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -139,7 +139,7 @@ function KycPage() {
 
       {isLoading ? (
         <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          Loadingâ€¦
+          Loading…
         </div>
       ) : kyc ? (
         <StatusCard kyc={kyc} />
@@ -232,7 +232,7 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
       icon: Clock,
       color: "bg-gold-soft text-foreground",
       label: "Under review",
-      msg: "We're reviewing your documents. This usually takes 1â€“24 hours.",
+      msg: "We're reviewing your documents. This usually takes 1–24 hours.",
     },
     approved: {
       icon: CheckCircle2,
@@ -269,7 +269,7 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
           </div>
           {kyc.provider === "dojah" && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Dojah status: {kyc.provider_status ?? "Pending"} Â· {kyc.attempt_count} attempt
+              Dojah status: {kyc.provider_status ?? "Pending"} · {kyc.attempt_count} attempt
               {kyc.attempt_count === 1 ? "" : "s"}
             </p>
           )}
@@ -281,7 +281,7 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
 
 function maskedId(kyc: Kyc): string {
   const last4 = kyc.provider_result?.id_last4 ?? kyc.id_number?.slice(-4);
-  return last4 ? `â€¢â€¢â€¢â€¢${last4}` : "Not provided";
+  return last4 ? `••••${last4}` : "Not provided";
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -421,7 +421,7 @@ function KycForm({ resubmit = false }: { resubmit?: boolean }) {
       <Button type="submit" variant="gold" className="w-full font-bold" disabled={submitting}>
         {submitting ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submittingâ€¦
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting…
           </>
         ) : (
           "Submit for verification"
@@ -452,7 +452,7 @@ function FileField({
         <div className="flex items-center gap-3">
           <Upload className="h-5 w-5 text-muted-foreground" />
           <span className="text-sm">
-            {file ? file.name : "Click to upload (PNG, JPG, PDF Â· max 5MB)"}
+            {file ? file.name : "Click to upload (PNG, JPG, PDF · max 5MB)"}
           </span>
         </div>
         <input
@@ -494,7 +494,7 @@ function AdminKycQueue() {
     <div className="rounded-2xl border border-border bg-card p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Admin Â· KYC queue
+          Admin · KYC queue
         </h2>
         <select
           aria-label="Filter KYC submissions"
@@ -521,15 +521,15 @@ function AdminKycQueue() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
-                {(k.provider_result?.id_type ?? k.id_type ?? "ID").toUpperCase()} Â·{" "}
-                {maskedId(k)} Â· <span className="uppercase">{k.status}</span>
+                {(k.provider_result?.id_type ?? k.id_type ?? "ID").toUpperCase()} ·{" "}
+                {maskedId(k)} · <span className="uppercase">{k.status}</span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Provider: {k.provider ?? "Manual"} Â· Result: {k.provider_status ?? "â€”"} Â· Attempts:{" "}
-                {k.attempt_count} Â· Verified:{" "}
+                Provider: {k.provider ?? "Manual"} · Result: {k.provider_status ?? "—"} · Attempts:{" "}
+                {k.attempt_count} · Verified:{" "}
                 {k.provider_verified_at
                   ? new Date(k.provider_verified_at).toLocaleString()
-                  : "â€”"}
+                  : "—"}
               </p>
               {k.provider_result?.steps && (
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -539,7 +539,7 @@ function AdminKycQueue() {
                       ([step, passed]) =>
                         `${step}: ${passed === true ? "passed" : passed === false ? "failed" : "pending"}`,
                     )
-                    .join(" Â· ")}
+                    .join(" · ")}
                 </p>
               )}
             </div>
@@ -651,10 +651,10 @@ function AdminReviewDialog({
         <div className="flex items-center justify-between border-b border-border p-4">
           <div>
             <h3 className="font-bold">
-              Review KYC Â· {submission.full_name ?? "Dojah applicant"}
+              Review KYC · {submission.full_name ?? "Dojah applicant"}
             </h3>
             <p className="text-xs text-muted-foreground">
-              Submitted {new Date(submission.created_at).toLocaleString()} Â· Status{" "}
+              Submitted {new Date(submission.created_at).toLocaleString()} · Status{" "}
               <span className="uppercase">{submission.status}</span>
             </p>
           </div>
@@ -695,7 +695,7 @@ function AdminReviewDialog({
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Required when rejecting â€” shared with the user."
+            placeholder="Required when rejecting — shared with the user."
             maxLength={400}
           />
           <div className="flex justify-end gap-2">

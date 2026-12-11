@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -44,13 +44,13 @@ export const Route = createFileRoute("/_authenticated/dashboard/crypto")({
   component: CryptoExchangeRoute,
   head: () => ({
     meta: [
-      { title: "Sell Crypto Â· Zealex Exchange" },
+      { title: "Sell Crypto · Zealex Exchange" },
       {
         name: "description",
         content:
           "Sell BTC, ETH, USDT (TRC20/ERC20/BEP20), BNB and SOL at live Zealex rates and get paid in Naira.",
       },
-      { property: "og:title", content: "Sell Crypto Â· Zealex Exchange" },
+      { property: "og:title", content: "Sell Crypto · Zealex Exchange" },
       {
         property: "og:description",
         content: "Live crypto rates, instant Naira payouts, verified by the Zealex desk.",
@@ -183,7 +183,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
         txHash,
         proof,
       });
-      toast.success(`Order ${res.reference} submitted â€” our desk is reviewing it`);
+      toast.success(`Order ${res.reference} submitted — our desk is reviewing it`);
       setAmount("");
       setTxHash("");
       setProof(null);
@@ -214,7 +214,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
     }
   }
 
-  const cryptoBuyBanner = mode === "buy" ? (<div className="rounded-3xl border border-gold/40 bg-card p-6 shadow-soft space-y-4"><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold-foreground"><BadgeCheck className="h-3.5 w-3.5 text-gold" /> Buy Crypto</span><span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">Coming Soon</span></div><h2 className="text-xl font-bold">Instant Crypto Purchases</h2><p className="text-sm text-muted-foreground">Buy BTC, ETH, USDT, BNB, and SOL directly from your NGN wallet with instant on-chain delivery. Liquidity settlement is launching soon.</p><div className="grid gap-3 sm:grid-cols-3 opacity-75 pointer-events-none"><Input disabled placeholder="Coin (e.g. USDT TRC20)" /><Input disabled placeholder="Amount in NGN (₦)" /><Input disabled placeholder="Receiving Wallet Address" /></div><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="inline-flex rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-gold-foreground">Switch to Sell Crypto</Link></div>) : null;
+  const cryptoBuyBanner = mode === "buy" ? (<div className="rounded-3xl border border-gold/40 bg-card p-6 shadow-soft space-y-4"><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold-foreground"><BadgeCheck className="h-3.5 w-3.5 text-gold" /> Buy Crypto</span><span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">Coming Soon</span></div><h2 className="text-xl font-bold">Instant Crypto Purchases</h2><p className="text-sm text-muted-foreground">Buy BTC, ETH, USDT, BNB, and SOL directly from your NGN wallet with instant on-chain delivery. Liquidity settlement is launching soon.</p><div className="grid gap-3 sm:grid-cols-3 opacity-75 pointer-events-none"><Input disabled placeholder="Coin (e.g. USDT TRC20)" /><Input disabled placeholder="Amount in NGN (?)" /><Input disabled placeholder="Receiving Wallet Address" /></div><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="inline-flex rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-gold-foreground">Switch to Sell Crypto</Link></div>) : null;
 
   return (
     <div className="space-y-6">
@@ -224,7 +224,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             Crypto Exchange
           </h1><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Crypto <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></Link></div>
           <p className="text-sm text-muted-foreground">
-            Sell BTC, ETH, USDT, BNB and SOL at live rates â€” paid straight to your Naira wallet.
+            Sell BTC, ETH, USDT, BNB and SOL at live rates — paid straight to your Naira wallet.
           </p>
         </div>
         <Button
@@ -274,7 +274,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                 </span>
               </div>
               <p className="mt-1 text-sm font-bold text-gold">
-                {q.zealexRate > 0 ? nairaFormatter.format(q.zealexRate) : "â€”"}
+                {q.zealexRate > 0 ? nairaFormatter.format(q.zealexRate) : "—"}
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {p?.usd ? `${usd.format(p.usd)} market` : "Awaiting live price"}
@@ -339,15 +339,15 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           <div className="rounded-xl border border-border bg-secondary/50 p-4">
             <Row
               label="Live market value"
-              value={quote.marketNgn > 0 ? nairaFormatter.format(quote.marketNgn) : "â€”"}
+              value={quote.marketNgn > 0 ? nairaFormatter.format(quote.marketNgn) : "—"}
               hint={priceRow?.usd ? `${usd.format(priceRow.usd)} / ${symbol}` : undefined}
             />
             <Row
-              label={`Zealex buying rate (âˆ’${quote.margin}% margin)`}
+              label={`Zealex buying rate (−${quote.margin}% margin)`}
               value={
                 effectiveQuote.zealexRate > 0
                   ? nairaFormatter.format(effectiveQuote.zealexRate)
-                  : "â€”"
+                  : "—"
               }
             />
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
@@ -358,7 +358,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             </div>
             {!quote.live && (
               <p className="mt-2 text-[11px] text-muted-foreground">
-                Live feed unavailable â€” showing the desk rate. Final payout is confirmed on review.
+                Live feed unavailable — showing the desk rate. Final payout is confirmed on review.
               </p>
             )}
           </div>
@@ -408,7 +408,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             <Label htmlFor="hash">Transaction hash</Label>
             <Input
               id="hash"
-              placeholder="0xâ€¦ or TRON tx id"
+              placeholder="0x… or TRON tx id"
               value={txHash}
               onChange={(e) => setTxHash(e.target.value)}
             />
@@ -442,7 +442,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           >
             {submit.isPending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submittingâ€¦
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting…
               </>
             ) : (
               <>
@@ -460,7 +460,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             <BadgeCheck className="h-4 w-4 text-gold" />
             <h2 className="font-display text-lg font-extrabold">Your crypto orders</h2>
           </div>
-          {orders.isLoading && <p className="text-sm text-muted-foreground">Loadingâ€¦</p>}
+          {orders.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
           {!orders.isLoading && (orders.data ?? []).length === 0 && (
             <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
               No crypto orders yet.
@@ -472,7 +472,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold">
-                      {o.quantity ?? "â€”"} {o.asset}
+                      {o.quantity ?? "—"} {o.asset}
                     </p>
                     <p className="font-mono text-[11px] text-muted-foreground">{o.reference}</p>
                   </div>
