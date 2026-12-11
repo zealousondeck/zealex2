@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
@@ -166,7 +166,7 @@ function ExchangePage() {
     }
     if (cardType === "E-code" && !isValidGiftCardEcode(redemptionCode)) {
       toast.error(
-        "Enter a valid e-code (10–64 letters or numbers, optionally grouped with hyphens).",
+        "Enter a valid e-code (10â€“64 letters or numbers, optionally grouped with hyphens).",
       );
       return;
     }
@@ -263,30 +263,11 @@ function ExchangePage() {
   const stats = [
     { label: "Live rate", value: `${nairaFormatter.format(rate || 0)}/unit`, icon: TrendingUp },
     { label: "Secure trading", value: "Verified", icon: ShieldCheck },
-    { label: "Fast settlements", value: "5–15 min", icon: Clock3 },
+    { label: "Fast settlements", value: "5â€“15 min", icon: Clock3 },
   ];
 
   if (tab === "crypto") return <CryptoExchangePage mode={selectedMode} />;
-  if (selectedMode === "buy") {
-    return (
-      <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft sm:p-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold">
-          <Sparkles className="h-4 w-4 text-gold" /> Buy Gift Card
-        </div>
-        <h1 className="text-2xl font-bold">Gift card purchases are not available yet</h1>
-        <p className="text-sm text-muted-foreground">
-          This project currently has no gift-card purchase provider or safe wallet-debit workflow.
-          No payment has been taken. Selling gift cards is available using the verified flow.
-        </p>
-        <Button
-          variant="gold"
-          onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })}
-        >
-          Sell Gift Card
-        </Button>
-      </div>
-    );
-  }
+  const buyBanner = selectedMode === "buy" ? (<div className="rounded-3xl border border-gold/40 bg-card p-6 shadow-soft space-y-4"><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold-foreground"><Sparkles className="h-3.5 w-3.5 text-gold" /> Buy Gift Card</span><span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">Coming Soon</span></div><h2 className="text-xl font-bold">Instant Gift Card Purchases (Prembly & Tango)</h2><p className="text-sm text-muted-foreground">Purchase international Amazon, Apple, Steam, and Visa gift cards directly from your NGN wallet. Integration is finalizing — switch to Sell Gift Card anytime.</p><div className="grid gap-3 sm:grid-cols-3 opacity-75 pointer-events-none"><Input disabled placeholder="Select Brand (e.g. Amazon US)" /><Input disabled placeholder="Amount ($25 - $500)" /><Input disabled placeholder="Recipient Email" /></div><Button type="button" variant="gold" onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })}>Switch to Sell Gift Card</Button></div>) : null;
 
   return (
     <div className="space-y-6 pb-10">
@@ -300,7 +281,7 @@ function ExchangePage() {
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Gift Card Exchange
-              </h1>
+              </h1><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Gift Card</button><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Gift Card <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></button></div>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
                 Sell your gift cards securely and get paid fast.
               </p>
@@ -329,11 +310,11 @@ function ExchangePage() {
             ))}
           </div>
         </div>
-      </header>
+      </header>{buyBanner}
 
       {isKycLoading ? (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          Checking identity verification…
+          Checking identity verificationâ€¦
         </p>
       ) : kyc?.status !== "approved" ? (
         <p className="rounded-xl border border-gold/40 bg-gold-soft/40 p-4 text-sm text-foreground">
@@ -392,7 +373,7 @@ function ExchangePage() {
                       <SelectContent>
                         {catalogCards.map((card) => (
                           <SelectItem key={card.brand} value={card.brand}>
-                            {card.brand} · {card.currency}
+                            {card.brand} Â· {card.currency}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -505,7 +486,7 @@ function ExchangePage() {
                         id="sell-redemption-code"
                         value={redemptionCode}
                         onChange={(e) => setRedemptionCode(e.target.value)}
-                        placeholder="10–64 letters or numbers; hyphens optional"
+                        placeholder="10â€“64 letters or numbers; hyphens optional"
                         maxLength={70}
                         required
                         className="h-12 rounded-xl"
@@ -547,7 +528,7 @@ function ExchangePage() {
                         className="h-12 rounded-xl pt-2.5"
                       />
                       <p className="text-xs text-muted-foreground">
-                        JPEG or PNG, up to 2 MB each (1–5 images). {cardPhotos.length} selected.
+                        JPEG or PNG, up to 2 MB each (1â€“5 images). {cardPhotos.length} selected.
                       </p>
                     </div>
                   )}
@@ -566,7 +547,7 @@ function ExchangePage() {
                     <span className="font-semibold text-foreground">
                       {numericAmount > 0
                         ? `${nairaFormatter.format(Math.round(numericAmount))}`
-                        : "—"}
+                        : "â€”"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
@@ -578,7 +559,7 @@ function ExchangePage() {
                   <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                     <span className="text-muted-foreground">Estimated payout</span>
                     <span className="text-lg font-extrabold text-gold">
-                      {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
+                      {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "â€”"}
                     </span>
                   </div>
                 </div>
@@ -649,7 +630,7 @@ function ExchangePage() {
                   <span className="font-semibold text-foreground">
                     {numericAmount > 0
                       ? `${nairaFormatter.format(Math.round(numericAmount))}`
-                      : "—"}
+                      : "â€”"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -661,7 +642,7 @@ function ExchangePage() {
                 <div className="flex items-center justify-between border-t border-border pt-2">
                   <span className="text-muted-foreground">Payout</span>
                   <span className="text-base font-extrabold text-gold">
-                    {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
+                    {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "â€”"}
                   </span>
                 </div>
               </div>
@@ -813,7 +794,7 @@ function RecentGiftCardActivity() {
                 <div>
                   <p className="font-bold text-foreground">{row.asset ?? "Gift card"}</p>
                   <p className="text-xs text-muted-foreground">
-                    {row.type === "sell" ? "Sell" : "Buy"} ·{" "}
+                    {row.type === "sell" ? "Sell" : "Buy"} Â·{" "}
                     {new Date(row.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -831,3 +812,4 @@ function RecentGiftCardActivity() {
     </section>
   );
 }
+

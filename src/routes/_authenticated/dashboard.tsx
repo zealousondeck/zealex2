@@ -172,7 +172,7 @@ function DashboardInner() {
               aria-controls="dashboard-mobile-nav"
             >
               <Menu className="h-5 w-5" />
-            </Button>
+            </Button><div className="hidden lg:block"><Logo /></div>
           </div>
 
           <div className="justify-self-center lg:hidden">
@@ -274,7 +274,7 @@ function DashboardInner() {
             </Button>
             <Link
               to="/dashboard/notifications"
-              className="relative grid h-10 w-10 place-items-center rounded-full text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative hidden h-10 w-10 place-items-center rounded-full md:grid text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Notifications"
             >
               <Bell className="h-5 w-5" />
@@ -308,10 +308,7 @@ function DashboardInner() {
                 <DropdownMenuItem onSelect={() => void handleSignOut()} className="rounded-lg px-3 py-2.5 text-destructive focus:bg-destructive/10 focus:text-destructive">
                   <LogOut className="h-4 w-4" />Sign out
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleTheme} className="rounded-lg px-3 py-2.5">
-                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                  {theme === "dark" ? "Use light mode" : "Use dark mode"}
-                </DropdownMenuItem>
+                
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -512,4 +509,5 @@ function DashboardInner() {
     </div>
   );
 }
+
 
