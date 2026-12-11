@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+﻿import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -165,7 +165,7 @@ function DashboardInner() {
               type="button"
               variant="ghost"
               size="icon"
-              className="h-10 w-10 rounded-xl"
+              className="h-10 w-10 rounded-xl lg:hidden"
               onClick={() => setMobileNavOpen((open) => !open)}
               aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileNavOpen}
@@ -175,11 +175,11 @@ function DashboardInner() {
             </Button>
           </div>
 
-          <div className="justify-self-center">
+          <div className="justify-self-center lg:hidden">
             <Logo />
           </div>
 
-          <nav aria-label="Main navigation" className="hidden">
+          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
             <Link
               to={walletItem.to}
               activeOptions={{ exact: walletItem.exact }}
@@ -340,7 +340,7 @@ function DashboardInner() {
               type="button"
               variant="ghost"
               size="icon"
-              className="h-10 w-10 rounded-xl"
+              className="h-10 w-10 rounded-xl lg:hidden"
               onClick={() => setMobileNavOpen(false)}
               aria-label="Close navigation menu"
             >
@@ -349,13 +349,7 @@ function DashboardInner() {
           </div>
           <div className="flex-1 overflow-y-auto px-4 py-4">
             <div className="mx-auto flex max-w-3xl flex-col gap-1 pb-2">
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileNavOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <Wallet className="h-5 w-5" />Home
-              </Link>
+              
               <Link
                 to="/dashboard/wallet"
                 onClick={() => setMobileNavOpen(false)}
@@ -434,7 +428,7 @@ function DashboardInner() {
                     className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <ReceiptText className="h-4 w-4" />Pay Bills
-                  </Link>
+                  </Link><Link to="/dashboard/cards" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"><CreditCard className="h-4 w-4" />Virtual Dollar Card</Link><Link to="/dashboard/esim" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"><Smartphone className="h-4 w-4" />eSIMs</Link>
                 </div>
               )}
               <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">OTHERS</p>
@@ -485,7 +479,7 @@ function DashboardInner() {
                     onClick={() => setMobileNavOpen(false)}
                     className="text-sm text-muted-foreground hover:text-foreground"
                   >
-                    Contact Support · support@zealexexchange.com
+                    Contact Support Â· support@zealexexchange.com
                   </a>
                 </div>
               )}
@@ -518,3 +512,4 @@ function DashboardInner() {
     </div>
   );
 }
+

@@ -1,7 +1,6 @@
-import { Link } from "@tanstack/react-router";
+﻿import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeftRight, Bell, Bitcoin, Gift, House, User, Wallet } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ArrowLeftRight, Bell, Bitcoin, Gift, User, Wallet } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const exchangeOptions = [
@@ -16,7 +15,7 @@ export function BottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur md:hidden">
-      <div className="mx-auto grid max-w-lg grid-cols-5 items-end px-1">
+      <div className="mx-auto grid max-w-lg grid-cols-4 items-center px-1">
         <Link
           to="/dashboard/wallet"
           className="flex flex-col items-center gap-1 py-2.5 text-muted-foreground"
@@ -50,21 +49,6 @@ export function BottomNav() {
             </div>
           </DialogContent>
         </Dialog>
-        <Link
-          to="/dashboard"
-          activeOptions={{ exact: true }}
-          className="relative -top-3 flex flex-col items-center gap-1 text-muted-foreground"
-          activeProps={{ className: "text-gold" }}
-        >
-          {({ isActive }) => (
-            <>
-              <span className={cn("grid h-14 w-14 place-items-center rounded-full border-4 border-background bg-gold text-gold-foreground shadow-gold", isActive && "ring-2 ring-gold/40")}>
-                <House className="h-6 w-6" />
-              </span>
-              <span className="-mt-1 text-[10px] font-bold">Home</span>
-            </>
-          )}
-        </Link>
         <Link
           to="/dashboard/notifications"
           className="flex flex-col items-center gap-1 py-2.5 text-muted-foreground"
