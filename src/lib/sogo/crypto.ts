@@ -113,8 +113,7 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
 
     if (reservation.duplicate) {
       if (reservation.providerReference && !reservation.providerReference.startsWith("intent:")) {
-        return {
-          address: "",
+        const { data: existingRec } = await supabaseAdmin.from("sogo_provider_records").select("request_payload").eq("provider_reference", reservation.providerReference).maybeSingle(); const savedAddr = String((existingRec?.request_payload as Record<string, unknown> | null)?.address ?? ""); if (savedAddr) return { address: savedAddr, providerReference: reservation.providerReference, providerStatus: reservation.providerStatus };
           providerReference: reservation.providerReference,
           providerStatus: reservation.providerStatus,
         };

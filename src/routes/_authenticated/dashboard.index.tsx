@@ -70,7 +70,7 @@ function WalletPage() {
             </span>
           )}
         </div>
-        <div className="mt-7 grid grid-cols-2 gap-3">
+        <div className="mt-7 grid grid-cols-2 gap-3 md:hidden">
           <Link
             to="/dashboard/exchange"
             search={{ tab: "crypto", mode: "sell" }}
@@ -97,7 +97,7 @@ function WalletPage() {
           >
             <ArrowUpRight className="h-4 w-4" /> Withdraw
           </Link>
-        </div>
+        </div><div className="mt-7 hidden gap-3 md:grid md:grid-cols-2"><Link to="/dashboard/bills" className="group flex items-center justify-between rounded-2xl border border-gold/40 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15"><div className="space-y-1"><span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><Receipt className="h-3.5 w-3.5" /> Instant Utility</span><p className="font-display text-base font-bold text-ink-foreground">Bills Payment</p><p className="text-xs text-ink-foreground/70">Airtime, Data, Electricity &amp; Cable TV</p></div><ArrowRight className="h-5 w-5 text-gold transition-transform group-hover:translate-x-1" /></Link><Link to="/dashboard/cards" className="group flex items-center justify-between rounded-2xl border border-ink-foreground/20 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15"><div className="space-y-1"><span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><CreditCard className="h-3.5 w-3.5" /> Global Spend</span><p className="font-display text-base font-bold text-ink-foreground">Virtual Dollar Card</p><p className="text-xs text-ink-foreground/70">Shop &amp; pay subscriptions worldwide</p></div><ArrowRight className="h-5 w-5 text-gold transition-transform group-hover:translate-x-1" /></Link></div>
       </div>
 
       {/* Quick actions */}

@@ -160,7 +160,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
   const [sogoAddress, setSogoAddress] = useState("");
   const address = sogoAddress;
 
-  function pickCoin(next: string) {
+  function pickCoin(next: string) { setSogoAddress("");
     const c = assetList.find((x) => x.symbol === next) ??
       assetList[0] ?? {
         symbol: SUPPORTED_COINS[0].symbol,
@@ -307,7 +307,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             </div>
             <div className="space-y-2">
               <Label>Network</Label>
-              <Select value={network} onValueChange={setNetwork}>
+              <Select value={network} onValueChange={(v) => { setSogoAddress(""); setNetwork(v); }}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
