@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   Receipt,
+  CreditCard,
   ShieldCheck,
   Users,
   ArrowRight,
