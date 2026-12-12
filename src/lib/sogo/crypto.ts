@@ -127,7 +127,7 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
           };
         }
       }
-      throw new Error("This crypto deposit address request is already in progress.");
+      await supabaseAdmin.from("sogo_provider_records").delete().eq("id", reservation.reservationId!);
     }
 
     const idempotencyKey = reservation.intentKey;

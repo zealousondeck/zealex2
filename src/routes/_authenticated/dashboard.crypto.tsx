@@ -204,11 +204,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
         toast.error("Unable to generate a deposit address right now.");
       }
     } catch (error) {
-      const details =
-        error instanceof Error
-          ? `${error.name}: ${error.message}${error.stack ? `\n${error.stack}` : ""}`
-          : JSON.stringify(error, null, 2) ?? String(error);
-      toast.error(details);
+      toast.error(error instanceof Error ? error.message : "Unable to generate deposit address right now.");
     } finally {
       setAddressLoading(false);
     }
