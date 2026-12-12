@@ -36,7 +36,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false);
+  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ quidax: true, sogo: false, dojah: true });
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ function SettingsPage() {
     const f: Record<string, string> = {};
     for (const field of FIELDS) f[field.key] = String(data[field.key] ?? "");
     setForm(f);
-    setMaintenance(Boolean(data.maintenance_mode));
+    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), dojah: pt.dojah !== false });
     const raw = data.assistant_facts;
     if (Array.isArray(raw)) {
       setFacts(
@@ -79,7 +79,7 @@ function SettingsPage() {
         const value = field.type === "number" ? Number(raw) : raw;
         await update.mutateAsync({ key: field.key, value });
       }
-      await update.mutateAsync({ key: "maintenance_mode", value: maintenance });
+      await update.mutateAsync({ key: "maintenance_mode", value: maintenance }); await update.mutateAsync({ key: "provider_toggles", value: providers });
       await update.mutateAsync({ key: "assistant_facts", value: cleaned });
       setFacts(cleaned);
       toast.success("Settings saved");
@@ -132,6 +132,37 @@ function SettingsPage() {
                 </p>
               </div>
               <Switch checked={maintenance} onCheckedChange={setMaintenance} />
+            </div>
+            <div className="mt-6 space-y-3 rounded-xl border border-border p-4">
+              <div>
+                <p className="font-semibold">Partner API Integrations</p>
+                <p className="text-xs text-muted-foreground">
+                  Enable or pause external liquidity and verification providers in real time.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Quidax API</p>
+                    <p className="text-[11px] text-muted-foreground">Crypto Buy &amp; Sell</p>
+                  </div>
+                  <Switch checked={providers.quidax} onCheckedChange={(v) => setProviders((p) => ({ ...p, quidax: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Sogo API</p>
+                    <p className="text-[11px] text-muted-foreground">Gift Cards &amp; Crypto</p>
+                  </div>
+                  <Switch checked={providers.sogo} onCheckedChange={(v) => setProviders((p) => ({ ...p, sogo: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Dojah KYC</p>
+                    <p className="text-[11px] text-muted-foreground">Identity Verification</p>
+                  </div>
+                  <Switch checked={providers.dojah} onCheckedChange={(v) => setProviders((p) => ({ ...p, dojah: v }))} />
+                </div>
+              </div>
             </div>
           </>
         )}

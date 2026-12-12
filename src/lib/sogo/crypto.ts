@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { computeNairaPayout, roundMoney } from "@/lib/finance";
 import { reserveTradeIntent, updateTradeIntent } from "@/lib/sogo/idempotency";
 import { extractSogoProviderTransactionId, extractSogoReference, extractSogoStatus, sogoRequest } from "./client";
+import { createQuidaxDepositAddress } from "@/lib/quidax/client";
 import type { CryptoAssetItem, ProviderReferenceResult, SogoEnvelope } from "./types";
 
 type SogoEnvelopeData = SogoEnvelope<unknown> & {
@@ -132,7 +133,31 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
 
     const idempotencyKey = reservation.intentKey;
 
+    const { data: toggleRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle();
+    const toggles = (toggleRow?.value ?? { quidax: true, sogo: false }) as Record<string, unknown>;
+    const useQuidax = toggles.quidax !== false;
+    const useSogo = Boolean(toggles.sogo);
+
+    if (!useQuidax && !useSogo) {
+      throw new Error("Crypto deposit address generation is currently paused by administrator.");
+    }
+
     try {
+      if (useQuidax) {
+        const qdx = await createQuidaxDepositAddress(input.asset, input.network);
+        try {
+          await updateTradeIntent(reservation.reservationId!, {
+            providerReference: qdx.id,
+            providerStatus: "active",
+            requestPayload: { provider: "quidax", asset: input.asset, network: input.network, address: qdx.address },
+          });
+        } catch (dupErr: unknown) {
+          const code = dupErr && typeof dupErr === "object" && "code" in dupErr ? String((dupErr as { code?: unknown }).code) : "";
+          if (code !== "23505") throw dupErr;
+        }
+        return { address: qdx.address, providerReference: qdx.id, providerStatus: "active" };
+      }
+
       const raw = await sogoRequest<SogoEnvelope<unknown>>("/crypto/deposit-address", {
         method: "POST",
         body: {
