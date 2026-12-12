@@ -216,7 +216,7 @@ function WalletPage() {
           Bills Payment
         </Link>
       </div>
-    </div>
+    
   );
 }
 
