@@ -133,6 +133,7 @@ function WalletPage() {
             <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
+      </div>
 
       {/* Quick actions */}
       <div>
