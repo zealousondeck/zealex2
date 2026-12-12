@@ -6,8 +6,7 @@ import {
   Bitcoin,
   Eye,
   EyeOff,
-  Receipt,
-  CreditCard,
+  Receipt, CreditCard,
   ShieldCheck,
   Users,
   ArrowRight,
@@ -98,7 +97,7 @@ function WalletPage() {
           >
             <ArrowUpRight className="h-4 w-4" /> Withdraw
           </Link>
-                </div>
+        </div>
         <div className="mt-7 hidden gap-3 md:grid md:grid-cols-2 lg:grid-cols-4">
           <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="group flex items-center justify-between rounded-2xl border border-gold/40 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15">
             <div className="space-y-1">
@@ -217,7 +216,7 @@ function WalletPage() {
           Bills Payment
         </Link>
       </div>
-    
+    </div>
   );
 }
 
