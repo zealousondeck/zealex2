@@ -5,6 +5,7 @@ import { computeNairaPayout, roundMoney } from "@/lib/finance";
 import { reserveTradeIntent, updateTradeIntent } from "@/lib/sogo/idempotency";
 import { extractSogoProviderTransactionId, extractSogoReference, extractSogoStatus, sogoRequest } from "./client";
 import { createQuidaxDepositAddress } from "@/lib/quidax/client";
+import { logProviderErrorForAdmin } from "@/lib/buy-exchange.server";
 import type { CryptoAssetItem, ProviderReferenceResult, SogoEnvelope } from "./types";
 
 type SogoEnvelopeData = SogoEnvelope<unknown> & {
@@ -194,7 +195,7 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const reference = `CD-${Date.now().toString(36).toUpperCase()}`;
-      console.error("[SOGO] crypto deposit address failed", {
+      await logProviderErrorForAdmin({ provider: useQuidax ? "quidax" : "sogo", action: "deposit_address", userId: context.userId, details: { asset: input.asset, network: input.network, error: message } }); console.error("[Crypto] deposit address failed", {
         userId: context.userId,
         asset: input.asset,
         network: input.network,
