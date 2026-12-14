@@ -106,7 +106,23 @@ function ExchangePage() {
         }))
       : giftCards;
 
-  const mode: TradeMode = "sell";
+  const mode: TradeMode = selectedMode;
+  const gcCfg = useQuery({ queryKey: ["buy", "cfg"], queryFn: () => getBuyExchangeConfigServer(), enabled: mode === "buy" });
+  const submitGcBuy = useServerFn(submitGiftCardBuyServer);
+  const [gcEmail, setGcEmail] = useState("");
+  const [gcBusy, setGcBusy] = useState(false);
+  const usdBuyVal = Number(amount) || 0;
+  const ngnBuyCost = usdBuyVal * (rate > 0 ? rate : 1550);
+  async function onBuyGcSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!gcEmail.trim()) { toast.error("Enter recipient email"); return; }
+    setGcBusy(true);
+    try {
+      const r = await submitGcBuy({ data: { brand: selectedCard.brand, country: cardCountry || (selectedCard.countries?.[0] ?? "US"), usdAmount: usdBuyVal, ngnAmount: ngnBuyCost, recipientEmail: gcEmail.trim() } });
+      toast.success(`Gift card order ${r.reference} submitted`);
+      setGcEmail("");
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setGcBusy(false); }
+  }
   const [brand, setBrand] = useState<string>(catalogCards[0]?.brand ?? giftCards[0].brand);
   const [amount, setAmount] = useState("100");
   const [cardType, setCardType] = useState("Physical");
@@ -268,51 +284,6 @@ function ExchangePage() {
   ];
 
   if (tab === "crypto") return <CryptoExchangePage mode={selectedMode} />;
-  const gcCfg = useQuery({ queryKey: ["buy", "cfg"], queryFn: () => getBuyExchangeConfigServer(), enabled: selectedMode === "buy" });
-  const submitGcBuy = useServerFn(submitGiftCardBuyServer);
-  const [gcEmail, setGcEmail] = useState("");
-  const [gcBusy, setGcBusy] = useState(false);
-
-  if (selectedMode === "buy") {
-    const enabled = Boolean(gcCfg.data?.giftCardBuyEnabled);
-    const usdVal = Number(amount) || 0;
-    const ngnCost = usdVal * (rate > 0 ? rate : 1550);
-    const onBuyGc = async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!gcEmail.trim()) { toast.error("Enter recipient email"); return; }
-      setGcBusy(true);
-      try {
-        const r = await submitGcBuy({ data: { brand: selectedCard.brand, country: cardCountry || (selectedCard.countries?.[0] ?? "US"), usdAmount: usdVal, ngnAmount: ngnCost, recipientEmail: gcEmail.trim() } });
-        toast.success(`Gift card order ${r.reference} submitted`);
-        setGcEmail("");
-      } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setGcBusy(false); }
-    };
-    return (
-      <div className="space-y-6 pb-10">
-        <div className="inline-flex rounded-xl border border-border bg-secondary p-1">
-          <button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })} className="rounded-lg px-4 py-1.5 text-xs font-bold text-muted-foreground">Sell Gift Card</button>
-          <button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })} className="rounded-lg bg-gold px-4 py-1.5 text-xs font-bold text-gold-foreground">Buy Gift Card</button>
-        </div>
-        <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft">
-          <h1 className="font-display text-2xl font-extrabold">Buy Digital Gift Cards</h1>
-          {!enabled ? <p className="text-sm text-muted-foreground">Gift card purchases are coming soon. Switch to Sell Gift Card anytime.</p> : (
-            <form onSubmit={onBuyGc} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div><Label>Brand</Label><Select value={brand} onValueChange={setBrand}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{catalogCards.map((c) => <SelectItem key={c.brand} value={c.brand}>{c.brand}</SelectItem>)}</SelectContent></Select></div>
-                <div><Label>Country</Label><Select value={cardCountry || (selectedCard.countries?.[0] ?? "US")} onValueChange={setCardCountry}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(selectedCard.countries?.length ? selectedCard.countries : ["US", "UK", "EU"]).map((ct) => <SelectItem key={ct} value={ct}>{ct}</SelectItem>)}</SelectContent></Select></div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div><Label>Value (USD)</Label><Input type="number" min="5" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-                <div><Label>Recipient Email</Label><Input type="email" placeholder="you@example.com" value={gcEmail} onChange={(e) => setGcEmail(e.target.value)} /></div>
-              </div>
-              <div className="rounded-xl border border-border bg-secondary/50 p-4 text-sm flex justify-between"><span>Total Cost</span><span className="font-bold text-gold">{nairaFormatter.format(ngnCost)}</span></div>
-              <Button type="submit" variant="gold" className="w-full" disabled={gcBusy || !(usdVal > 0)}>{gcBusy ? "Processing..." : `Buy ${selectedCard.brand} Card`}</Button>
-            </form>
-          )}
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="space-y-6 pb-10">
       <header className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -326,28 +297,7 @@ function ExchangePage() {
                             <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Gift Card Exchange
               </h1>
-              <div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1">
-                <button
-                  type="button"
-                  onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })}
-                  className={cn(
-                    "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
-                    selectedMode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  Sell Gift Card
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })}
-                  className={cn(
-                    "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
-                    selectedMode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  Buy Gift Card
-                </button>
-              </div>
+              
               <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
                 Sell your gift cards securely and get paid fast.
               </p>
@@ -410,13 +360,13 @@ function ExchangePage() {
             </CardHeader>
 
             <CardContent className="p-4 md:p-5">
-              <Tabs value={mode} onValueChange={() => undefined} className="space-y-5">
+              <Tabs value={mode} onValueChange={(v) => navigate({ search: { tab: "giftcard", mode: v as TradeMode } })} className="space-y-5">
                 <TabsList className="grid h-auto w-full grid-cols-2 items-stretch gap-1 rounded-2xl bg-secondary p-1">
                   {tradeModes.map((tab) => (
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className="min-w-0 rounded-xl px-2 py-2.5 text-center text-xs font-semibold sm:text-sm"
+                      className="min-w-0 rounded-xl px-2 py-2.5 text-center text-xs font-semibold transition-colors data-[state=active]:bg-gold data-[state=active]:text-gold-foreground data-[state=active]:shadow-sm sm:text-sm"
                     >
                       {tab.label}
                     </TabsTrigger>
@@ -598,6 +548,53 @@ function ExchangePage() {
                       </p>
                     </div>
                   )}
+                </TabsContent>
+
+                <TabsContent value="buy" className="space-y-4">
+                  <form onSubmit={onBuyGcSubmit} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="buy-gc-brand">Gift card brand</Label>
+                        <Select value={brand} onValueChange={setBrand}>
+                          <SelectTrigger id="buy-gc-brand" className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {catalogCards.map((card) => (
+                              <SelectItem key={card.brand} value={card.brand}>{card.brand} ({card.currency})</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="buy-gc-country">Country / Region</Label>
+                        <Select value={cardCountry || (selectedCard.countries?.[0] ?? "US")} onValueChange={setCardCountry}>
+                          <SelectTrigger id="buy-gc-country" className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {(selectedCard.countries?.length ? selectedCard.countries : ["US", "UK", "EU", "Canada"]).map((ct) => (
+                              <SelectItem key={ct} value={ct}>{ct}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="buy-gc-usd">Card value (USD)</Label>
+                        <Input id="buy-gc-usd" type="number" min="5" max="5000" className="h-12 rounded-xl" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="buy-gc-email">Recipient email</Label>
+                        <Input id="buy-gc-email" type="email" placeholder="you@example.com" className="h-12 rounded-xl" value={gcEmail} onChange={(e) => setGcEmail(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 p-4">
+                      <span className="text-sm font-semibold">Total Cost (NGN Wallet)</span>
+                      <span className="font-display text-xl font-extrabold text-gold">{nairaFormatter.format(ngnBuyCost)}</span>
+                    </div>
+                    <Button type="submit" variant="gold" className="h-12 w-full rounded-xl font-bold" disabled={gcBusy || !(usdBuyVal > 0)}>
+                      {gcBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      Buy {selectedCard.brand} Gift Card
+                    </Button>
+                  </form>
                 </TabsContent>
               </Tabs>
 

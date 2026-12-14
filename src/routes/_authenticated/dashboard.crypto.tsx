@@ -235,11 +235,30 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
     };
     return (
       <div className="space-y-6">
-        <div className="inline-flex rounded-xl border border-border bg-secondary p-1">
-          <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="rounded-lg px-4 py-1.5 text-xs font-bold text-muted-foreground">Sell Crypto</Link>
-          <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className="rounded-lg bg-gold px-4 py-1.5 text-xs font-bold text-gold-foreground">Buy Crypto</Link>
-        </div>
+        
         <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-secondary p-1">
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "sell" }}
+            className={cn(
+              "rounded-xl py-2.5 text-center text-xs font-bold transition-colors sm:text-sm",
+              mode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Sell Crypto
+          </Link>
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "buy" }}
+            className={cn(
+              "rounded-xl py-2.5 text-center text-xs font-bold transition-colors sm:text-sm",
+              mode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Buy Crypto
+          </Link>
+        </div>
           <h1 className="font-display text-2xl font-extrabold">Buy {symbol} with Naira</h1>
           {!enabled ? <p className="text-sm text-muted-foreground">Crypto purchases are temporarily paused by administrator.</p> : (
             <form onSubmit={onBuy} className="space-y-4">
@@ -264,28 +283,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                     <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
             Crypto Exchange
           </h1>
-          <div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1">
-            <Link
-              to="/dashboard/exchange"
-              search={{ tab: "crypto", mode: "sell" }}
-              className={cn(
-                "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
-                mode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Sell Crypto
-            </Link>
-            <Link
-              to="/dashboard/exchange"
-              search={{ tab: "crypto", mode: "buy" }}
-              className={cn(
-                "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
-                mode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Buy Crypto
-            </Link>
-          </div>
+          
           <p className="text-sm text-muted-foreground">
             Sell BTC, ETH, USDT, BNB and SOL at live rates — paid straight to your Naira wallet.
           </p>
@@ -347,7 +345,29 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
         })}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-secondary p-1">
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "sell" }}
+            className={cn(
+              "rounded-xl py-2.5 text-center text-xs font-bold transition-colors sm:text-sm",
+              mode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Sell Crypto
+          </Link>
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "buy" }}
+            className={cn(
+              "rounded-xl py-2.5 text-center text-xs font-bold transition-colors sm:text-sm",
+              mode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Buy Crypto
+          </Link>
+        </div>
+<div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         <form
           onSubmit={onSubmit}
           className="space-y-5 rounded-2xl border border-border bg-card p-5"
