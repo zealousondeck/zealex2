@@ -177,8 +177,8 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
           payload.deposit_address ??
           "",
       );
-      if (!address) throw new Error("Sogo did not return a deposit address.");
-      if (!providerReference) throw new Error("Sogo did not return an address reference.");
+      if (!address) throw new Error("Unable to generate a deposit address right now. Please try again shortly.");
+      if (!providerReference) throw new Error("Unable to generate a deposit address right now. Please try again shortly.");
 
       await updateTradeIntent(reservation.reservationId!, {
         providerReference,
@@ -206,20 +206,9 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
         await updateTradeIntent(reservation.reservationId, { providerStatus: "failed" });
       }
 
-      await supabaseAdmin.from("transactions").insert({
-        user_id: context.userId,
-        type: "buy",
-        category: "crypto",
-        asset: input.asset,
-        amount: 0,
-        quantity: 0,
-        status: "failed",
-        stage: "provider_timeout",
-        reference,
-        reviewer_notes: `Sogo provider request failed: ${message}`,
-      } as never);
+      
 
-      throw error;
+      throw new Error("Unable to generate a deposit address right now. Please try again shortly.");
     }
   });
 
@@ -304,6 +293,6 @@ export const submitSandboxTestDeposit = createServerFn({ method: "POST" })
         reviewer_notes: `Sandbox deposit failed: ${message}`,
       } as never);
 
-      throw error;
+      throw new Error("Unable to generate a deposit address right now. Please try again shortly.");
     }
   });

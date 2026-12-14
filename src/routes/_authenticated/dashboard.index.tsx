@@ -85,17 +85,17 @@ function WalletPage() {
           >
             <Gift className="h-4 w-4" /> Sell Gift Card
           </Link>
-          <Link
-            to="/dashboard/deposit"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    <Link
+            to="/dashboard/bills"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
           >
-            <ArrowDownLeft className="h-4 w-4" /> Deposit
+            <Receipt className="h-4 w-4" /> Bills Payment
           </Link>
           <Link
-            to="/dashboard/withdraw"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            to="/dashboard/cards"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
           >
-            <ArrowUpRight className="h-4 w-4" /> Withdraw
+            <CreditCard className="h-4 w-4" /> Virtual Dollar Card
           </Link>
         </div>
         <div className="mt-7 hidden gap-3 md:grid md:grid-cols-4">
@@ -256,7 +256,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <div className="flex-1">
           <StageTracker stage={["approved", "completed", "paid"].includes(tx.status.toLowerCase()) ? "paid" : (tx.stage ?? "submitted")} status={tx.status} note={tx.reviewer_notes} compact />
         </div>
-        <ReceiptActions
+        {!["failed", "rejected", "cancelled"].includes(tx.status.toLowerCase()) && (<ReceiptActions
           size="xs"
           receipt={{
             title: `${tx.type} ${tx.asset} receipt`,
@@ -272,7 +272,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             stage: tx.stage,
             note: tx.reviewer_notes,
           }}
-        />
+        />)}
       </div>
     </li>
   );

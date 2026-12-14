@@ -334,7 +334,7 @@ function DashboardInner() {
             <div className="mx-auto flex max-w-3xl flex-col gap-1 pb-2">
               
               <Link
-                to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Dashboard</Link><Link to="/dashboard/wallet" className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}>Wallet</Link><Link to="/dashboard/wallet"
+                to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Dashboard</Link><Link to="/dashboard/wallet"
                 onClick={() => setMobileNavOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >

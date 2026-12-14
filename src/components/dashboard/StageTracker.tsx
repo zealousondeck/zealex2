@@ -34,7 +34,7 @@ export function StageTracker({
   }
 
   const normalizedStage =
-    status === "completed" || status === "paid" || ["payout_executed", "completed"].includes(stage)
+    status === "approved" || status === "completed" || status === "paid" || ["payout_executed", "completed"].includes(stage)
       ? "paid"
       : stage === "approved"
         ? "approved"
