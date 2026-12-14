@@ -85,9 +85,47 @@ function WalletPage() {
           >
             <Gift className="h-4 w-4" /> Sell Gift Card
           </Link>
-          <Link to="/dashboard/bills" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Receipt className="h-4 w-4" /> Bills Payment</Link><Link to="/dashboard/cards" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><CreditCard className="h-4 w-4" /> Virtual Dollar Card</Link>
+                    <Link
+            to="/dashboard/bills"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
+          >
+            <Receipt className="h-4 w-4" /> Bills Payment
+          </Link>
+          <Link
+            to="/dashboard/cards"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
+          >
+            <CreditCard className="h-4 w-4" /> Virtual Dollar Card
+          </Link>
         </div>
-        <div className="mt-7 hidden gap-3 md:grid md:grid-cols-4"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-colors hover:brightness-105"><Bitcoin className="h-4 w-4" /> Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "giftcard", mode: "sell" }} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Gift className="h-4 w-4" /> Gift Card</Link><Link to="/dashboard/bills" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Receipt className="h-4 w-4" /> Bills Payment</Link><Link to="/dashboard/cards" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><CreditCard className="h-4 w-4" /> Virtual Dollar Card</Link></div>
+                <div className="mt-7 hidden gap-3 md:grid md:grid-cols-4">
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "crypto", mode: "sell" }}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-colors hover:brightness-105"
+          >
+            <Bitcoin className="h-4 w-4" /> Crypto
+          </Link>
+          <Link
+            to="/dashboard/exchange"
+            search={{ tab: "giftcard", mode: "sell" }}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
+          >
+            <Gift className="h-4 w-4" /> Gift Card
+          </Link>
+          <Link
+            to="/dashboard/bills"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
+          >
+            <Receipt className="h-4 w-4" /> Bills Payment
+          </Link>
+          <Link
+            to="/dashboard/cards"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"
+          >
+            <CreditCard className="h-4 w-4" /> Virtual Dollar Card
+          </Link>
+        </div>
 
       {/* Quick actions */}
       <div>
