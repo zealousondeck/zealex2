@@ -211,8 +211,52 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
     }
   }
 
-  const cryptoBuyBanner = mode === "buy" ? (<div className="rounded-3xl border border-gold/40 bg-card p-6 shadow-soft space-y-4"><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold-foreground"><BadgeCheck className="h-3.5 w-3.5 text-gold" /> Buy Crypto</span><span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">Coming Soon</span></div><h2 className="text-xl font-bold">Instant Crypto Purchases</h2><p className="text-sm text-muted-foreground">Buy BTC, ETH, USDT, BNB, and SOL directly from your NGN wallet with instant on-chain delivery. Liquidity settlement is launching soon.</p><div className="grid gap-3 sm:grid-cols-3 opacity-75 pointer-events-none"><Input disabled placeholder="Coin (e.g. USDT TRC20)" /><Input disabled placeholder="Amount in NGN (?)" /><Input disabled placeholder="Receiving Wallet Address" /></div><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="inline-flex rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-gold-foreground">Switch to Sell Crypto</Link></div>) : null;
+  const buyCfg = useQuery({ queryKey: ["buy", "cfg"], queryFn: () => getBuyExchangeConfigServer(), enabled: mode === "buy" });
+  const submitBuy = useServerFn(submitCryptoBuyServer);
+  const [buyNgn, setBuyNgn] = useState("10000");
+  const [buyAddr, setBuyAddr] = useState("");
+  const [buyBusy, setBuyBusy] = useState(false);
 
+  if (mode === "buy") {
+    const enabled = buyCfg.data?.cryptoEnabled !== false;
+    const margin = Number((buyCfg.data?.margins as Record<string, unknown> | undefined)?.[symbol] ?? 3);
+    const liveNgn = buyCfg.data?.prices?.find((x) => x.symbol === symbol)?.ngn ?? 0;
+    const rate = liveNgn > 0 ? liveNgn * (1 + margin / 100) : 0;
+    const est = rate > 0 ? (Number(buyNgn) || 0) / rate : 0;
+    const onBuy = async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!buyAddr.trim()) { toast.error("Enter receiving wallet address"); return; }
+      setBuyBusy(true);
+      try {
+        const r = await submitBuy({ data: { symbol: symbol as "BTC"|"ETH"|"USDT"|"BNB"|"SOL", network, ngnAmount: Number(buyNgn)||0, walletAddress: buyAddr.trim() } });
+        toast.success(`Order ${r.reference} submitted (${r.coinQuantity} ${symbol})`);
+        setBuyAddr("");
+      } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setBuyBusy(false); }
+    };
+    return (
+      <div className="space-y-6">
+        <div className="inline-flex rounded-xl border border-border bg-secondary p-1">
+          <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="rounded-lg px-4 py-1.5 text-xs font-bold text-muted-foreground">Sell Crypto</Link>
+          <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className="rounded-lg bg-gold px-4 py-1.5 text-xs font-bold text-gold-foreground">Buy Crypto</Link>
+        </div>
+        <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border border-gold/30 bg-card p-6 shadow-soft">
+          <h1 className="font-display text-2xl font-extrabold">Buy {symbol} with Naira</h1>
+          {!enabled ? <p className="text-sm text-muted-foreground">Crypto purchases are temporarily paused by administrator.</p> : (
+            <form onSubmit={onBuy} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><Label>Coin</Label><Select value={symbol} onValueChange={pickCoin}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_COINS.map((c) => <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>)}</SelectContent></Select></div>
+                <div><Label>Network</Label><Select value={network} onValueChange={setNetwork}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{coin.networks.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></div>
+              </div>
+              <div><Label>Amount in NGN</Label><Input type="number" min="1000" value={buyNgn} onChange={(e) => setBuyNgn(e.target.value)} /></div>
+              <div><Label>Your {symbol} ({network}) Wallet Address</Label><Input placeholder="Paste wallet address" value={buyAddr} onChange={(e) => setBuyAddr(e.target.value)} /></div>
+              <div className="rounded-xl border border-border bg-secondary/50 p-4 text-sm flex justify-between"><span>You Receive</span><span className="font-bold text-gold">{est > 0 ? `${est.toFixed(6)} ${symbol}` : "0.00"}</span></div>
+              <Button type="submit" variant="gold" className="w-full" disabled={buyBusy || !(rate > 0)}>{buyBusy ? "Processing..." : `Buy ${symbol} Now`}</Button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -241,7 +285,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
             >
               Buy Crypto
             </Link>
-          </div><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Crypto <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></Link></div>
+          </div>
           <p className="text-sm text-muted-foreground">
             Sell BTC, ETH, USDT, BNB and SOL at live rates — paid straight to your Naira wallet.
           </p>
@@ -256,7 +300,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           <RefreshCw className={cn("mr-2 h-4 w-4", market.isFetching && "animate-spin")} />
           {market.isFetching ? "Refreshing" : "Refresh rates"}
         </Button>
-      </header>{cryptoBuyBanner}
+      </header>
 
       {/* Live ticker */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
