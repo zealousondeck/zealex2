@@ -280,9 +280,31 @@ function ExchangePage() {
               Secure trading
             </div>
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Gift Card Exchange
-              </h1><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Gift Card</button><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Gift Card <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></button></div>
+              </h1>
+              <div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1">
+                <button
+                  type="button"
+                  onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })}
+                  className={cn(
+                    "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
+                    selectedMode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Sell Gift Card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })}
+                  className={cn(
+                    "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
+                    selectedMode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Buy Gift Card
+                </button>
+              </div><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "sell" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Gift Card</button><button type="button" onClick={() => navigate({ search: { tab: "giftcard", mode: "buy" } })} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", selectedMode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Gift Card <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></button></div>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
                 Sell your gift cards securely and get paid fast.
               </p>

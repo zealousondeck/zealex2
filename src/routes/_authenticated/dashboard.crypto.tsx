@@ -217,9 +217,31 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
     <div className="space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
             Crypto Exchange
-          </h1><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Crypto <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></Link></div>
+          </h1>
+          <div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1">
+            <Link
+              to="/dashboard/exchange"
+              search={{ tab: "crypto", mode: "sell" }}
+              className={cn(
+                "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
+                mode === "sell" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Sell Crypto
+            </Link>
+            <Link
+              to="/dashboard/exchange"
+              search={{ tab: "crypto", mode: "buy" }}
+              className={cn(
+                "rounded-lg px-4 py-1.5 text-xs font-bold transition-colors",
+                mode === "buy" ? "bg-gold text-gold-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Buy Crypto
+            </Link>
+          </div><div className="mt-3 inline-flex rounded-xl border border-border bg-secondary p-1"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "sell" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Sell Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className={cn("rounded-lg px-4 py-1.5 text-xs font-bold transition-colors", mode === "buy" ? "bg-gold text-gold-foreground" : "text-muted-foreground hover:text-foreground")}>Buy Crypto <span className="ml-1 rounded bg-background/80 px-1.5 py-0.5 text-[10px]">Soon</span></Link></div>
           <p className="text-sm text-muted-foreground">
             Sell BTC, ETH, USDT, BNB and SOL at live rates — paid straight to your Naira wallet.
           </p>
