@@ -26,8 +26,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 const quickActions = [
   { to: "/dashboard/exchange", search: { tab: "crypto", mode: "sell" }, label: "Sell Crypto", icon: Bitcoin },
   { to: "/dashboard/exchange", search: { tab: "giftcard", mode: "sell" }, label: "Sell Gift Card", icon: Gift },
-  { to: "/dashboard/deposit", label: "Deposit", icon: ArrowDownLeft },
-  { to: "/dashboard/withdraw", label: "Withdraw", icon: ArrowUpRight },
+  { to: "/dashboard/bills", label: "Bills Payment", icon: Receipt },
+  { to: "/dashboard/cards", label: "Virtual Dollar Card", icon: CreditCard },
   { to: "/dashboard/kyc", label: "Verify KYC", icon: ShieldCheck },
   { to: "/dashboard/referrals", label: "Refer & earn", icon: Users },
 ] as const;
@@ -85,54 +85,9 @@ function WalletPage() {
           >
             <Gift className="h-4 w-4" /> Sell Gift Card
           </Link>
-          <Link
-            to="/dashboard/deposit"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowDownLeft className="h-4 w-4" /> Deposit
-          </Link>
-          <Link
-            to="/dashboard/withdraw"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowUpRight className="h-4 w-4" /> Withdraw
-          </Link>
+          <Link to="/dashboard/bills" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Receipt className="h-4 w-4" /> Bills Payment</Link><Link to="/dashboard/cards" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><CreditCard className="h-4 w-4" /> Virtual Dollar Card</Link>
         </div>
-        <div className="mt-7 hidden gap-3 md:grid md:grid-cols-2 lg:grid-cols-4">
-          <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="group flex items-center justify-between rounded-2xl border border-gold/40 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><Bitcoin className="h-3.5 w-3.5" /> Trade</span>
-              <p className="font-display text-base font-bold text-ink-foreground">Crypto</p>
-              <p className="text-xs text-ink-foreground/70">Buy &amp; sell BTC, USDT, ETH</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
-          </Link>
-          <Link to="/dashboard/exchange" search={{ tab: "giftcard", mode: "sell" }} className="group flex items-center justify-between rounded-2xl border border-gold/40 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><Gift className="h-3.5 w-3.5" /> Redeem</span>
-              <p className="font-display text-base font-bold text-ink-foreground">Gift Card</p>
-              <p className="text-xs text-ink-foreground/70">Instant Naira payouts</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
-          </Link>
-          <Link to="/dashboard/bills" className="group flex items-center justify-between rounded-2xl border border-ink-foreground/20 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><Receipt className="h-3.5 w-3.5" /> Utility</span>
-              <p className="font-display text-base font-bold text-ink-foreground">Bills Payment</p>
-              <p className="text-xs text-ink-foreground/70">Airtime, Data, Power &amp; TV</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
-          </Link>
-          <Link to="/dashboard/cards" className="group flex items-center justify-between rounded-2xl border border-ink-foreground/20 bg-ink-foreground/10 p-4 transition-all hover:border-gold hover:bg-ink-foreground/15">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"><CreditCard className="h-3.5 w-3.5" /> Global</span>
-              <p className="font-display text-base font-bold text-ink-foreground">Virtual Dollar Card</p>
-              <p className="text-xs text-ink-foreground/70">USD cards for global spend</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
-      </div>
+        <div className="mt-7 hidden gap-3 md:grid md:grid-cols-4"><Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "sell" }} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-colors hover:brightness-105"><Bitcoin className="h-4 w-4" /> Crypto</Link><Link to="/dashboard/exchange" search={{ tab: "giftcard", mode: "sell" }} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Gift className="h-4 w-4" /> Gift Card</Link><Link to="/dashboard/bills" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><Receipt className="h-4 w-4" /> Bills Payment</Link><Link to="/dashboard/cards" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink-foreground/20 bg-ink-foreground/10 px-4 py-3 text-sm font-bold text-ink-foreground transition-colors hover:bg-ink-foreground/15"><CreditCard className="h-4 w-4" /> Virtual Dollar Card</Link></div>
 
       {/* Quick actions */}
       <div>
@@ -243,7 +198,7 @@ function EmptyTransactions() {
 }
 
 export function TransactionRow({ tx }: { tx: Transaction }) {
-  const isCredit = tx.type === "sell" || tx.type === "deposit";
+  const isCredit = tx.type === "sell" || tx.type === "deposit" || tx.type === "credit";
   const Icon =
     tx.category === "giftcard"
       ? Gift

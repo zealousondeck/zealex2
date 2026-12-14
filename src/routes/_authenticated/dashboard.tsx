@@ -186,9 +186,7 @@ function DashboardInner() {
               activeOptions={{ exact: walletItem.exact }}
               className="rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}
-            >
-              Wallet
-            </Link>
+            >Dashboard</Link><Link to="/dashboard/wallet" className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}>Wallet</Link>
             {exchangeGroup.items.map((item) => (
               <Link
                 key={item.label}
@@ -223,7 +221,7 @@ function DashboardInner() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Link to="/dashboard/wallet" className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}>Dashboard</Link><Link to="/dashboard/wallet" className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}>Wallet</Link>
+            
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-1 rounded-full px-3 text-sm font-semibold text-muted-foreground">
