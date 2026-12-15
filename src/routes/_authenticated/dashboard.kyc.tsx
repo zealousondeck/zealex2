@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasPermission } from "@/lib/permissions";
 import { reviewKycServer } from "@/lib/admin-data";
-import { startDojahKycServer, submitKycServer } from "@/lib/kyc.functions";
+import { startDojahKycServer, submitKycServer } from "@/lib/kyc.functions"; import { startDiditKycServer } from "@/lib/didit/kyc"; import { useAppSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,7 +121,7 @@ function useMyKyc() {
 
 function KycPage() {
   const { allowed: canReviewKyc } = useHasPermission("review_kyc");
-  const { data: kyc, isLoading } = useMyKyc();
+  const { data: kyc, isLoading } = useMyKyc(); const { data: appSettings } = useAppSettings(); const pt = (appSettings?.provider_toggles ?? {}) as Record<string, unknown>; const showDidit = pt.didit !== false; const showDojah = Boolean(pt.dojah);
 
   return (
     <div className="space-y-6">
@@ -145,20 +145,12 @@ function KycPage() {
         <StatusCard kyc={kyc} />
       ) : (
         <>
-          <DojahVerificationButton />
+          {showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}{!showDidit && !showDojah && (<div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Identity verification is currently paused by administrator.</div>)}
           
         </>
       )}
 
-      {kyc && kyc.status !== "approved" && (
-        <>
-          {kyc.status === "rejected" && <DojahVerificationButton />}
-          {kyc.status === "rejected" && <KycForm resubmit />}
-          {kyc.status === "pending" && kyc.provider !== "dojah" && (
-            <DojahVerificationButton />
-          )}
-        </>
-      )}
+      {kyc && kyc.status !== "approved" && kyc.status === "rejected" && (<>{showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}</>)}
 
       {canReviewKyc && <AdminKycQueue />}
     </div>
@@ -757,3 +749,36 @@ function DocumentPreview({
   );
 }
 
+
+
+function DiditVerificationCard() {
+  const startDidit = useServerFn(startDiditKycServer);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="space-y-3 rounded-2xl border border-gold/40 bg-card p-6 shadow-soft">
+      <div className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-xs font-bold">
+        <BadgeCheck className="h-3.5 w-3.5 text-gold" /> Automated Verification
+      </div>
+      <h2 className="font-display text-lg font-bold">Verify Identity with Didit</h2>
+      <p className="text-sm text-muted-foreground">Complete a fast biometric and ID check to unlock full trading limits.</p>
+      <Button
+        variant="gold"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await startDidit();
+            if (r?.url) window.location.href = r.url;
+          } catch (e) {
+            toast.error(e instanceof Error ? e.message : "Could not start verification");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+        Verify with Didit
+      </Button>
+    </div>
+  );
+}
