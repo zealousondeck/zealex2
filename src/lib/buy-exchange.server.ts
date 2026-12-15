@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { roundMoney } from "@/lib/finance";
 import { fetchCryptoMarketData } from "@/lib/crypto-market.functions";
 import { quidaxRequest } from "@/lib/quidax/client";
+import { createBitrefillOrder } from "@/lib/bitrefill/client";
 
 const buyCryptoSchema = z.object({
   symbol: z.enum(["BTC", "ETH", "USDT", "BNB", "SOL"]),
@@ -62,7 +63,7 @@ export const getBuyExchangeConfigServer = createServerFn({ method: "GET" })
     return {
       cryptoEnabled: toggles.quidax !== false || Boolean(toggles.sogo),
       quidaxEnabled: toggles.quidax !== false,
-      giftCardBuyEnabled: Boolean(toggles.sogo),
+      giftCardBuyEnabled: toggles.bitrefill !== false || Boolean(toggles.sogo),
       margins,
       prices: market.prices,
     };
@@ -146,7 +147,7 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
     const { data: toggleRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle();
     const toggles = (toggleRow?.value ?? {}) as Record<string, unknown>;
 
-    if (!toggles.sogo) {
+    if (toggles.bitrefill === false && !toggles.sogo) {
       throw new Error("Gift card purchases are coming soon. You can sell gift cards anytime.");
     }
 
@@ -165,6 +166,23 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
       _notes: notes,
     });
     if (orderErr) throw new Error(orderErr.message || "Could not process gift card purchase.");
+    if (toggles.bitrefill !== false) {
+      try {
+        await createBitrefillOrder({
+          productSlug: data.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          value: data.usdAmount,
+          recipientEmail: data.recipientEmail,
+          reference,
+        });
+      } catch (err) {
+        await logProviderErrorForAdmin({
+          provider: "bitrefill",
+          action: "giftcard_buy",
+          userId: context.userId,
+          details: { reference, brand: data.brand, error: err instanceof Error ? err.message : String(err) },
+        });
+      }
+    }
 
     return { reference };
   });

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
-import { useCountryServices, useMultiWallets, formatCurrencyAmount, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
+import { useCountryServices, useMultiWallets, formatCurrencyAmount, convertCurrency, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
 import { nairaFormatter } from "@/lib/market-data";
 import { StageTracker } from "@/components/dashboard/StageTracker";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
@@ -39,7 +39,7 @@ function WalletPage() {
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
 
-  const activeWallet = multiWallets.find((w) => w.currency === activeCurrency); const balance = activeWallet ? Number(activeWallet.balance) : activeCurrency === "NGN" ? (wallet?.balance ?? 0) : 0;
+  const activeWallet = multiWallets.find((w) => w.currency === activeCurrency); const ngnBase = Number(multiWallets.find((w) => w.currency === "NGN")?.balance ?? wallet?.balance ?? 0); const balance = activeWallet && Number(activeWallet.balance) > 0 ? Number(activeWallet.balance) : convertCurrency(ngnBase, "NGN", activeCurrency);
   const firstName =
     profile?.full_name?.trim().split(/\s+/)[0] || profile?.email?.split("@")[0] || "trader";
 

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { z } from "zod";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
-import { useState } from "react"; import { useWallet, useTransactions } from "@/lib/dashboard-data"; import { useGeoCountry, useMultiWallets, formatCurrencyAmount, type PaystackCurrency } from "@/lib/geo-wallets";
+import { useState } from "react"; import { useWallet, useTransactions } from "@/lib/dashboard-data"; import { useGeoCountry, useMultiWallets, formatCurrencyAmount, convertCurrency, type PaystackCurrency } from "@/lib/geo-wallets";
 import { nairaFormatter } from "@/lib/market-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TransactionRow } from "./dashboard.index";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/wallet")({
 function UnifiedWalletPage() {
   const { action } = Route.useSearch();
   const navigate = useNavigate();
-  const { data: wallet, isLoading: walletLoading } = useWallet(); const { data: geo } = useGeoCountry(); const { data: multiWallets = [] } = useMultiWallets(); const [curr, setCurr] = useState<PaystackCurrency | null>(null); const activeCurr = curr ?? geo?.currency ?? "NGN"; const activeBal = multiWallets.find((w) => w.currency === activeCurr)?.balance ?? (activeCurr === "NGN" ? (wallet?.balance ?? 0) : 0);
+  const { data: wallet, isLoading: walletLoading } = useWallet(); const { data: geo } = useGeoCountry(); const { data: multiWallets = [] } = useMultiWallets(); const [curr, setCurr] = useState<PaystackCurrency | null>(null); const activeCurr = curr ?? geo?.currency ?? "NGN"; const rawCurrBal = Number(multiWallets.find((w) => w.currency === activeCurr)?.balance ?? 0); const ngnBaseBal = Number(multiWallets.find((w) => w.currency === "NGN")?.balance ?? wallet?.balance ?? 0); const activeBal = rawCurrBal > 0 ? rawCurrBal : convertCurrency(ngnBaseBal, "NGN", activeCurr);
   const { data: transactions, isLoading: txLoading } = useTransactions(50);
 
   useEffect(() => {

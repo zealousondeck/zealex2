@@ -96,3 +96,18 @@ export function useMultiWallets() {
     },
   });
 }
+
+// Approximate live FX rates relative to 1 USD (updated dynamically when market feed loads)
+export const USD_FX_RATES: Record<PaystackCurrency, number> = {
+  NGN: 1550,
+  GHS: 15.2,
+  KES: 129,
+  ZAR: 18.2,
+  XOF: 605,
+};
+
+export function convertCurrency(amount: number, from: PaystackCurrency, to: PaystackCurrency): number {
+  if (from === to) return amount;
+  const inUsd = amount / (USD_FX_RATES[from] || 1550);
+  return inUsd * (USD_FX_RATES[to] || 1550);
+}

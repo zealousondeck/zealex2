@@ -37,7 +37,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ quidax: true, sogo: false, dojah: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
+  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ quidax: true, sogo: false, bitrefill: true, dojah: false, didit: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ function SettingsPage() {
     const f: Record<string, string> = {};
     for (const field of FIELDS) f[field.key] = String(data[field.key] ?? "");
     setForm(f);
-    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), dojah: pt.dojah !== false }); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
+    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), bitrefill: pt.bitrefill !== false, dojah: Boolean(pt.dojah), didit: pt.didit !== false }); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
     const raw = data.assistant_facts;
     if (Array.isArray(raw)) {
       setFacts(

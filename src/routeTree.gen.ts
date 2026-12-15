@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BillPaymentsRouteImport } from './routes/bill-payments'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CryptoToNairaRouteImport } from './routes/crypto-to-naira'
+import { Route as DiditWebhookRouteImport } from './routes/didit-webhook'
 import { Route as DojahWebhookRouteImport } from './routes/dojah-webhook'
 import { Route as EsimRouteImport } from './routes/esim'
 import { Route as GiftCardExchangeRouteImport } from './routes/gift-card-exchange'
@@ -91,6 +92,11 @@ const BlogRoute = BlogRouteImport.update({
 const CryptoToNairaRoute = CryptoToNairaRouteImport.update({
   id: '/crypto-to-naira',
   path: '/crypto-to-naira',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiditWebhookRoute = DiditWebhookRouteImport.update({
+  id: '/didit-webhook',
+  path: '/didit-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DojahWebhookRoute = DojahWebhookRouteImport.update({
@@ -366,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
@@ -421,6 +428,7 @@ export interface FileRoutesByTo {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
@@ -476,6 +484,7 @@ export interface FileRoutesById {
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
   '/crypto-to-naira': typeof CryptoToNairaRoute
+  '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
@@ -533,6 +542,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/didit-webhook'
     | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
@@ -588,6 +598,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/didit-webhook'
     | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
@@ -642,6 +653,7 @@ export interface FileRouteTypes {
     | '/bill-payments'
     | '/blog'
     | '/crypto-to-naira'
+    | '/didit-webhook'
     | '/dojah-webhook'
     | '/esim'
     | '/gift-card-exchange'
@@ -699,6 +711,7 @@ export interface RootRouteChildren {
   BillPaymentsRoute: typeof BillPaymentsRoute
   BlogRoute: typeof BlogRouteWithChildren
   CryptoToNairaRoute: typeof CryptoToNairaRoute
+  DiditWebhookRoute: typeof DiditWebhookRoute
   DojahWebhookRoute: typeof DojahWebhookRoute
   EsimRoute: typeof EsimRoute
   GiftCardExchangeRoute: typeof GiftCardExchangeRoute
@@ -753,6 +766,13 @@ declare module '@tanstack/react-router' {
       path: '/crypto-to-naira'
       fullPath: '/crypto-to-naira'
       preLoaderRoute: typeof CryptoToNairaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/didit-webhook': {
+      id: '/didit-webhook'
+      path: '/didit-webhook'
+      fullPath: '/didit-webhook'
+      preLoaderRoute: typeof DiditWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dojah-webhook': {
@@ -1227,6 +1247,7 @@ const rootRouteChildren: RootRouteChildren = {
   BillPaymentsRoute: BillPaymentsRoute,
   BlogRoute: BlogRouteWithChildren,
   CryptoToNairaRoute: CryptoToNairaRoute,
+  DiditWebhookRoute: DiditWebhookRoute,
   DojahWebhookRoute: DojahWebhookRoute,
   EsimRoute: EsimRoute,
   GiftCardExchangeRoute: GiftCardExchangeRoute,
