@@ -138,7 +138,7 @@ export function PaystackButton({
       if (!window.PaystackPop) throw new Error("Paystack could not be loaded");
 
       const reference = `pstk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-      const amountAtCheckout = currency === "NGN" ? amount : Math.round(convertCurrency(amount, currency: "NGN", "NGN") * 100) / 100;
+      const amountAtCheckout = currency === "NGN" ? amount : Math.round(convertCurrency(amount, currency, "NGN") * 100) / 100;
       if (!userData.user?.id) throw new Error("Please sign in again to continue");
       await createDepositAttempt({ data: { reference, amount: amountAtCheckout } });
 
