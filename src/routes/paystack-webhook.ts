@@ -116,7 +116,7 @@ export const Route = createFileRoute("/paystack-webhook")({
             console.error(`[Paystack webhook] missing currency for ${reference}`);
             return new Response("Missing currency", { status: 400 });
           }
-          if (currency !== "NGN") {
+          if (!["NGN", "GHS", "KES", "ZAR", "XOF"].includes(currency)) {
             console.error(`[Paystack webhook] unsupported currency ${currency} for ${reference}`);
             return new Response("Unsupported currency", { status: 400 });
           }
@@ -203,7 +203,7 @@ export const Route = createFileRoute("/paystack-webhook")({
               {
                 _user_id: userId,
                 _amount: nairaAmount,
-                _reference: reference,
+                _reference: reference, _currency: currency,
               },
             );
 
