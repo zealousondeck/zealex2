@@ -33,6 +33,7 @@ import { ThemeProvider, useTheme } from "@/lib/theme";
 import { useNotifications, useRealtimeSync } from "@/lib/dashboard-data";
 import { useIsAdmin } from "@/lib/roles";
 import { useAppSettings } from "@/lib/settings";
+import { useGeoCountry, type PaystackCountryCode } from "@/lib/geo-wallets";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { clearDepositAttempts } from "@/lib/deposit-attempts";
@@ -100,7 +101,7 @@ function DashboardInner() {
   const queryClient = useQueryClient();
 
   const { data: notifications } = useNotifications();
-  const { data: isAdmin } = useIsAdmin(); const { data: appSettings } = useAppSettings(); const isMaintenance = Boolean(appSettings?.maintenance_mode);
+  const { data: isAdmin } = useIsAdmin(); const { data: appSettings } = useAppSettings(); const { data: geo } = useGeoCountry(); const COUNTRY_FLAGS: Record<PaystackCountryCode, string> = { NG: "🇳🇬", GH: "🇬🇭", KE: "🇰🇪", ZA: "🇿🇦", CI: "🇨🇮" }; const countryBadge = geo ? <span title={geo.name} className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/80 px-2 py-0.5 text-xs font-bold text-foreground">{COUNTRY_FLAGS[geo.country]} {geo.country}</span> : null; const isMaintenance = Boolean(appSettings?.maintenance_mode);
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 
   const [exchangeOpen, setExchangeOpen] = useState(false);
@@ -173,12 +174,10 @@ function DashboardInner() {
               aria-controls="dashboard-mobile-nav"
             >
               <Menu className="h-5 w-5" />
-            </Button><div className="hidden lg:block"><Logo /></div>
+            </Button><div className="hidden lg:flex lg:items-center lg:gap-2"><Logo />{countryBadge}</div>
           </div>
 
-          <div className="justify-self-center lg:hidden">
-            <Logo />
-          </div>
+          <div className="flex items-center gap-1.5 justify-self-center lg:hidden"><Logo />{countryBadge}</div>
 
           <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
             <Link

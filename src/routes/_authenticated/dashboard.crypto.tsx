@@ -262,7 +262,62 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           <h1 className="font-display text-2xl font-extrabold">Buy {symbol} with Naira</h1>
           {!enabled ? <p className="text-sm text-muted-foreground">Crypto purchases are temporarily paused by administrator.</p> : (
             <form onSubmit={onBuy} className="space-y-4">
+              {mode === "buy" ? (
+            <>
               <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Coin</Label>
+                  <Select value={symbol} onValueChange={pickCoin}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {SUPPORTED_COINS.map((c) => (
+                        <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Network</Label>
+                  <Select value={network} onValueChange={(v) => { setSogoAddress(""); setNetwork(v); }}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {coin.networks.map((n) => (
+                        <SelectItem key={n} value={n}>{n}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="buy-ngn-amt">Amount to Spend (NGN)</Label>
+                <Input id="buy-ngn-amt" type="number" min="1000" step="any" value={buyNgn} onChange={(e) => setBuyNgn(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="buy-wallet-dest">Your {symbol} ({network}) Wallet Address</Label>
+                <Input id="buy-wallet-dest" placeholder={`Paste your ${network} wallet address`} value={buyAddr} onChange={(e) => setBuyAddr(e.target.value)} />
+              </div>
+              <div className="rounded-xl border border-border bg-secondary/50 p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Estimated {symbol} Received</span>
+                  <span className="font-display text-lg font-extrabold text-gold">
+                    {(() => {
+                      const m = Number((buyCfg.data?.margins as Record<string, unknown> | undefined)?.[symbol] ?? 3);
+                      const live = buyCfg.data?.prices?.find((x) => x.symbol === symbol)?.ngn ?? 0;
+                      const r = live > 0 ? live * (1 + m / 100) : 0;
+                      const est = r > 0 ? (Number(buyNgn) || 0) / r : 0;
+                      return est > 0 ? `${est.toFixed(6)} ${symbol}` : "0.00";
+                    })()}
+                  </span>
+                </div>
+              </div>
+              <Button type="submit" variant="gold" className="w-full font-bold" disabled={buyBusy}>
+                {buyBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Buy {symbol} Now <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <>
+          <div className="grid gap-4 sm:grid-cols-2">
                 <div><Label>Coin</Label><Select value={symbol} onValueChange={pickCoin}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_COINS.map((c) => <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>)}</SelectContent></Select></div>
                 <div><Label>Network</Label><Select value={network} onValueChange={setNetwork}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{coin.networks.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></div>
               </div>
@@ -270,7 +325,9 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
               <div><Label>Your {symbol} ({network}) Wallet Address</Label><Input placeholder="Paste wallet address" value={buyAddr} onChange={(e) => setBuyAddr(e.target.value)} /></div>
               <div className="rounded-xl border border-border bg-secondary/50 p-4 text-sm flex justify-between"><span>You Receive</span><span className="font-bold text-gold">{est > 0 ? `${est.toFixed(6)} ${symbol}` : "0.00"}</span></div>
               <Button type="submit" variant="gold" className="w-full" disabled={buyBusy || !(rate > 0)}>{buyBusy ? "Processing..." : `Buy ${symbol} Now`}</Button>
-            </form>
+                </>
+          )}
+        </form>
           )}
         </div>
       </div>
@@ -369,9 +426,64 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
         </div>
 <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         <form
-          onSubmit={onSubmit}
+          onSubmit={mode === "buy" ? onBuy : onSubmit}
           className="space-y-5 rounded-2xl border border-border bg-card p-5"
         >
+          {mode === "buy" ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Coin</Label>
+                  <Select value={symbol} onValueChange={pickCoin}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {SUPPORTED_COINS.map((c) => (
+                        <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Network</Label>
+                  <Select value={network} onValueChange={(v) => { setSogoAddress(""); setNetwork(v); }}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {coin.networks.map((n) => (
+                        <SelectItem key={n} value={n}>{n}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="buy-ngn-amt">Amount to Spend (NGN)</Label>
+                <Input id="buy-ngn-amt" type="number" min="1000" step="any" value={buyNgn} onChange={(e) => setBuyNgn(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="buy-wallet-dest">Your {symbol} ({network}) Wallet Address</Label>
+                <Input id="buy-wallet-dest" placeholder={`Paste your ${network} wallet address`} value={buyAddr} onChange={(e) => setBuyAddr(e.target.value)} />
+              </div>
+              <div className="rounded-xl border border-border bg-secondary/50 p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Estimated {symbol} Received</span>
+                  <span className="font-display text-lg font-extrabold text-gold">
+                    {(() => {
+                      const m = Number((buyCfg.data?.margins as Record<string, unknown> | undefined)?.[symbol] ?? 3);
+                      const live = buyCfg.data?.prices?.find((x) => x.symbol === symbol)?.ngn ?? 0;
+                      const r = live > 0 ? live * (1 + m / 100) : 0;
+                      const est = r > 0 ? (Number(buyNgn) || 0) / r : 0;
+                      return est > 0 ? `${est.toFixed(6)} ${symbol}` : "0.00";
+                    })()}
+                  </span>
+                </div>
+              </div>
+              <Button type="submit" variant="gold" className="w-full font-bold" disabled={buyBusy}>
+                {buyBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Buy {symbol} Now <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Coin</Label>
@@ -536,6 +648,8 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           <p className="text-center text-[11px] text-muted-foreground">
             Orders are credited to your wallet after the Zealex desk confirms the transfer on-chain.
           </p>
+            </>
+          )}
         </form>
 
         <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">

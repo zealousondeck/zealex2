@@ -44,7 +44,7 @@ const adminSettingSchema = z.object({
     "maintenance_mode",
     "assistant_facts",
     "crypto_margins",
-    "crypto_deposit_wallets", "provider_toggles",
+    "crypto_deposit_wallets", "provider_toggles", "country_services",
   ]),
   value: z.unknown(),
 });

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { useAppSettings, useUpdateSetting } from "@/lib/settings";
+import { DEFAULT_COUNTRY_SERVICES, PAYSTACK_COUNTRIES, type PaystackCountryCode } from "@/lib/geo-wallets";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ quidax: true, sogo: false, dojah: true });
+  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ quidax: true, sogo: false, dojah: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ function SettingsPage() {
     const f: Record<string, string> = {};
     for (const field of FIELDS) f[field.key] = String(data[field.key] ?? "");
     setForm(f);
-    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), dojah: pt.dojah !== false });
+    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), dojah: pt.dojah !== false }); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
     const raw = data.assistant_facts;
     if (Array.isArray(raw)) {
       setFacts(
@@ -79,7 +80,7 @@ function SettingsPage() {
         const value = field.type === "number" ? Number(raw) : raw;
         await update.mutateAsync({ key: field.key, value });
       }
-      await update.mutateAsync({ key: "maintenance_mode", value: maintenance }); await update.mutateAsync({ key: "provider_toggles", value: providers });
+      await update.mutateAsync({ key: "maintenance_mode", value: maintenance }); await update.mutateAsync({ key: "provider_toggles", value: providers }); await update.mutateAsync({ key: "country_services", value: countryServices });
       await update.mutateAsync({ key: "assistant_facts", value: cleaned });
       setFacts(cleaned);
       toast.success("Settings saved");
@@ -167,6 +168,38 @@ function SettingsPage() {
           </>
         )}
       </div>
+
+            <div className="mt-6 space-y-3 rounded-xl border border-border p-4">
+              <div>
+                <p className="font-semibold">Country &amp; Regional Service Controls (Paystack Markets)</p>
+                <p className="text-xs text-muted-foreground">
+                  Choose which services appear in each country based on user IP location.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {(Object.keys(PAYSTACK_COUNTRIES) as PaystackCountryCode[]).map((code) => {
+                  const cfg = countryServices[code];
+                  return (
+                    <div key={code} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-background p-3">
+                      <div className="min-w-36">
+                        <p className="text-sm font-bold">{PAYSTACK_COUNTRIES[code].name} ({PAYSTACK_COUNTRIES[code].currency})</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-4 text-xs">
+                        {(["crypto", "giftcard", "bills", "cards"] as const).map((svc) => (
+                          <label key={svc} className="flex items-center gap-1.5 font-semibold capitalize">
+                            <Switch
+                              checked={cfg[svc]}
+                              onCheckedChange={(v) => setCountryServices((prev) => ({ ...prev, [code]: { ...prev[code], [svc]: v } }))}
+                            />
+                            {svc === "giftcard" ? "Gift Cards" : svc === "cards" ? "Dollar Card" : svc}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
       {/* Zealex Assistant confirmed facts */}
       <div className="rounded-2xl border border-border bg-card p-6">

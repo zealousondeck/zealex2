@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
+import { useCountryServices, useMultiWallets, formatCurrencyAmount, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
 import { nairaFormatter } from "@/lib/market-data";
 import { StageTracker } from "@/components/dashboard/StageTracker";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
@@ -33,12 +34,12 @@ const quickActions = [
 ] as const;
 
 function WalletPage() {
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(false); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [selectedCurrency, setSelectedCurrency] = useState<PaystackCurrency | null>(null); const activeCurrency = selectedCurrency ?? geo?.currency ?? "NGN";
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
 
-  const balance = wallet?.balance ?? 0;
+  const activeWallet = multiWallets.find((w) => w.currency === activeCurrency); const balance = activeWallet ? Number(activeWallet.balance) : activeCurrency === "NGN" ? (wallet?.balance ?? 0) : 0;
   const firstName =
     profile?.full_name?.trim().split(/\s+/)[0] || profile?.email?.split("@")[0] || "trader";
 
@@ -66,7 +67,7 @@ function WalletPage() {
             <Skeleton className="h-10 w-48 bg-white/10" />
           ) : (
             <span className="text-3xl font-bold tracking-normal sm:text-4xl">
-              {hidden ? "••••••" : nairaFormatter.format(balance)}
+              {hidden ? "••••••" : formatCurrencyAmount(balance, activeCurrency)}
             </span>
           )}
         </div>

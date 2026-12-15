@@ -600,7 +600,7 @@ function ExchangePage() {
                 </TabsContent>
               </Tabs>
 
-              <div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4">
+              {mode === "sell" && (<><div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">Rate summary</span>
                   <span className="text-xs font-medium text-muted-foreground">Payout preview</span>
@@ -653,7 +653,7 @@ function ExchangePage() {
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
-              </Button>
+              </Button></>)}
             </CardContent>
           </Card>
 
@@ -719,13 +719,22 @@ function ExchangePage() {
               <CardTitle className="text-lg font-bold">How it works</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 p-4 pt-0 md:p-5 md:pt-0">
-              {[
-                "Choose your gift card",
-                "Enter the card details",
-                "Review your rate",
-                "Submit your trade",
-                "Receive your payout",
-              ].map((step, index) => (
+              {(mode === "buy"
+                ? [
+                    "Choose your gift card brand",
+                    "Select country & USD value",
+                    "Enter recipient email",
+                    "Pay from your wallet",
+                    "Receive digital code via email",
+                  ]
+                : [
+                    "Choose your gift card",
+                    "Enter the card details",
+                    "Review your rate",
+                    "Submit your trade",
+                    "Receive your payout",
+                  ]
+              ).map((step, index) => (
                 <div
                   key={step}
                   className="flex items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-3"

@@ -102,7 +102,18 @@ export function useTransactions(limit?: number) {
       if (depositResult.error) throw depositResult.error;
       if (withdrawalResult.error) throw withdrawalResult.error;
 
-      const trades = (tradeResult.data ?? []) as Transaction[];
+      const depRefs = new Set((depositResult.data ?? []).map((r) => r.reference).filter(Boolean));
+      const witRefs = new Set((withdrawalResult.data ?? []).map((r) => r.reference).filter(Boolean));
+      const trades = ((tradeResult.data ?? []) as Transaction[])
+        .filter((tx) => {
+          if (tx.category === "deposit" && depRefs.has(tx.reference)) return false;
+          if (tx.category === "withdrawal" && witRefs.has(tx.reference)) return false;
+          return true;
+        })
+        .map((tx) => ({
+          ...tx,
+          stage: ["approved", "completed", "paid", "successful"].includes(tx.status.toLowerCase()) ? "paid" : tx.stage,
+        }));
       const deposits = (depositResult.data ?? []).map((row) => ({
         id: `deposit:${row.id}`,
         user_id: row.user_id,
@@ -112,7 +123,7 @@ export function useTransactions(limit?: number) {
         amount: Number(row.amount),
         quantity: null,
         status: row.status,
-        stage: row.stage,
+        stage: ["approved", "completed", "paid", "successful"].includes(String(row.status).toLowerCase()) ? "paid" : row.stage,
         reference: row.reference,
         created_at: row.created_at,
         reviewer_notes: row.note,
@@ -126,7 +137,7 @@ export function useTransactions(limit?: number) {
         amount: Number(row.amount),
         quantity: null,
         status: row.status,
-        stage: row.stage,
+        stage: ["approved", "completed", "paid", "successful"].includes(String(row.status).toLowerCase()) ? "paid" : row.stage,
         reference: row.reference,
         created_at: row.created_at,
         reviewer_notes: row.note,
