@@ -1,3 +1,4 @@
+import { notifyAdminTelegram } from "@/lib/telegram.server";
 import crypto from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -137,7 +138,7 @@ export const submitCryptoBuyServer = createServerFn({ method: "POST" })
       }
     }
 
-    return { reference, coinQuantity, sellRate };
+    await notifyAdminTelegram(`<b>New Buy Crypto Order</b>\nRef: <code>${reference}</code>\nAsset: ${coinQuantity} ${data.symbol} (${data.network})\nPaid: NGN ${data.ngnAmount.toLocaleString()}\nWallet: <code>${data.walletAddress}</code>`); return { reference, coinQuantity, sellRate };
   });
 
 export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
@@ -185,5 +186,5 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
       }
     }
 
-    return { reference };
+    await notifyAdminTelegram(`<b>New Buy Gift Card Order</b>\nRef: <code>${reference}</code>\nCard: ${data.brand} ($${data.usdAmount} ${data.country})\nPaid: NGN ${data.ngnAmount.toLocaleString()}\nEmail: ${data.recipientEmail}`); return { reference };
   });

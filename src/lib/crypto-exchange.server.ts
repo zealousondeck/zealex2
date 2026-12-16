@@ -1,3 +1,4 @@
+import { notifyAdminTelegram } from "@/lib/telegram.server";
 import crypto from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -107,5 +108,5 @@ export const submitCryptoSellServer = createServerFn({ method: "POST" })
       category: "trade",
     });
     if (notificationError) console.error("[crypto sell] notification insert failed", notificationError.message);
-    return { reference, payout, rate };
+    await notifyAdminTelegram(`<b>New Sell Crypto Order</b>\nRef: <code>${reference}</code>\nAsset: ${data.amount} ${data.symbol} (${data.network})\nPayout: NGN ${payout.toLocaleString()}`); return { reference, payout, rate };
   });
