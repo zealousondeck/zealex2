@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
-import { useCountryServices, useMultiWallets, formatCurrencyAmount, convertCurrency, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
+import { useCountryServices, useMultiWallets, useActiveCurrency, formatCurrencyAmount, convertCurrency, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
 import { nairaFormatter } from "@/lib/market-data";
 import { StageTracker } from "@/components/dashboard/StageTracker";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
@@ -34,7 +34,7 @@ const quickActions = [
 ] as const;
 
 function WalletPage() {
-  const [hidden, setHidden] = useState(false); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [selectedCurrency, setSelectedCurrency] = useState<PaystackCurrency | null>(null); const activeCurrency = selectedCurrency ?? geo?.currency ?? "NGN";
+  const [hidden, setHidden] = useState(false); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
@@ -215,7 +215,7 @@ function EmptyTransactions() {
   );
 }
 
-export function TransactionRow({ tx }: { tx: Transaction }) {
+export function TransactionRow({ tx }: { tx: Transaction }) { const [activeCurrency] = useActiveCurrency(); const txSourceCurr = ((tx.asset && tx.asset in { NGN:1, GHS:1, KES:1, ZAR:1, XOF:1 }) ? tx.asset : "NGN") as PaystackCurrency; const displayAmount = convertCurrency(Number(tx.amount), txSourceCurr, activeCurrency);
   const isCredit = tx.type === "sell" || tx.type === "deposit" || tx.type === "credit";
   const Icon =
     tx.category === "giftcard"
@@ -248,7 +248,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <div className="text-right">
           <p className={cn("font-bold", isCredit ? "text-success" : "text-foreground")}>
             {isCredit ? "+" : "-"}
-            {nairaFormatter.format(Number(tx.amount))}
+            {formatCurrencyAmount(displayAmount, activeCurrency)}
           </p>
           <StatusBadge status={tx.status} />
         </div>
@@ -266,8 +266,8 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             createdAt: tx.created_at,
             transactionType: `${tx.type} · ${tx.category}`,
             asset: tx.asset,
-            amount: Number(tx.amount),
-            currency: "NGN",
+            amount: displayAmount,
+            currency: activeCurrency,
             quantity: tx.quantity,
             quantityLabel: tx.category === "giftcard" ? "Card value" : "Quantity",
             stage: tx.stage,

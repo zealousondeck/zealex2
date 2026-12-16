@@ -111,3 +111,32 @@ export function convertCurrency(amount: number, from: PaystackCurrency, to: Pays
   const inUsd = amount / (USD_FX_RATES[from] || 1550);
   return inUsd * (USD_FX_RATES[to] || 1550);
 }
+
+import { useState, useEffect } from "react";
+
+const CURRENCY_EVENT = "zealex:currency-change";
+
+export function setGlobalActiveCurrency(curr: PaystackCurrency) {
+  if (typeof window !== "undefined") {
+    window.sessionStorage.setItem("zealex_active_currency", curr);
+    window.dispatchEvent(new CustomEvent(CURRENCY_EVENT, { detail: curr }));
+  }
+}
+
+export function useActiveCurrency(): [PaystackCurrency, (c: PaystackCurrency) => void] {
+  const { data: geo } = useGeoCountry();
+  const [stored, setStored] = useState<PaystackCurrency | null>(() => {
+    if (typeof window === "undefined") return null;
+    const v = window.sessionStorage.getItem("zealex_active_currency") as PaystackCurrency | null;
+    return v && v in USD_FX_RATES ? v : null;
+  });
+
+  useEffect(() => {
+    const handler = (e: Event) => setStored((e as CustomEvent<PaystackCurrency>).detail);
+    window.addEventListener(CURRENCY_EVENT, handler);
+    return () => window.removeEventListener(CURRENCY_EVENT, handler);
+  }, []);
+
+  const active = stored ?? geo?.currency ?? "NGN";
+  return [active, setGlobalActiveCurrency];
+}

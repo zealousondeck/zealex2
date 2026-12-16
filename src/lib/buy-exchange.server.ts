@@ -6,6 +6,7 @@ import { roundMoney } from "@/lib/finance";
 import { fetchCryptoMarketData } from "@/lib/crypto-market.functions";
 import { quidaxRequest } from "@/lib/quidax/client";
 import { createBitrefillOrder } from "@/lib/bitrefill/client";
+import { eisyCall } from "@/lib/eisy/client";
 
 const buyCryptoSchema = z.object({
   symbol: z.enum(["BTC", "ETH", "USDT", "BNB", "SOL"]),
@@ -63,7 +64,7 @@ export const getBuyExchangeConfigServer = createServerFn({ method: "GET" })
     return {
       cryptoEnabled: toggles.quidax !== false || Boolean(toggles.sogo),
       quidaxEnabled: toggles.quidax !== false,
-      giftCardBuyEnabled: toggles.bitrefill !== false || Boolean(toggles.sogo),
+      giftCardBuyEnabled: toggles.eisy !== false || toggles.bitrefill !== false || Boolean(toggles.sogo),
       margins,
       prices: market.prices,
     };
@@ -147,7 +148,7 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
     const { data: toggleRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle();
     const toggles = (toggleRow?.value ?? {}) as Record<string, unknown>;
 
-    if (toggles.bitrefill === false && !toggles.sogo) {
+    if (toggles.eisy === false && toggles.bitrefill === false && !toggles.sogo) {
       throw new Error("Gift card purchases are coming soon. You can sell gift cards anytime.");
     }
 

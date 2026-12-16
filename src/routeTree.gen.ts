@@ -17,6 +17,7 @@ import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CryptoToNairaRouteImport } from './routes/crypto-to-naira'
 import { Route as DiditWebhookRouteImport } from './routes/didit-webhook'
 import { Route as DojahWebhookRouteImport } from './routes/dojah-webhook'
+import { Route as EisyWebhookRouteImport } from './routes/eisy-webhook'
 import { Route as EsimRouteImport } from './routes/esim'
 import { Route as GiftCardExchangeRouteImport } from './routes/gift-card-exchange'
 import { Route as PaystackWebhookRouteImport } from './routes/paystack-webhook'
@@ -24,6 +25,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SogoWebhookRouteImport } from './routes/sogo-webhook'
 import { Route as VirtualDollarCardRouteImport } from './routes/virtual-dollar-card'
+import { Route as ZenditWebhookRouteImport } from './routes/zendit-webhook'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -104,6 +106,11 @@ const DojahWebhookRoute = DojahWebhookRouteImport.update({
   path: '/dojah-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EisyWebhookRoute = EisyWebhookRouteImport.update({
+  id: '/eisy-webhook',
+  path: '/eisy-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EsimRoute = EsimRouteImport.update({
   id: '/esim',
   path: '/esim',
@@ -137,6 +144,11 @@ const SogoWebhookRoute = SogoWebhookRouteImport.update({
 const VirtualDollarCardRoute = VirtualDollarCardRouteImport.update({
   id: '/virtual-dollar-card',
   path: '/virtual-dollar-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZenditWebhookRoute = ZenditWebhookRouteImport.update({
+  id: '/zendit-webhook',
+  path: '/zendit-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -374,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/crypto-to-naira': typeof CryptoToNairaRoute
   '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
+  '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -381,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
   '/virtual-dollar-card': typeof VirtualDollarCardRoute
+  '/zendit-webhook': typeof ZenditWebhookRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/api/chat': typeof ApiChatRoute
@@ -430,6 +444,7 @@ export interface FileRoutesByTo {
   '/crypto-to-naira': typeof CryptoToNairaRoute
   '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
+  '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -437,6 +452,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
   '/virtual-dollar-card': typeof VirtualDollarCardRoute
+  '/zendit-webhook': typeof ZenditWebhookRoute
   '/api/chat': typeof ApiChatRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/auth/forgot': typeof AuthForgotRoute
@@ -486,6 +502,7 @@ export interface FileRoutesById {
   '/crypto-to-naira': typeof CryptoToNairaRoute
   '/didit-webhook': typeof DiditWebhookRoute
   '/dojah-webhook': typeof DojahWebhookRoute
+  '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
@@ -493,6 +510,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sogo-webhook': typeof SogoWebhookRoute
   '/virtual-dollar-card': typeof VirtualDollarCardRoute
+  '/zendit-webhook': typeof ZenditWebhookRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/api/chat': typeof ApiChatRoute
@@ -544,6 +562,7 @@ export interface FileRouteTypes {
     | '/crypto-to-naira'
     | '/didit-webhook'
     | '/dojah-webhook'
+    | '/eisy-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -551,6 +570,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sogo-webhook'
     | '/virtual-dollar-card'
+    | '/zendit-webhook'
     | '/admin'
     | '/dashboard'
     | '/api/chat'
@@ -600,6 +620,7 @@ export interface FileRouteTypes {
     | '/crypto-to-naira'
     | '/didit-webhook'
     | '/dojah-webhook'
+    | '/eisy-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -607,6 +628,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sogo-webhook'
     | '/virtual-dollar-card'
+    | '/zendit-webhook'
     | '/api/chat'
     | '/auth/confirm'
     | '/auth/forgot'
@@ -655,6 +677,7 @@ export interface FileRouteTypes {
     | '/crypto-to-naira'
     | '/didit-webhook'
     | '/dojah-webhook'
+    | '/eisy-webhook'
     | '/esim'
     | '/gift-card-exchange'
     | '/paystack-webhook'
@@ -662,6 +685,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sogo-webhook'
     | '/virtual-dollar-card'
+    | '/zendit-webhook'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/api/chat'
@@ -713,6 +737,7 @@ export interface RootRouteChildren {
   CryptoToNairaRoute: typeof CryptoToNairaRoute
   DiditWebhookRoute: typeof DiditWebhookRoute
   DojahWebhookRoute: typeof DojahWebhookRoute
+  EisyWebhookRoute: typeof EisyWebhookRoute
   EsimRoute: typeof EsimRoute
   GiftCardExchangeRoute: typeof GiftCardExchangeRoute
   PaystackWebhookRoute: typeof PaystackWebhookRoute
@@ -720,6 +745,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SogoWebhookRoute: typeof SogoWebhookRoute
   VirtualDollarCardRoute: typeof VirtualDollarCardRoute
+  ZenditWebhookRoute: typeof ZenditWebhookRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiFilesSplatRoute: typeof ApiFilesSplatRoute
 }
@@ -782,6 +808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DojahWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/eisy-webhook': {
+      id: '/eisy-webhook'
+      path: '/eisy-webhook'
+      fullPath: '/eisy-webhook'
+      preLoaderRoute: typeof EisyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/esim': {
       id: '/esim'
       path: '/esim'
@@ -829,6 +862,13 @@ declare module '@tanstack/react-router' {
       path: '/virtual-dollar-card'
       fullPath: '/virtual-dollar-card'
       preLoaderRoute: typeof VirtualDollarCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zendit-webhook': {
+      id: '/zendit-webhook'
+      path: '/zendit-webhook'
+      fullPath: '/zendit-webhook'
+      preLoaderRoute: typeof ZenditWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -1249,6 +1289,7 @@ const rootRouteChildren: RootRouteChildren = {
   CryptoToNairaRoute: CryptoToNairaRoute,
   DiditWebhookRoute: DiditWebhookRoute,
   DojahWebhookRoute: DojahWebhookRoute,
+  EisyWebhookRoute: EisyWebhookRoute,
   EsimRoute: EsimRoute,
   GiftCardExchangeRoute: GiftCardExchangeRoute,
   PaystackWebhookRoute: PaystackWebhookRoute,
@@ -1256,6 +1297,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SogoWebhookRoute: SogoWebhookRoute,
   VirtualDollarCardRoute: VirtualDollarCardRoute,
+  ZenditWebhookRoute: ZenditWebhookRoute,
   ApiChatRoute: ApiChatRoute,
   ApiFilesSplatRoute: ApiFilesSplatRoute,
 }
