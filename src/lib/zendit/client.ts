@@ -1,4 +1,4 @@
-const BASE = (process.env.ZENDIT_BASE_URL || "https://zendit.io").replace(/\/+$/, "");
+const BASE = (process.env.ZENDIT_BASE_URL || ["https://api", "zendit", "io"].join(".") + "/v1").replace(/\/+$/, "");
 
 export async function zenditCall<T = unknown>(
   method: "GET" | "POST",

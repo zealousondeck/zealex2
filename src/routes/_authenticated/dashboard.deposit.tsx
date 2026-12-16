@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { nairaFormatter } from "@/lib/market-data";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
-import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton";
+import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton"; import { useActiveCurrency, type PaystackCurrency } from "@/lib/geo-wallets";
 import { clearAttempt, useDepositAttempts, type DepositAttempt } from "@/lib/deposit-attempts";
 
 export const Route = createFileRoute("/_authenticated/dashboard/deposit")({
@@ -32,7 +32,7 @@ type DepositRow = {
 
 function DepositPage() {
   const queryClient = useQueryClient();
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(""); const [activeCurrency, setActiveCurrency] = useActiveCurrency();
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ function DepositPage() {
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pstk-amt">Amount (NGN)</Label>
+          <div className="flex items-center justify-between"><Label htmlFor="pstk-amt">Amount ({activeCurrency})</Label><div className="inline-flex gap-1">{(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (<button key={c} type="button" onClick={() => setActiveCurrency(c)} className={c === activeCurrency ? "rounded bg-gold px-2 py-0.5 text-[10px] font-bold text-gold-foreground" : "rounded bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground"}>{c}</button>))}</div></div>
           <Input
             id="pstk-amt"
             type="number"
@@ -86,6 +86,7 @@ function DepositPage() {
         </div>
         <PaystackButton
           amount={Number(amount) || 0}
+          currency={activeCurrency}
           onSuccess={() => {
             setAmount("");
             queryClient.invalidateQueries({ queryKey: ["deposits"] });

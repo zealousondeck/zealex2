@@ -231,7 +231,7 @@ export function PaystackButton({
         ? "Confirming payment…"
         : phase === "done"
           ? "Wallet credited"
-          : `Pay ₦${amount ? amount.toLocaleString() : "0"} with Paystack`}
+          : `Pay ${({ NGN: "\u20A6", GHS: "\u20B5", KES: "KSh", ZAR: "R", XOF: "CFA" }[currency] ?? "\u20A6")}${amount ? amount.toLocaleString() : "0"} with Paystack`}
     </Button>
   );
 }
