@@ -267,3 +267,30 @@
   border: 1px solid rgba(255,255,255,0.16) !important;
   box-shadow: 0 16px 36px -8px rgba(0,0,0,0.45), inset 0 1px 1px 0 rgba(255,255,255,0.22), inset 0 -1px 1px 0 rgba(255,255,255,0.06) !important;
 }
+
+/* iPhone Pro Liquid Glass Ambient Mesh & Frosted Marble Edges */
+body {
+  background-image:
+    radial-gradient(at 12% 15%, rgba(234, 179, 8, 0.14) 0px, transparent 48%),
+    radial-gradient(at 88% 20%, rgba(56, 189, 248, 0.12) 0px, transparent 45%),
+    radial-gradient(at 50% 85%, rgba(234, 179, 8, 0.10) 0px, transparent 50%) !important;
+  background-attachment: fixed !important;
+}
+.liquid-glass, .bg-card, header, nav {
+  background: linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.42) 100%) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1.5px solid rgba(255,255,255,0.72) !important;
+  box-shadow:
+    0 14px 34px -8px rgba(15,23,42,0.12),
+    inset 0 1.5px 1px 0 rgba(255,255,255,0.95),
+    inset 0 -1.5px 2px 0 rgba(148,163,184,0.25) !important;
+}
+.dark .liquid-glass, .dark .bg-card, .dark header, .dark nav {
+  background: linear-gradient(135deg, rgba(28,33,46,0.68) 0%, rgba(16,19,28,0.50) 100%) !important;
+  border: 1.5px solid rgba(255,255,255,0.20) !important;
+  box-shadow:
+    0 16px 38px -8px rgba(0,0,0,0.50),
+    inset 0 1.5px 1px 0 rgba(255,255,255,0.28),
+    inset 0 -1.5px 2px 0 rgba(255,255,255,0.08) !important;
+}

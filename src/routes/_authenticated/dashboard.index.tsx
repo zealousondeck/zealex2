@@ -170,6 +170,7 @@ function WalletPage() {
             </ul>
           )}
         </div>
+        <div className="mt-4"><TargetRateLockCard /></div>
         <div className="mt-3 text-right">
           <Link to="/dashboard/transactions" className="text-sm font-semibold text-gold hover:underline">
             View all transactions

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
+
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +26,7 @@ function DepositPage() {
   const [activeCurrency, setActiveCurrency] = useActiveCurrency();
   const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack");
   const [flwBusy, setFlwBusy] = useState(false);
-  const startFlw = useServerFn(initFlutterwaveDeposit);
+  const startFlw = initFlutterwaveDeposit;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
