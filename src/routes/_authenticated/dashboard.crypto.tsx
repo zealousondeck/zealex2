@@ -26,7 +26,7 @@ import {
 import { generateCryptoDepositAddress, getCryptoRate, listCryptoAssets } from "@/lib/sogo/crypto";
 import { getBuyExchangeConfigServer, submitCryptoBuyServer } from "@/lib/buy-exchange.server";
 import { useCryptoRates } from "@/lib/rates";
-import { nairaFormatter } from "@/lib/market-data";
+import { nairaFormatter } from "@/lib/market-data"; import { useActiveCurrency, formatCurrencyAmount, convertCurrency } from "@/lib/geo-wallets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -534,21 +534,21 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           <div className="rounded-xl border border-border bg-secondary/50 p-4">
             <Row
               label="Live market value"
-              value={quote.marketNgn > 0 ? nairaFormatter.format(quote.marketNgn) : "—"}
+              value={quote.marketNgn > 0 ? fmtCurr(quote.marketNgn) : "—"}
               hint={priceRow?.usd ? `${usd.format(priceRow.usd)} / ${symbol}` : undefined}
             />
             <Row
               label={`Zealex buying rate (−${quote.margin}% margin)`}
               value={
                 effectiveQuote.zealexRate > 0
-                  ? nairaFormatter.format(effectiveQuote.zealexRate)
+                  ? fmtCurr(effectiveQuote.zealexRate)
                   : "—"
               }
             />
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
               <span className="text-sm font-semibold">Estimated payout</span>
               <span className="font-display text-xl font-extrabold text-gold">
-                {nairaFormatter.format(effectiveQuote.payout)}
+                {fmtCurr(effectiveQuote.payout)}
               </span>
             </div>
             {!quote.live && (
@@ -675,7 +675,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-gold">
-                      {nairaFormatter.format(Number(o.amount))}
+                      {fmtCurr(Number(o.amount))}
                     </p>
                     <span className="text-[10px] font-bold uppercase text-muted-foreground">
                       {o.status}

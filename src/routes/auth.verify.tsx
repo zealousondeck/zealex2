@@ -98,12 +98,12 @@ function VerifyPage() {
               role="alert"
               className="mt-3 rounded-xl bg-gold-soft p-3 text-sm font-medium text-foreground"
             >
-              Your email isn't verified yet. Enter your code below or request another verification
+              Your email isn't verified yet. Click the verification link in your inbox or request a new link below.
               email.
             </p>
           )}
           <p className="mt-1 text-sm text-muted-foreground">
-            Enter the 6-digit code we sent to{" "}
+            Click the verification link we sent to{" "}
             <span className="font-semibold text-foreground">{email || "your email"}</span>.
           </p>
 

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { nairaFormatter } from "@/lib/market-data";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
-import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton"; import { useActiveCurrency, type PaystackCurrency } from "@/lib/geo-wallets";
+import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton"; import { useActiveCurrency, type PaystackCurrency } from "@/lib/geo-wallets"; import { useServerFn } from "@tanstack/react-start"; import { initFlutterwaveDeposit } from "@/lib/flutterwave.functions";
 import { clearAttempt, useDepositAttempts, type DepositAttempt } from "@/lib/deposit-attempts";
 
 export const Route = createFileRoute("/_authenticated/dashboard/deposit")({
@@ -32,7 +32,7 @@ type DepositRow = {
 
 function DepositPage() {
   const queryClient = useQueryClient();
-  const [amount, setAmount] = useState(""); const [activeCurrency, setActiveCurrency] = useActiveCurrency();
+  const [amount, setAmount] = useState(""); const [activeCurrency, setActiveCurrency] = useActiveCurrency(); const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack"); const [flwBusy, setFlwBusy] = useState(false); const startFlw = useServerFn(initFlutterwaveDeposit);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -71,6 +71,7 @@ function DepositPage() {
             payment succeeds.
           </p>
         </div>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1"><button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-lg bg-gold py-1.5 text-xs font-bold text-gold-foreground" : "rounded-lg py-1.5 text-xs font-bold text-muted-foreground"}>Paystack</button><button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-lg bg-gold py-1.5 text-xs font-bold text-gold-foreground" : "rounded-lg py-1.5 text-xs font-bold text-muted-foreground"}>Flutterwave (NGN/GHS/KES/ZAR/XOF)</button></div>
         <div className="space-y-2">
           <div className="flex items-center justify-between"><Label htmlFor="pstk-amt">Amount ({activeCurrency})</Label><div className="inline-flex gap-1">{(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (<button key={c} type="button" onClick={() => setActiveCurrency(c)} className={c === activeCurrency ? "rounded bg-gold px-2 py-0.5 text-[10px] font-bold text-gold-foreground" : "rounded bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground"}>{c}</button>))}</div></div>
           <Input
@@ -84,17 +85,7 @@ function DepositPage() {
             placeholder="0.00"
           />
         </div>
-        <PaystackButton
-          amount={Number(amount) || 0}
-          currency={activeCurrency}
-          onSuccess={() => {
-            setAmount("");
-            queryClient.invalidateQueries({ queryKey: ["deposits"] });
-            queryClient.invalidateQueries({ queryKey: ["wallet"] });
-            queryClient.invalidateQueries({ queryKey: ["notifications"] });
-            queryClient.invalidateQueries({ queryKey: ["transactions"] });
-          }}
-        />
+        {gateway === "paystack" ? (<PaystackButton amount={Number(amount) || 0} currency={activeCurrency} onSuccess={() => { setAmount(""); queryClient.invalidateQueries({ queryKey: ["deposits"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); queryClient.invalidateQueries({ queryKey: ["notifications"] }); queryClient.invalidateQueries({ queryKey: ["transactions"] }); }} />) : (<Button type="button" variant="gold" className="w-full font-bold" disabled={flwBusy || !(Number(amount) > 0)} onClick={async () => { setFlwBusy(true); try { const r = await startFlw({ data: { amount: Number(amount), currency: activeCurrency } }); if (r?.link) window.location.href = r.link; } catch (e) { toast.error(e instanceof Error ? e.message : "Unable to start payment"); } finally { setFlwBusy(false); } }}>{flwBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Pay {activeCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Flutterwave</Button>)}
       </div>
 
       <PendingAttempts userId={userId} databaseRows={history} />

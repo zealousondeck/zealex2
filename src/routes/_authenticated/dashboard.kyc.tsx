@@ -150,7 +150,7 @@ function KycPage() {
         </>
       )}
 
-      {kyc && kyc.status !== "approved" && kyc.status === "rejected" && (<>{showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}</>)}
+      {kyc && kyc.status !== "approved" && (<>{showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}</>)}
 
       {canReviewKyc && <AdminKycQueue />}
     </div>

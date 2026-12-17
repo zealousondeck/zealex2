@@ -19,6 +19,7 @@ import { Route as DiditWebhookRouteImport } from './routes/didit-webhook'
 import { Route as DojahWebhookRouteImport } from './routes/dojah-webhook'
 import { Route as EisyWebhookRouteImport } from './routes/eisy-webhook'
 import { Route as EsimRouteImport } from './routes/esim'
+import { Route as FlutterwaveWebhookRouteImport } from './routes/flutterwave-webhook'
 import { Route as GiftCardExchangeRouteImport } from './routes/gift-card-exchange'
 import { Route as PaystackWebhookRouteImport } from './routes/paystack-webhook'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -114,6 +115,11 @@ const EisyWebhookRoute = EisyWebhookRouteImport.update({
 const EsimRoute = EsimRouteImport.update({
   id: '/esim',
   path: '/esim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlutterwaveWebhookRoute = FlutterwaveWebhookRouteImport.update({
+  id: '/flutterwave-webhook',
+  path: '/flutterwave-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiftCardExchangeRoute = GiftCardExchangeRouteImport.update({
@@ -388,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/dojah-webhook': typeof DojahWebhookRoute
   '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
+  '/flutterwave-webhook': typeof FlutterwaveWebhookRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -446,6 +453,7 @@ export interface FileRoutesByTo {
   '/dojah-webhook': typeof DojahWebhookRoute
   '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
+  '/flutterwave-webhook': typeof FlutterwaveWebhookRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -504,6 +512,7 @@ export interface FileRoutesById {
   '/dojah-webhook': typeof DojahWebhookRoute
   '/eisy-webhook': typeof EisyWebhookRoute
   '/esim': typeof EsimRoute
+  '/flutterwave-webhook': typeof FlutterwaveWebhookRoute
   '/gift-card-exchange': typeof GiftCardExchangeRoute
   '/paystack-webhook': typeof PaystackWebhookRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -564,6 +573,7 @@ export interface FileRouteTypes {
     | '/dojah-webhook'
     | '/eisy-webhook'
     | '/esim'
+    | '/flutterwave-webhook'
     | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
@@ -622,6 +632,7 @@ export interface FileRouteTypes {
     | '/dojah-webhook'
     | '/eisy-webhook'
     | '/esim'
+    | '/flutterwave-webhook'
     | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
@@ -679,6 +690,7 @@ export interface FileRouteTypes {
     | '/dojah-webhook'
     | '/eisy-webhook'
     | '/esim'
+    | '/flutterwave-webhook'
     | '/gift-card-exchange'
     | '/paystack-webhook'
     | '/reset-password'
@@ -739,6 +751,7 @@ export interface RootRouteChildren {
   DojahWebhookRoute: typeof DojahWebhookRoute
   EisyWebhookRoute: typeof EisyWebhookRoute
   EsimRoute: typeof EsimRoute
+  FlutterwaveWebhookRoute: typeof FlutterwaveWebhookRoute
   GiftCardExchangeRoute: typeof GiftCardExchangeRoute
   PaystackWebhookRoute: typeof PaystackWebhookRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -820,6 +833,13 @@ declare module '@tanstack/react-router' {
       path: '/esim'
       fullPath: '/esim'
       preLoaderRoute: typeof EsimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flutterwave-webhook': {
+      id: '/flutterwave-webhook'
+      path: '/flutterwave-webhook'
+      fullPath: '/flutterwave-webhook'
+      preLoaderRoute: typeof FlutterwaveWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gift-card-exchange': {
@@ -1291,6 +1311,7 @@ const rootRouteChildren: RootRouteChildren = {
   DojahWebhookRoute: DojahWebhookRoute,
   EisyWebhookRoute: EisyWebhookRoute,
   EsimRoute: EsimRoute,
+  FlutterwaveWebhookRoute: FlutterwaveWebhookRoute,
   GiftCardExchangeRoute: GiftCardExchangeRoute,
   PaystackWebhookRoute: PaystackWebhookRoute,
   ResetPasswordRoute: ResetPasswordRoute,

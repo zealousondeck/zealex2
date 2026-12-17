@@ -35,7 +35,7 @@ import { listGiftCardCatalog, listGiftCardRates, submitGiftCardSell } from "@/li
 import { getBuyExchangeConfigServer, submitGiftCardBuyServer } from "@/lib/buy-exchange.server";
 import { useKycGate } from "@/lib/giftcard-exchange";
 import { isValidGiftCardEcode } from "@/lib/giftcard-validation";
-import { CryptoExchangePage } from "./dashboard.crypto"; import { useCryptoMarket } from "@/lib/crypto-exchange";
+import { CryptoExchangePage } from "./dashboard.crypto"; import { useActiveCurrency, formatCurrencyAmount, convertCurrency } from "@/lib/geo-wallets"; import { useCryptoMarket } from "@/lib/crypto-exchange";
 
 const searchSchema = z.object({
   tab: z.enum(["crypto", "giftcard"]).catch("giftcard"),
@@ -80,7 +80,7 @@ function ExchangePage() {
   const fetchCatalog = useServerFn(listGiftCardCatalog);
   const fetchRates = useServerFn(listGiftCardRates);
   const submitSell = useServerFn(submitGiftCardSell);
-  const { data: kyc, isLoading: isKycLoading } = useKycGate(); const liveMarket = useCryptoMarket(); const liveUsdNgn = liveMarket.data?.prices?.find((p) => p.symbol === "USDT")?.ngn ?? 0;
+  const { data: kyc, isLoading: isKycLoading } = useKycGate(); const [activeCurrency] = useActiveCurrency(); const fmtCurr = (ngn: number) => formatCurrencyAmount(convertCurrency(ngn, "NGN", activeCurrency), activeCurrency); const liveMarket = useCryptoMarket(); const liveUsdNgn = liveMarket.data?.prices?.find((p) => p.symbol === "USDT")?.ngn ?? 0;
 
   const catalogQuery = useQuery({
     queryKey: ["sogo", "giftcards", "catalog"],
@@ -589,8 +589,8 @@ function ExchangePage() {
                       </div>
                     </div>
                     <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 p-4">
-                      <span className="text-sm font-semibold">Total Cost (NGN Wallet)</span>
-                      <span className="font-display text-xl font-extrabold text-gold">{nairaFormatter.format(ngnBuyCost)}</span>
+                      <span className="text-sm font-semibold">Total Cost ({activeCurrency})</span>
+                      <span className="font-display text-xl font-extrabold text-gold">{fmtCurr(ngnBuyCost)}</span>
                     </div>
                     <Button type="submit" variant="gold" className="h-12 w-full rounded-xl font-bold" disabled={gcBusy || !(usdBuyVal > 0)}>
                       {gcBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -618,13 +618,13 @@ function ExchangePage() {
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-muted-foreground">Rate</span>
                     <span className="font-semibold text-foreground">
-                      {nairaFormatter.format(rate)} / unit
+                      {fmtCurr(rate)} / unit
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                     <span className="text-muted-foreground">Estimated payout</span>
                     <span className="text-lg font-extrabold text-gold">
-                      {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
+                      {numericAmount > 0 ? fmtCurr(estimatedValue) : "—"}
                     </span>
                   </div>
                 </div>
@@ -701,13 +701,13 @@ function ExchangePage() {
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Current rate</span>
                   <span className="font-semibold text-foreground">
-                    {nairaFormatter.format(rate)} / unit
+                    {fmtCurr(rate)} / unit
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-border pt-2">
                   <span className="text-muted-foreground">Payout</span>
                   <span className="text-base font-extrabold text-gold">
-                    {numericAmount > 0 ? nairaFormatter.format(Math.round(estimatedValue)) : "—"}
+                    {numericAmount > 0 ? fmtCurr(estimatedValue) : "—"}
                   </span>
                 </div>
               </div>

@@ -26,7 +26,7 @@ type Tab = "login" | "signup";
 function AuthPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("login");
-  const [fullName, setFullName] = useState("");
+  const [fullName, setFullName] = useState(""); const [nationality, setNationality] = useState("NG");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -67,7 +67,7 @@ function AuthPage() {
           password: pwResult.data,
           options: {
             emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
-            data: { full_name: nameResult.data },
+            data: { full_name: nameResult.data, country: nationality },
           },
         });
         if (error) throw error;
@@ -75,7 +75,7 @@ function AuthPage() {
           setDuplicateEmail(true);
           return;
         }
-        toast.success("We sent a verification code to your email");
+        toast.success("We sent a verification link to your email");
         navigate({ to: "/auth/verify", search: { email: emailResult.data } });
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -176,17 +176,23 @@ function AuthPage() {
           )}
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-            {tab === "signup" && (
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full name</Label>
-                <Input
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Jane Doe"
-                  autoComplete="name"
-                />
-              </div>
+                        {tab === "signup" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">Full name</Label>
+                  <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" autoComplete="name" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="nationality">Nationality / Country</Label>
+                  <select id="nationality" value={nationality} onChange={(e) => setNationality(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <option value="NG">Nigeria (NGN)</option>
+                    <option value="GH">Ghana (GHS)</option>
+                    <option value="KE">Kenya (KES)</option>
+                    <option value="ZA">South Africa (ZAR)</option>
+                    <option value="CI">Côte d'Ivoire (XOF)</option>
+                  </select>
+                </div>
+              </>
             )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
