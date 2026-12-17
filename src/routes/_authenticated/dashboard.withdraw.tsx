@@ -1,3 +1,4 @@
+import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -127,7 +128,7 @@ function WithdrawPage() {
       }),
     onSuccess: (r) => {
       if (r.duplicate) toast.info("This withdrawal request was already submitted");
-      else toast.success(`Withdrawal of ${nairaFormatter.format(amountNumber)} submitted`);
+      else toast.success(`Withdrawal of ${fmtCurr(amountNumber)} submitted`);
       idempotencyKey.current = `${Date.now().toString(36)}${Math.random()
         .toString(36)
         .slice(2, 10)}`;
@@ -175,7 +176,7 @@ function WithdrawPage() {
           <h1 className="text-2xl font-bold">Withdraw</h1>
           <p className="text-sm text-muted-foreground">
             Available:{" "}
-            <span className="font-bold text-foreground">{nairaFormatter.format(balance)}</span>
+            <span className="font-bold text-foreground">{fmtCurr(balance)}</span>
           </p>
         </div>
       </div>

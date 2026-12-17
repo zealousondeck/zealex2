@@ -137,7 +137,7 @@ function KycPage() {
         </div>
       </div>
 
-      {isLoading ? (
+      {showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}{isLoading ? (
         <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
           Loading…
         </div>
@@ -145,12 +145,12 @@ function KycPage() {
         <StatusCard kyc={kyc} />
       ) : (
         <>
-          {showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}{!showDidit && !showDojah && (<div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Identity verification is currently paused by administrator.</div>)}
+          
           
         </>
       )}
 
-      {kyc && kyc.status !== "approved" && (<>{showDidit && <DiditVerificationCard />}{showDojah && <DojahVerificationButton />}</>)}
+      
 
       {canReviewKyc && <AdminKycQueue />}
     </div>

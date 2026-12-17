@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { nairaFormatter } from "@/lib/market-data";
 import { ReceiptActions } from "@/components/dashboard/ReceiptActions";
-import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton"; import { useActiveCurrency, type PaystackCurrency } from "@/lib/geo-wallets"; import { useServerFn } from "@tanstack/react-start"; import { initFlutterwaveDeposit } from "@/lib/flutterwave.functions";
+import { PaystackButton, useVerifyDeposit } from "@/components/dashboard/PaystackButton";
+import { useActiveCurrency, fmtCurr, type PaystackCurrency } from "@/lib/geo-wallets";
+import { useServerFn } from "@tanstack/react-start";
+import { initFlutterwaveDeposit } from "@/lib/flutterwave.functions";
 import { clearAttempt, useDepositAttempts, type DepositAttempt } from "@/lib/deposit-attempts";
 
 export const Route = createFileRoute("/_authenticated/dashboard/deposit")({

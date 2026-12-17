@@ -140,3 +140,14 @@ export function useActiveCurrency(): [PaystackCurrency, (c: PaystackCurrency) =>
   const active = stored ?? geo?.currency ?? "NGN";
   return [active, setGlobalActiveCurrency];
 }
+
+export function getStoredActiveCurrency(): PaystackCurrency {
+  if (typeof window === "undefined") return "NGN";
+  const v = window.sessionStorage.getItem("zealex_active_currency") as PaystackCurrency | null;
+  return v && v in USD_FX_RATES ? v : "NGN";
+}
+
+export function fmtCurr(ngnAmount: number, currency?: PaystackCurrency): string {
+  const target = currency ?? getStoredActiveCurrency();
+  return formatCurrencyAmount(convertCurrency(Number(ngnAmount || 0), "NGN", target), target);
+}

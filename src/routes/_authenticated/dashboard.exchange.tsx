@@ -35,7 +35,7 @@ import { listGiftCardCatalog, listGiftCardRates, submitGiftCardSell } from "@/li
 import { getBuyExchangeConfigServer, submitGiftCardBuyServer } from "@/lib/buy-exchange.server";
 import { useKycGate } from "@/lib/giftcard-exchange";
 import { isValidGiftCardEcode } from "@/lib/giftcard-validation";
-import { CryptoExchangePage } from "./dashboard.crypto"; import { useActiveCurrency, formatCurrencyAmount, convertCurrency } from "@/lib/geo-wallets"; import { useCryptoMarket } from "@/lib/crypto-exchange";
+import { CryptoExchangePage } from "./dashboard.crypto"; import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets"; import { useCryptoMarket } from "@/lib/crypto-exchange";
 
 const searchSchema = z.object({
   tab: z.enum(["crypto", "giftcard"]).catch("giftcard"),
@@ -80,7 +80,7 @@ function ExchangePage() {
   const fetchCatalog = useServerFn(listGiftCardCatalog);
   const fetchRates = useServerFn(listGiftCardRates);
   const submitSell = useServerFn(submitGiftCardSell);
-  const { data: kyc, isLoading: isKycLoading } = useKycGate(); const [activeCurrency] = useActiveCurrency(); const fmtCurr = (ngn: number) => formatCurrencyAmount(convertCurrency(ngn, "NGN", activeCurrency), activeCurrency); const liveMarket = useCryptoMarket(); const liveUsdNgn = liveMarket.data?.prices?.find((p) => p.symbol === "USDT")?.ngn ?? 0;
+  const { data: kyc, isLoading: isKycLoading } = useKycGate(); const [activeCurrency] = useActiveCurrency();  const liveMarket = useCryptoMarket(); const liveUsdNgn = liveMarket.data?.prices?.find((p) => p.symbol === "USDT")?.ngn ?? 0;
 
   const catalogQuery = useQuery({
     queryKey: ["sogo", "giftcards", "catalog"],

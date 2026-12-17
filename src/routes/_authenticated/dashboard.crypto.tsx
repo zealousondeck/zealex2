@@ -26,7 +26,7 @@ import {
 import { generateCryptoDepositAddress, getCryptoRate, listCryptoAssets } from "@/lib/sogo/crypto";
 import { getBuyExchangeConfigServer, submitCryptoBuyServer } from "@/lib/buy-exchange.server";
 import { useCryptoRates } from "@/lib/rates";
-import { nairaFormatter } from "@/lib/market-data"; import { useActiveCurrency, formatCurrencyAmount, convertCurrency } from "@/lib/geo-wallets";
+import { nairaFormatter } from "@/lib/market-data"; import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
