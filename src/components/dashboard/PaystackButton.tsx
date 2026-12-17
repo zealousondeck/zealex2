@@ -1,3 +1,4 @@
+import { convertCurrency } from "@/lib/geo-wallets";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
