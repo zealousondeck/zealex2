@@ -253,3 +253,17 @@
 @utility animate-marquee {
   animation: marquee 40s linear infinite;
 }
+
+
+.liquid-glass, .bg-card {
+  background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255,255,255,0.55) !important;
+  box-shadow: 0 12px 32px -8px rgba(15,23,42,0.12), inset 0 1px 1px 0 rgba(255,255,255,0.85), inset 0 -1px 1px 0 rgba(148,163,184,0.22) !important;
+}
+.dark .liquid-glass, .dark .bg-card {
+  background: linear-gradient(145deg, rgba(24,28,38,0.76) 0%, rgba(15,18,26,0.58) 100%) !important;
+  border: 1px solid rgba(255,255,255,0.16) !important;
+  box-shadow: 0 16px 36px -8px rgba(0,0,0,0.45), inset 0 1px 1px 0 rgba(255,255,255,0.22), inset 0 -1px 1px 0 rgba(255,255,255,0.06) !important;
+}

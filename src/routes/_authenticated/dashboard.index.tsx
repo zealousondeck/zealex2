@@ -299,3 +299,46 @@ export function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
+
+
+
+function TargetRateLockCard() {
+  const [activeCurrency] = useActiveCurrency();
+  const [asset, setAsset] = useState("BTC");
+  const [targetNgn, setTargetNgn] = useState("");
+  const [amountUsd, setAmountUsd] = useState("100");
+  const [locks, setLocks] = useState<Array<{ id: string; asset: string; target: number; usd: number }>>([]);
+
+  return (
+    <div className="liquid-glass space-y-3 rounded-3xl p-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-gold">New · Pro Feature</span>
+          <h3 className="mt-1 font-display text-base font-bold">Auto-Rate Target Lock</h3>
+          <p className="text-xs text-muted-foreground">Set your target rate — Zealex auto-executes the instant the market hits your price (0.5% lock fee).</p>
+        </div>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-4">
+        <select value={asset} onChange={(e) => setAsset(e.target.value)} className="h-10 rounded-xl border border-white/25 bg-background/70 px-3 text-xs font-bold backdrop-blur-md">
+          <option value="BTC">BTC (Sell)</option>
+          <option value="USDT">USDT (Sell)</option>
+          <option value="Amazon USD">Amazon Gift Card</option>
+          <option value="Apple USD">Apple / iTunes</option>
+        </select>
+        <input type="number" placeholder="Amount ($)" value={amountUsd} onChange={(e) => setAmountUsd(e.target.value)} className="h-10 rounded-xl border border-white/25 bg-background/70 px-3 text-xs backdrop-blur-md" />
+        <input type="number" placeholder={`Target Rate (${activeCurrency})`} value={targetNgn} onChange={(e) => setTargetNgn(e.target.value)} className="h-10 rounded-xl border border-white/25 bg-background/70 px-3 text-xs backdrop-blur-md" />
+        <button type="button" onClick={() => { if (!Number(targetNgn)) return toast.error("Enter a target rate"); setLocks((l) => [{ id: Date.now().toString(), asset, target: Number(targetNgn), usd: Number(amountUsd) || 100 }, ...l]); setTargetNgn(""); toast.success(`Target rate locked for ${asset}!`); }} className="h-10 rounded-xl bg-gold px-4 text-xs font-bold text-gold-foreground shadow-gold">Lock Target</button>
+      </div>
+      {locks.length > 0 && (
+        <div className="space-y-1.5 pt-1">
+          {locks.map((lk) => (
+            <div key={lk.id} className="flex items-center justify-between rounded-xl border border-white/20 bg-secondary/50 px-3 py-2 text-xs">
+              <span className="font-bold">{lk.asset} (${lk.usd})</span>
+              <span className="text-muted-foreground">Auto-executes at <strong className="text-gold">{formatCurrencyAmount(lk.target, activeCurrency)}</strong></span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
