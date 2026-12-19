@@ -52,7 +52,7 @@ function VerifyPage() {
         type: "signup",
         email: cleanEmail,
         options: {
-          emailRedirectTo: `${getSiteUrl()}/auth/confirm?email=${encodeURIComponent(cleanEmail)}&ts=${Date.now()}`,
+          emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
         },
       });
       if (error) throw error;

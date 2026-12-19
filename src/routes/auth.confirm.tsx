@@ -3,14 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { confirmEmailByLinkServer } from "@/lib/auth-confirm.functions";
 import { Logo } from "@/components/site/Logo";
 
 const searchSchema = z.object({
   email: z.string().catch(""),
-  ts: z.string().catch(""),
   code: z.string().catch(""),
   token_hash: z.string().catch(""),
   type: z.enum(["signup", "invite", "magiclink", "recovery", "email_change", "email"]).catch(""),
@@ -23,22 +20,25 @@ export const Route = createFileRoute("/auth/confirm")({
 });
 
 function ConfirmPage() {
-  const { email, ts, code, token_hash: tokenHash, type } = Route.useSearch();
+  const { email: searchEmail, code, token_hash: tokenHash, type } = Route.useSearch();
   const navigate = useNavigate();
   const started = useRef(false);
   const [error, setError] = useState("");
-  const confirmFallback = useServerFn(confirmEmailByLinkServer);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
 
     async function runConfirm() {
+      const storedEmail = typeof window !== "undefined" ? (window.localStorage.getItem("zealex_pending_email") || "") : "";
+      const storedTs = typeof window !== "undefined" ? Number(window.localStorage.getItem("zealex_pending_ts") || "0") : 0;
+      const targetEmail = (searchEmail || storedEmail).trim();
+
       try {
-        const sentAt = Number(ts || 0);
-        if (sentAt > 0 && Date.now() - sentAt > 15 * 60 * 1000) {
+        if (storedTs > 0 && Date.now() - storedTs > 15 * 60 * 1000) {
           throw new Error("This verification link has expired (15-minute limit). Please request a new verification link.");
         }
+
         if (code) {
           await supabase.auth.exchangeCodeForSession(code).catch(() => {});
         } else if (tokenHash && type) {
@@ -52,30 +52,38 @@ function ConfirmPage() {
           }
         }
 
-        let { data } = await supabase.auth.getSession();
-        if (!data.session && email) {
-          const res = await confirmFallback({ data: { email } });
-          if (res?.tokenHash) {
-            await supabase.auth.verifyOtp({ token_hash: res.tokenHash, type: "magiclink" }).catch(() => {});
-            data = (await supabase.auth.getSession()).data;
-          }
-        }
-
+        const { data } = await supabase.auth.getSession();
         if (data.session) {
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("zealex_pending_email");
+            window.localStorage.removeItem("zealex_pending_ts");
+          }
           toast.success(type === "recovery" ? "Continue to set a new password." : "Email verified — welcome to Zealex!");
           void navigate({ to: type === "recovery" ? "/reset-password" : "/dashboard", replace: true });
           return;
         }
 
-        toast.success("Email verified! Please log in with your email and password.");
-        void navigate({ to: "/auth", replace: true });
+        if (targetEmail) {
+          const { data: ok } = await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail });
+          if (ok) {
+            if (typeof window !== "undefined") {
+              window.localStorage.removeItem("zealex_pending_email");
+              window.localStorage.removeItem("zealex_pending_ts");
+            }
+            toast.success("Email verified! You can now log in.");
+            void navigate({ to: "/auth", replace: true });
+            return;
+          }
+        }
+
+        throw new Error("This verification link has expired or already been used. Request a new link below.");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not verify email link.");
       }
     }
 
     void runConfirm();
-  }, [code, confirmFallback, email, navigate, tokenHash, type]);
+  }, [code, navigate, searchEmail, tokenHash, type]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -85,7 +93,10 @@ function ConfirmPage() {
           <>
             <h1 className="text-xl font-bold">Email verification</h1>
             <p role="alert" className="mt-2 text-sm text-muted-foreground">{error}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2"><Link to="/verify-email" search={{ email, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link><Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link></div>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Link to="/verify-email" search={{ email: searchEmail, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link>
+              <Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link>
+            </div>
           </>
         ) : (
           <>
