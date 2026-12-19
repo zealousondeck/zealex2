@@ -37,7 +37,7 @@ const quickActions = [
 ] as const;
 
 function WalletPage() {
-  const [hidden, setHidden] = useState(false); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
+  const [hidden, setHidden] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("zealex_hide_balance") === "true"); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
@@ -57,12 +57,12 @@ function WalletPage() {
       <div className="overflow-hidden rounded-2xl bg-gradient-ink p-6 text-ink-foreground shadow-card sm:p-8">
         <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-ink-foreground/75">Available balance</span>
-          <div className="flex items-center gap-1.5"><select aria-label="Wallet Currency" value={activeCurrency} onChange={(e) => setActiveCurrency(e.target.value as PaystackCurrency)} className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-bold text-ink-foreground backdrop-blur-md">{(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (<option key={c} value={c} className="bg-ink text-ink-foreground">{c}</option>))}</select><button onClick={() => setHidden((v) => !v)}
+          <button onClick={() => setHidden((v) => { const next = !v; if (typeof window !== "undefined") window.localStorage.setItem("zealex_hide_balance", String(next)); return next; })}
             className="grid h-8 w-8 place-items-center rounded-lg bg-white/10"
             aria-label={hidden ? "Show balance" : "Hide balance"}
           >
             {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button></div>
+          </button>
         </div>
         <div className="mt-3 flex min-h-12 items-baseline gap-2">
           {walletLoading ? (

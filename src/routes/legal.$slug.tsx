@@ -44,14 +44,14 @@ const DOCS: Record<string, { title: string; updated: string; sections: Array<{ h
     title: "About Zealex Exchange",
     updated: "December 2026",
     sections: [
-      { h: "Corporate Ownership & Registration", p: "Zealex Exchange (zealexexchange.com) is owned and operated by JINFSON ENTERPRISE (RC Number: 7491823), a registered digital asset and financial technology enterprise in Nigeria. Zealex Exchange empowers individuals and businesses across Africa to convert crypto and gift cards, fund multi-currency wallets (NGN, GHS, KES, ZAR, XOF), issue virtual dollar cards, and pay bills in seconds." },
+      { h: "Corporate Ownership & Registration", p: "Zealex Exchange (zealexexchange.com) is owned and operated by JINFSON ENTERPRISE (RC Number: 8786365), a registered digital asset and financial technology enterprise in Nigeria. Zealex Exchange empowers individuals and businesses across Africa to convert crypto and gift cards, fund multi-currency wallets (NGN, GHS, KES, ZAR, XOF), issue virtual dollar cards, and pay bills in seconds." },
     ],
   },
   contact: {
     title: "Contact & 24/7 Support",
     updated: "December 2026",
     sections: [
-      { h: "Customer Support Desk", p: "Email our 24/7 resolution team at support@zealexexchange.com, chat with us directly on WhatsApp at +2347072682435 (https://wa.me), or use the Live Assistant inside your dashboard for real-time assistance." },
+      { h: "Customer Support Desk", p: "Email our 24/7 resolution team at support@zealexexchange.com, chat with us directly on WhatsApp at +2347072682435 (https://wa.me/message/ORF4H4VKDD3EI1), or use the Live Assistant inside your dashboard for real-time assistance." },
     ],
   },
 };
@@ -74,8 +74,8 @@ function LegalDocPage() {
           </div>
                     {slug === "contact" && (
             <div className="flex flex-wrap gap-3 pt-2">
-              <a href="https://wa.me" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-gold-foreground shadow-gold hover:brightness-105">
-                WhatsApp Support (+2347072682435)
+              <a href="https://wa.me/message/ORF4H4VKDD3EI1" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-gold-foreground shadow-gold hover:brightness-105">
+                Message on WhatsApp (+234 707 268 2435)
               </a>
               <a href="mailto:support@zealexexchange.com" className="inline-flex items-center justify-center rounded-full border border-border bg-secondary/80 px-5 py-2.5 text-xs font-bold text-foreground hover:border-gold">
                 Email support@zealexexchange.com
