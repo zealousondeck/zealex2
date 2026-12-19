@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       throw redirect({ to: "/dashboard" });
     }
 
-    const STAFF_ROLES = ["admin", "super_admin", "finance", "support", "kyc_officer", "moderator"];
+    const STAFF_ROLES = ["admin", "super_admin", "staff_admin", "finance", "support", "kyc_officer", "moderator"];
 
     const isStaff = (roles ?? []).some((r) => STAFF_ROLES.includes(String(r.role)));
 

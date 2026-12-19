@@ -272,7 +272,7 @@ function AuthPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          By continuing you agree to Zealex's <Link to="/terms" className="font-semibold text-gold hover:underline">Terms of Service</Link> &amp; <Link to="/privacy" className="font-semibold text-gold hover:underline">Privacy Policy</Link>.
+          By continuing you agree to Zealex's <Link to="/legal/$slug" params={{ slug: "terms" }} className="font-semibold text-gold hover:underline">Terms of Service</Link> &amp; <Link to="/legal/$slug" params={{ slug: "privacy" }} className="font-semibold text-gold hover:underline">Privacy Policy</Link>.
         </p>
       </div>
     </div>

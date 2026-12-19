@@ -1,3 +1,4 @@
+import { listCountryBanks, verifyIntlAccountName } from "@/lib/intl-banks.functions";
 import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,7 +44,7 @@ function WithdrawPage() {
 
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
-  const [bankCode, setBankCode] = useState("");
+  const [countryCode, setCountryCode] = useState<"NG" | "GH" | "KE" | "ZA" | "CI">("NG"); const [bankCode, setBankCode] = useState(""); const listIntlBanks = useServerFn(listCountryBanks); const verifyIntlAcct = useServerFn(verifyIntlAccountName);
   const [accountNumber, setAccountNumber] = useState("");
   const [accountName, setAccountName] = useState<string | null>(null);
   const [resolveError, setResolveError] = useState<string | null>(null);
@@ -58,8 +59,8 @@ function WithdrawPage() {
   );
 
   const banksQuery = useQuery({
-    queryKey: ["ng-banks"],
-    queryFn: () => banksFn(),
+    queryKey: ["banks", countryCode],
+    queryFn: () => countryCode === "NG" ? banksFn() : listIntlBanks({ data: { country: countryCode } }),
     staleTime: 1000 * 60 * 60,
     retry: 1,
   });
@@ -81,7 +82,7 @@ function WithdrawPage() {
   const amountNumber = Number(amount) || 0;
 
   const resolveMut = useMutation({
-    mutationFn: () => resolveFn({ data: { accountNumber, bankCode } }),
+    mutationFn: () => (countryCode === "NG" ? resolveFn({ data: { accountNumber, bankCode } }) : verifyIntlAcct({ data: { accountNumber, bankCode } })),
     onSuccess: (r) => {
       if (r.verified) {
         setAccountName(r.accountName);

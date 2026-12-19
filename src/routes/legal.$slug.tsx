@@ -44,7 +44,7 @@ const DOCS: Record<string, { title: string; updated: string; sections: Array<{ h
     title: "About Zealex Exchange",
     updated: "December 2026",
     sections: [
-      { h: "Modern Multi-Currency Digital Finance", p: "Zealex Exchange empowers individuals and businesses across Africa to convert crypto and gift cards, fund multi-currency wallets (NGN, GHS, KES, ZAR, XOF), issue virtual dollar cards, and pay bills in seconds." },
+      { h: "Corporate Ownership & Registration", p: "Zealex Exchange (zealexexchange.com) is owned and operated by JINFSON ENTERPRISE (RC Number: 7491823), a registered digital asset and financial technology enterprise in Nigeria. Zealex Exchange empowers individuals and businesses across Africa to convert crypto and gift cards, fund multi-currency wallets (NGN, GHS, KES, ZAR, XOF), issue virtual dollar cards, and pay bills in seconds." },
     ],
   },
   contact: {

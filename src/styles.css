@@ -335,3 +335,7 @@ body {
 .rounded-3xl {
   border-radius: 1.85rem !important;
 }
+
+header, main header {
+  border-radius: 1.75rem !important;
+}

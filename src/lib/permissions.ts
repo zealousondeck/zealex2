@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export type StaffRole =
-  "super_admin" | "admin" | "finance" | "support" | "kyc_officer" | "moderator";
+  "super_admin" | "admin" | "staff_admin" | "finance" | "support" | "kyc_officer" | "moderator";
 
 export type Permission =
   | "view_admin"
@@ -52,6 +52,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, Permission[]> = {
     "view_audit",
     "manage_settings",
   ],
+  staff_admin: ["view_admin", "manage_users", "manage_rates", "review_kyc", "manage_announcements", "send_notifications"],
   finance: [
     "view_admin",
     "manage_rates",
@@ -69,6 +70,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, Permission[]> = {
 export const ROLE_LABELS: Record<StaffRole, string> = {
   super_admin: "Super Admin",
   admin: "Admin",
+  staff_admin: "Staff Admin",
   finance: "Finance",
   support: "Support",
   kyc_officer: "KYC Officer",
