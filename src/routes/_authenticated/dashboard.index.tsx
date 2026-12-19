@@ -14,7 +14,7 @@ import {
   Smartphone,
   History,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
 import { useCountryServices, useMultiWallets, useActiveCurrency, formatCurrencyAmount, convertCurrency, PAYSTACK_COUNTRIES, type PaystackCurrency } from "@/lib/geo-wallets";
 import { nairaFormatter } from "@/lib/market-data";
@@ -37,7 +37,8 @@ const quickActions = [
 ] as const;
 
 function WalletPage() {
-  const [hidden, setHidden] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("zealex_hide_balance") === "true"); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { if (typeof window !== "undefined") { setHidden(window.localStorage.getItem("zealex_hide_balance") === "true"); } }, []); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
