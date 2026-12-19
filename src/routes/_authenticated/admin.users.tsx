@@ -215,7 +215,7 @@ function UsersPage() {
                               <Shield className="mr-2 h-4 w-4" /> Promote to admin
                             </DropdownMenuItem>
                           )}
-                          {["finance", "support", "kyc_officer", "moderator"].map((r) => (
+                          {["staff_admin", "finance", "support", "kyc_officer", "moderator"].map((r) => (
                             <DropdownMenuItem
                               key={r}
                               onClick={() => {
@@ -223,12 +223,12 @@ function UsersPage() {
                                 if (has) {
                                   revoke.mutate(
                                     { userId: u.id, role: r },
-                                    { onSuccess: () => toast.success(`Removed ${r}`) },
+                                    { onSuccess: () => toast.success(`Removed ${r}`), onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to remove role") },
                                   );
                                 } else {
                                   grant.mutate(
                                     { userId: u.id, role: r },
-                                    { onSuccess: () => toast.success(`Granted ${r}`) },
+                                    { onSuccess: () => toast.success(`Granted ${r}`), onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to grant role") },
                                   );
                                 }
                               }}
