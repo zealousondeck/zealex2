@@ -114,7 +114,7 @@ function AuthPage() {
         navigate({ to: "/dashboard", replace: true });
       }
     } catch (err) {
-      const errObj = err as { message?: string; error_description?: string; msg?: string } | null; const readable = err instanceof Error ? err.message : (errObj?.message || errObj?.error_description || errObj?.msg || "Could not complete request. Please try again."); toast.error(readable === "{}" ? "Could not complete request. Please try again." : readable);
+      const eAny = err as any; const rawMsg = eAny?.message || eAny?.error_description || eAny?.msg || (typeof err === "string" ? err : JSON.stringify(err)); toast.error(rawMsg && rawMsg !== "{}" ? rawMsg : "Signup rate limit reached. Please wait 1 minute or try again.");
     } finally {
       setLoading(false);
     }
