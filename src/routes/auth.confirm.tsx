@@ -10,6 +10,7 @@ import { Logo } from "@/components/site/Logo";
 
 const searchSchema = z.object({
   email: z.string().catch(""),
+  ts: z.string().catch(""),
   code: z.string().catch(""),
   token_hash: z.string().catch(""),
   type: z.enum(["signup", "invite", "magiclink", "recovery", "email_change", "email"]).catch(""),
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/auth/confirm")({
 });
 
 function ConfirmPage() {
-  const { email, code, token_hash: tokenHash, type } = Route.useSearch();
+  const { email, ts, code, token_hash: tokenHash, type } = Route.useSearch();
   const navigate = useNavigate();
   const started = useRef(false);
   const [error, setError] = useState("");
@@ -34,6 +35,10 @@ function ConfirmPage() {
 
     async function runConfirm() {
       try {
+        const sentAt = Number(ts || 0);
+        if (sentAt > 0 && Date.now() - sentAt > 15 * 60 * 1000) {
+          throw new Error("This verification link has expired (15-minute limit). Please request a new verification link.");
+        }
         if (code) {
           await supabase.auth.exchangeCodeForSession(code).catch(() => {});
         } else if (tokenHash && type) {
@@ -80,7 +85,7 @@ function ConfirmPage() {
           <>
             <h1 className="text-xl font-bold">Email verification</h1>
             <p role="alert" className="mt-2 text-sm text-muted-foreground">{error}</p>
-            <Link to="/auth" className="mt-5 inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Go to Login</Link>
+            <div className="mt-5 flex flex-wrap justify-center gap-2"><Link to="/auth/verify" search={{ email, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link><Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link></div>
           </>
         ) : (
           <>

@@ -73,7 +73,7 @@ function AuthPage() {
           email: emailResult.data,
           password: pwResult.data,
           options: {
-            emailRedirectTo: `${getSiteUrl()}/auth/confirm?email=${encodeURIComponent(emailResult.data)}`,
+            emailRedirectTo: `${getSiteUrl()}/auth/confirm?email=${encodeURIComponent(emailResult.data)}&ts=${Date.now()}`,
             data: { full_name: nameResult.data, country: nationality, referral_code: (typeof window !== "undefined" ? window.localStorage.getItem("zealex_ref") : null) || undefined },
           },
         });
@@ -92,7 +92,7 @@ function AuthPage() {
           }
         }
         toast.success("We sent a verification link to your email");
-        navigate({ to: "/auth/verify", search: { email: emailResult.data } });
+        navigate({ to: "/auth/verify", search: { email: emailResult.data, unconfirmed: "" } });
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailResult.data,
