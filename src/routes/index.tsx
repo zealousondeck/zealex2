@@ -33,6 +33,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cryptoAssets, faqs, giftCards, nairaFormatter, testimonials } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
 
+if (typeof window !== "undefined") { const r = new URLSearchParams(window.location.search).get("ref"); if (r) window.localStorage.setItem("zealex_ref", r.trim()); }
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [

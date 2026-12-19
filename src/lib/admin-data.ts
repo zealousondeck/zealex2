@@ -72,7 +72,7 @@ export type AdminWithdrawal = {
 
 async function assertAdminRoles(
   context: { supabase: typeof supabase; userId: string },
-  allowedRoles: string[] = ["admin", "super_admin", "finance"],
+  allowedRoles: string[] = ["admin", "super_admin", "staff_admin", "finance"],
 ) {
   const { data: roles, error } = await context.supabase
     .from("user_roles")
@@ -657,7 +657,7 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
       .eq("user_id", context.userId);
     if (roles.error) throw new Error("Unable to verify administrator role");
     const isAdmin = (roles.data ?? []).some((row) =>
-      ["admin", "super_admin", "finance"].includes(String((row as { role?: string }).role ?? "")),
+      ["admin", "super_admin", "staff_admin", "finance"].includes(String((row as { role?: string }).role ?? "")),
     );
     if (!isAdmin) throw new Error("Unauthorized: admin privileges required");
 
@@ -959,7 +959,7 @@ export const checkWithdrawalTransferServer = createServerFn({ method: "POST" })
       .eq("user_id", context.userId);
     if (roles.error) throw new Error("Unable to verify administrator role");
     const isAdmin = (roles.data ?? []).some((row) =>
-      ["admin", "super_admin", "finance"].includes(String((row as { role?: string }).role ?? "")),
+      ["admin", "super_admin", "staff_admin", "finance"].includes(String((row as { role?: string }).role ?? "")),
     );
     if (!isAdmin) throw new Error("Unauthorized: admin privileges required");
 
@@ -1109,7 +1109,7 @@ export const updateTransactionStatusServer = createServerFn({ method: "POST" })
     if (roleError) throw new Error("Unable to verify administrator role");
     if (
       !(roles ?? []).some((row) =>
-        ["ADMIN", "SUPER_ADMIN", "FINANCE"].includes(String(row.role).toUpperCase()),
+        ["ADMIN", "SUPER_ADMIN", "STAFF_ADMIN", "FINANCE"].includes(String(row.role).toUpperCase()),
       )
     ) {
       throw new Error("Unauthorized: admin privileges required");
@@ -1155,7 +1155,7 @@ export const updateAdminRateServer = createServerFn({ method: "POST" })
     if (roleError) throw new Error("Unable to verify administrator role");
     if (
       !(roles ?? []).some((row) =>
-        ["ADMIN", "SUPER_ADMIN", "FINANCE"].includes(String(row.role).toUpperCase()),
+        ["ADMIN", "SUPER_ADMIN", "STAFF_ADMIN", "FINANCE"].includes(String(row.role).toUpperCase()),
       )
     ) {
       throw new Error("Unauthorized: admin privileges required");
@@ -1284,7 +1284,7 @@ export const listAdminRolesServer = createServerFn({ method: "GET" })
 
 const roleMutationSchema = z.object({
   userId: z.string().uuid(),
-  role: z.enum(["admin", "super_admin", "finance", "support", "kyc_officer", "moderator"]),
+  role: z.enum(["admin", "super_admin", "staff_admin", "finance", "support", "kyc_officer", "moderator"]),
 });
 
 export function useGrantRole() {
@@ -1317,7 +1317,7 @@ export const mutateAdminRoleServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => roleMutationSchema.extend({ grant: z.boolean() }).parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdminRoles(context, ["super_admin"]);
+    await assertAdminRoles(context, ["admin", "super_admin"]);
     if (data.userId === context.userId && !data.grant && data.role === "super_admin") {
       throw new Error("Use another super admin to change your own super admin role");
     }

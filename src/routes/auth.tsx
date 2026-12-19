@@ -35,7 +35,14 @@ function AuthPage() {
   const [duplicateEmail, setDuplicateEmail] = useState(false);
 
   // Already signed in → go straight to the dashboard.
-  useEffect(() => {
+    useEffect(() => {
+    if (typeof window !== "undefined") {
+      const p = new URLSearchParams(window.location.search).get("ref");
+      if (p) {
+        window.localStorage.setItem("zealex_ref", p.trim());
+        setTab("signup");
+      }
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/dashboard", replace: true });
     });
@@ -67,13 +74,22 @@ function AuthPage() {
           password: pwResult.data,
           options: {
             emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
-            data: { full_name: nameResult.data, country: nationality },
+            data: { full_name: nameResult.data, country: nationality, referral_code: (typeof window !== "undefined" ? window.localStorage.getItem("zealex_ref") : null) || undefined },
           },
         });
         if (error) throw error;
         if (data.user?.identities?.length === 0) {
           setDuplicateEmail(true);
           return;
+        }
+                if (data.user?.id && typeof window !== "undefined") {
+          const refCode = window.localStorage.getItem("zealex_ref");
+          if (refCode) {
+            const { data: refProf } = await supabase.from("profiles").select("id").eq("referral_code", refCode).maybeSingle();
+            if (refProf?.id && refProf.id !== data.user.id) {
+              await supabase.from("referrals").insert({ referrer_id: refProf.id, referred_id: data.user.id, status: "pending", reward_amount: 3000 } as never);
+            }
+          }
         }
         toast.success("We sent a verification link to your email");
         navigate({ to: "/auth/verify", search: { email: emailResult.data } });

@@ -1,3 +1,4 @@
+import { JanetTour } from "@/components/dashboard/JanetTour";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -312,7 +313,7 @@ function DashboardInner() {
         <nav
           id="dashboard-mobile-nav"
           aria-label="Mobile navigation"
-          className={cn("absolute inset-y-0 left-0 flex h-full w-[85%] max-w-sm flex-col border-r border-border bg-card shadow-card transition-transform duration-300", mobileNavOpen ? "translate-x-0" : "-translate-x-full")}
+          className={cn("absolute inset-y-2 left-2 flex h-[calc(100%-1rem)] w-[85%] max-w-sm flex-col overflow-hidden rounded-3xl border border-white/30 bg-card shadow-2xl transition-transform duration-300", mobileNavOpen ? "translate-x-0" : "-translate-x-[110%]")}
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
             <Logo />
@@ -439,7 +440,7 @@ function DashboardInner() {
               </button>
               {supportOpen && (
                 <div id="dashboard-mobile-support" className="ml-5 flex flex-col gap-3 border-l border-border py-2 pl-5">
-                  <button
+                  <button type="button" onClick={() => { setMobileNavOpen(false); window.dispatchEvent(new Event("zealex:start-janet-tour")); }} className="text-left text-sm font-semibold text-gold hover:underline">Tour with Janet</button><button
                     type="button"
                     onClick={() => {
                       setMobileNavOpen(false);
@@ -484,6 +485,7 @@ function DashboardInner() {
       </main>
 
       <BottomNav />
+      <JanetTour />
     </div>
   );
 }
