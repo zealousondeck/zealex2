@@ -13,3 +13,5 @@
 
 - Route-transition loading feedback is rendered once in the root layout using the reusable Zealex loading screen, so every page switch stays visually consistent.
 - Keep the floating Zealex assistant mounted once in the root layout so public and authenticated pages share one in-memory conversation without route duplication.
+- Keep the iOS/Android app in a top-level `expo/` workspace separate from the TanStack website so native tooling and dependencies remain isolated.
+- The phone app may use the same public Cloud project credentials as the website, with user-scoped access controls; never bundle service-role or provider secrets into the app.

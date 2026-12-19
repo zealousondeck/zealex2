@@ -276,20 +276,14 @@ export type Database = {
       }
       kyc_submissions: {
         Row: {
-          address: string | null
-          attempt_count: number
+          address: string
           created_at: string
-          date_of_birth: string | null
-          full_name: string | null
+          date_of_birth: string
+          full_name: string
           id: string
           id_document_path: string | null
-          id_number: string | null
-          id_type: string | null
-          provider: string | null
-          provider_reference: string | null
-          provider_result: Json | null
-          provider_status: string | null
-          provider_verified_at: string | null
+          id_number: string
+          id_type: string
           proof_of_address_path: string | null
           review_notes: string | null
           reviewed_at: string | null
@@ -301,20 +295,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          address?: string | null
-          attempt_count?: number
+          address: string
           created_at?: string
-          date_of_birth?: string | null
-          full_name?: string | null
+          date_of_birth: string
+          full_name: string
           id?: string
           id_document_path?: string | null
-          id_number?: string | null
-          id_type?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          provider_result?: Json | null
-          provider_status?: string | null
-          provider_verified_at?: string | null
+          id_number: string
+          id_type: string
           proof_of_address_path?: string | null
           review_notes?: string | null
           reviewed_at?: string | null
@@ -325,20 +313,14 @@ export type Database = {
           user_id: string
         }
         Update: {
-          address?: string | null
-          attempt_count?: number
+          address?: string
           created_at?: string
-          date_of_birth?: string | null
-          full_name?: string | null
+          date_of_birth?: string
+          full_name?: string
           id?: string
           id_document_path?: string | null
-          id_number?: string | null
-          id_type?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          provider_result?: Json | null
-          provider_status?: string | null
-          provider_verified_at?: string | null
+          id_number?: string
+          id_type?: string
           proof_of_address_path?: string | null
           review_notes?: string | null
           reviewed_at?: string | null
@@ -694,10 +676,6 @@ export type Database = {
       paystack_credit_deposit: {
         Args: { _amount: number; _reference: string; _user_id: string }
         Returns: Json
-      }
-      start_dojah_kyc: {
-        Args: { _user_id: string }
-        Returns: string
       }
     }
     Enums: {
