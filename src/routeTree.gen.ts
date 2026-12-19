@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -70,6 +72,8 @@ import { Route as AuthenticatedDashboardWithdrawRouteImport } from './routes/_au
 import { Route as ApiFilesSplatRouteImport } from './routes/api.files.$'
 
 const LegalSlugRoute = LegalSlugRouteImport.update({ id: '/legal/$slug', path: '/legal/$slug', getParentRoute: () => rootRouteImport } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({ id: '/forgot-password', path: '/forgot-password', getParentRoute: () => rootRouteImport } as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({ id: '/verify-email', path: '/verify-email', getParentRoute: () => rootRouteImport } as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -388,6 +392,8 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/auth': typeof AuthRouteWithChildren
   '/bill-payments': typeof BillPaymentsRoute
@@ -448,6 +454,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/auth': typeof AuthRouteWithChildren
   '/bill-payments': typeof BillPaymentsRoute
@@ -507,6 +515,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
@@ -570,6 +580,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
+    | '/verify-email'
     | '/auth'
     | '/bill-payments'
     | '/blog'
@@ -629,6 +641,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
+    | '/verify-email'
     | '/auth'
     | '/bill-payments'
     | '/blog'
@@ -686,6 +700,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/forgot-password'
+    | '/verify-email'
     | '/_authenticated'
     | '/auth'
     | '/bill-payments'
@@ -747,6 +763,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   LegalSlugRoute: typeof LegalSlugRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
@@ -1308,6 +1326,8 @@ const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   LegalSlugRoute: LegalSlugRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,

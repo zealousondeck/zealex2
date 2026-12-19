@@ -85,7 +85,7 @@ function ConfirmPage() {
           <>
             <h1 className="text-xl font-bold">Email verification</h1>
             <p role="alert" className="mt-2 text-sm text-muted-foreground">{error}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2"><Link to="/auth/verify" search={{ email, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link><Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link></div>
+            <div className="mt-5 flex flex-wrap justify-center gap-2"><Link to="/verify-email" search={{ email, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link><Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link></div>
           </>
         ) : (
           <>

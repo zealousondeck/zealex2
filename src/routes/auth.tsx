@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { fallbackServerSignup } from "@/lib/signup.functions";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -24,7 +26,7 @@ const nameSchema = z.string().trim().min(2, "Enter your name").max(80);
 type Tab = "login" | "signup";
 
 function AuthPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate(); const runServerSignup = useServerFn(fallbackServerSignup);
   const [tab, setTab] = useState<Tab>("login");
   const [fullName, setFullName] = useState(""); const [nationality, setNationality] = useState("NG");
   const [email, setEmail] = useState("");
@@ -77,7 +79,7 @@ function AuthPage() {
             data: { full_name: nameResult.data, country: nationality, referral_code: (typeof window !== "undefined" ? window.localStorage.getItem("zealex_ref") : null) || undefined },
           },
         });
-        if (error) throw error;
+        if (error) { const msg = String((error as { message?: string }).message || ""); if (msg.toLowerCase().includes("already registered")) { setDuplicateEmail(true); return; } await runServerSignup({ data: { email: emailResult.data, password: pwResult.data, fullName: nameResult.data, country: nationality, referralCode: (typeof window !== "undefined" ? window.localStorage.getItem("zealex_ref") : null) || undefined } }); }
         if (data.user?.identities?.length === 0) {
           setDuplicateEmail(true);
           return;
@@ -92,7 +94,7 @@ function AuthPage() {
           }
         }
         toast.success("We sent a verification link to your email");
-        navigate({ to: "/auth/verify", search: { email: emailResult.data, unconfirmed: "" } });
+        navigate({ to: "/verify-email", search: { email: emailResult.data, unconfirmed: "" } });
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailResult.data,
@@ -101,7 +103,7 @@ function AuthPage() {
         if (error) {
           if (error.message.toLowerCase().includes("email not confirmed")) {
             navigate({
-              to: "/auth/verify",
+              to: "/verify-email",
               search: { email: emailResult.data, unconfirmed: "true" },
             });
             return;
@@ -112,7 +114,7 @@ function AuthPage() {
         navigate({ to: "/dashboard", replace: true });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Authentication failed");
+      const errObj = err as { message?: string; error_description?: string; msg?: string } | null; const readable = err instanceof Error ? err.message : (errObj?.message || errObj?.error_description || errObj?.msg || "Could not complete request. Please try again."); toast.error(readable === "{}" ? "Could not complete request. Please try again." : readable);
     } finally {
       setLoading(false);
     }
@@ -184,7 +186,7 @@ function AuthPage() {
                 <Link to="/auth" onClick={() => setTab("login")} className="underline">
                   Sign in
                 </Link>
-                <Link to="/auth/forgot" className="underline">
+                <Link to="/forgot-password" className="underline">
                   Forgot password
                 </Link>
               </div>
@@ -229,7 +231,7 @@ function AuthPage() {
                 <Label htmlFor="password">Password</Label>
                 {tab === "login" && (
                   <Link
-                    to="/auth/forgot"
+                    to="/forgot-password"
                     className="text-xs font-semibold text-gold hover:underline"
                   >
                     Forgot password?
