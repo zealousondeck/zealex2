@@ -87,11 +87,13 @@ export function useVerifyDeposit() {
 
 export function PaystackButton({
   amount,
+  currency = "NGN",
   onSuccess,
   onSettled,
   disabled,
 }: {
   amount: number;
+  currency?: string;
   onSuccess?: () => void;
   onSettled?: () => void;
   disabled?: boolean;

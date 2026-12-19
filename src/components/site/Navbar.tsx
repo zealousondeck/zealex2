@@ -43,7 +43,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 shadow-soft backdrop-blur-xl">
+    <header className="rounded-b-3xl sticky top-0 z-50 border-b border-border/70 bg-background/90 shadow-soft backdrop-blur-xl">
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:flex lg:justify-between lg:px-8">
         <div className="flex items-center lg:order-1">
           <button
@@ -61,7 +61,7 @@ export function Navbar() {
           <Logo />
         </div>
 
-        <nav className="hidden items-center gap-1 lg:order-2 lg:flex">
+        <nav style={{ borderRadius: '9999px' }} className="hidden items-center gap-1 lg:order-2 lg:flex">
           {links.map((l) => (
             <NavItem
               key={l.label}

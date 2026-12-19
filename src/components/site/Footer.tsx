@@ -1,82 +1,66 @@
 import { Link } from "@tanstack/react-router";
-import { Mail } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const columns = [
-  {
-    title: "Products",
-    links: ["Gift card exchange", "Crypto exchange", "Wallet", "Referral program"],
-  },
-  {
-    title: "Company",
-    links: ["About us", "Careers", "Press", "Contact"],
-  },
-  {
-    title: "Support",
-    links: ["Help center", "Rate updates", "Security", "Status"],
-  },
-  {
-    title: "Legal",
-    links: ["Terms of service", "Privacy policy", "AML policy", "KYC policy"],
-  },
-];
-
 export function Footer() {
+  const [email, setEmail] = useState("");
   return (
-    <footer className="border-t border-border/60 bg-ink text-ink-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
-          <div>
-            <Logo invert />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-foreground/60">
-              Zealex Exchange is the premium way to trade gift cards and cryptocurrency at the best
-              rates — with instant payouts and bank-grade security.
-            </p>
-            <form className="mt-6 flex max-w-sm gap-2" onSubmit={(e) => e.preventDefault()}>
-              <div className="relative flex-1">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-foreground/40" />
-                <Input
-                  type="email"
-                  required
-                  placeholder="Email for rate alerts"
-                  className="h-11 border-white/15 bg-white/5 pl-9 text-ink-foreground placeholder:text-ink-foreground/40"
-                />
-              </div>
-              <Button type="submit" variant="gold" className="h-11">
-                Subscribe
-              </Button>
-            </form>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            {columns.map((col) => (
-              <div key={col.title}>
-                <h4 className="font-display text-sm font-bold">{col.title}</h4>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l}>
-                      <Link
-                        to="/"
-                        className="text-sm text-ink-foreground/60 transition-colors hover:text-gold"
-                      >
-                        {l}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+    <footer className="border-t border-border bg-ink text-ink-foreground">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-6">
+        <div className="space-y-4 lg:col-span-2">
+          <Logo />
+          <p className="max-w-sm text-sm leading-relaxed text-ink-foreground/70">
+            Zealex Exchange is the premium way to trade gift cards and cryptocurrency at the best rates — with instant payouts and bank-grade security.
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); if (!email.trim()) return; setEmail(""); toast.success("Subscribed to live rate alerts!"); }} className="flex max-w-sm gap-2">
+            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email for rate alerts" className="rounded-full border-white/15 bg-white/5 text-ink-foreground placeholder:text-ink-foreground/45" />
+            <Button type="submit" variant="gold" className="rounded-full px-5 font-bold">Subscribe</Button>
+          </form>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-ink-foreground/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} Zealex Exchange is owned and operated by Jinfson Enterprises (RC 8786365). All rights reserved.</p>
-          <p>Trade responsibly. Rates are subject to market conditions.</p>
+        <div className="space-y-2.5 text-sm">
+          <p className="font-bold text-ink-foreground">Products</p>
+          <ul className="space-y-2 text-ink-foreground/70">
+            <li><Link to="/gift-card-exchange" className="hover:text-gold">Gift card exchange</Link></li>
+            <li><Link to="/crypto-to-naira" className="hover:text-gold">Crypto exchange</Link></li>
+            <li><Link to="/dashboard" className="hover:text-gold">Wallet</Link></li>
+            <li><Link to="/dashboard/referrals" className="hover:text-gold">Referral program</Link></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5 text-sm">
+          <p className="font-bold text-ink-foreground">Company</p>
+          <ul className="space-y-2 text-ink-foreground/70">
+            <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">About us</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">Careers</Link></li>
+            <li><Link to="/blog" className="hover:text-gold">Press</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Contact</Link></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5 text-sm">
+          <p className="font-bold text-ink-foreground">Support</p>
+          <ul className="space-y-2 text-ink-foreground/70">
+            <li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Help center</Link></li>
+            <li><Link to="/" hash="rates" className="hover:text-gold">Rate updates</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "aml" }} className="hover:text-gold">Security</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">Status</Link></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5 text-sm">
+          <p className="font-bold text-ink-foreground">Legal</p>
+          <ul className="space-y-2 text-ink-foreground/70">
+            <li><Link to="/legal/$slug" params={{ slug: "terms" }} className="hover:text-gold">Terms of service</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "privacy" }} className="hover:text-gold">Privacy policy</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "aml" }} className="hover:text-gold">AML policy</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "kyc-policy" }} className="hover:text-gold">KYC policy</Link></li>
+          </ul>
         </div>
       </div>
     </footer>
   );
 }
-
