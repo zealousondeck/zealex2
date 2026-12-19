@@ -69,7 +69,7 @@ function WalletPage() {
             <Skeleton className="h-10 w-48 bg-white/10" />
           ) : (
             <span className="text-3xl font-bold tracking-normal sm:text-4xl">
-              {hidden ? "••••••" : formatCurrencyAmount(balance, activeCurrency)}
+              {hidden ? "••••••" : formatCurrencyAmount(convertCurrency(balance, "NGN", activeCurrency), activeCurrency)}
             </span>
           )}
         </div>

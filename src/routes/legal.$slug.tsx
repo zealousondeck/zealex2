@@ -72,6 +72,16 @@ function LegalDocPage() {
               <p className="text-xs text-muted-foreground">Last updated: {doc.updated} · Zealex Exchange</p>
             </div>
           </div>
+                    {slug === "contact" && (
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a href="https://wa.me" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-gold-foreground shadow-gold hover:brightness-105">
+                WhatsApp Support (+2347072682435)
+              </a>
+              <a href="mailto:support@zealexexchange.com" className="inline-flex items-center justify-center rounded-full border border-border bg-secondary/80 px-5 py-2.5 text-xs font-bold text-foreground hover:border-gold">
+                Email support@zealexexchange.com
+              </a>
+            </div>
+          )}
           <div className="space-y-5">
             {doc.sections.map((s) => (
               <section key={s.h} className="space-y-1.5">

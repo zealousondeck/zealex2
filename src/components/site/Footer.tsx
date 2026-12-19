@@ -11,7 +11,7 @@ export function Footer() {
     <footer className="border-t border-border bg-ink text-ink-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-6">
         <div className="space-y-4 lg:col-span-2">
-          <Logo />
+          <div className="[&_span]:!text-white"><Logo /></div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-foreground/70">
             Zealex Exchange is the premium way to trade gift cards and cryptocurrency at the best rates — with instant payouts and bank-grade security.
           </p>
@@ -26,8 +26,8 @@ export function Footer() {
           <ul className="space-y-2 text-ink-foreground/70">
             <li><Link to="/gift-card-exchange" className="hover:text-gold">Gift card exchange</Link></li>
             <li><Link to="/crypto-to-naira" className="hover:text-gold">Crypto exchange</Link></li>
-            <li><Link to="/dashboard" className="hover:text-gold">Wallet</Link></li>
-            <li><Link to="/dashboard/referrals" className="hover:text-gold">Referral program</Link></li>
+            <li><Link to="/virtual-dollar-card" className="hover:text-gold">Virtual dollar card</Link></li>
+            <li><Link to="/bill-payments" className="hover:text-gold">Bills &amp; eSIMs</Link></li>
           </ul>
         </div>
 
@@ -37,7 +37,7 @@ export function Footer() {
             <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">About us</Link></li>
             <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">Careers</Link></li>
             <li><Link to="/blog" className="hover:text-gold">Press</Link></li>
-            <li><a href="https://wa.me" target="_blank" rel="noreferrer" className="hover:text-gold">WhatsApp (+2347072682435)</a></li><li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Contact</Link></li>
+            <li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Contact</Link></li>
           </ul>
         </div>
 

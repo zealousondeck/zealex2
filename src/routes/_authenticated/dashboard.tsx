@@ -160,7 +160,7 @@ function DashboardInner() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">{isMaintenance && (<div role="status" className="border-b border-gold/40 bg-gold-soft px-4 py-2.5 text-center text-xs font-bold text-foreground sm:text-sm">Scheduled Maintenance Active: Some trading or payout services may be temporarily paused.</div>)}
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 shadow-soft backdrop-blur-xl">
+      <header className="sticky top-2 z-30 mx-3 rounded-3xl border border-border/80 bg-background/90 shadow-soft backdrop-blur-xl">
         <div className="relative mx-auto grid h-16 max-w-[1500px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center justify-start lg:shrink-0">
             <Button
