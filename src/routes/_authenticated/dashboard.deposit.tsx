@@ -56,7 +56,7 @@ function DepositPage() {
     queryKey: ["deposits", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data } = await supabase.from("deposit_requests").select("*").order("created_at", { ascending: false }).limit(20);
+      const { data } = await supabase.from("deposit_requests").select("*").eq("user_id", userId!).order("created_at", { ascending: false }).limit(20);
       return (data ?? []) as DepositRow[];
     },
   });
