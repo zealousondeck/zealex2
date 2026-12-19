@@ -185,7 +185,7 @@ function DashboardInner() {
               activeOptions={{ exact: walletItem.exact }}
               className="rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}
-            >Dashboard</Link><Link to="/dashboard/wallet" className="whitespace-nowrap rounded-full border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" activeProps={{ className: "!border-gold bg-gold-soft/60 text-foreground" }}>Wallet</Link>
+            >Dashboard</Link>
             {exchangeGroup.items.map((item) => (
               <Link
                 key={item.label}
@@ -212,9 +212,7 @@ function DashboardInner() {
                     <Link to={item.to}>
                       <item.icon className="h-4 w-4" />
                       <span className="flex-1">{item.label}</span>
-                      <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-foreground">
-                        Soon
-                      </span>
+                      
                     </Link>
                   </DropdownMenuItem>
                 ))}
@@ -333,12 +331,7 @@ function DashboardInner() {
             <div className="mx-auto flex max-w-3xl flex-col gap-1 pb-2">
               
               <Link
-                to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Dashboard</Link><Link to="/dashboard/wallet"
-                onClick={() => setMobileNavOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <Wallet className="h-5 w-5" />Wallet
-              </Link>
+                to="/dashboard" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><LayoutDashboard className="h-5 w-5" />Dashboard</Link>
               <button
                 type="button"
                 onClick={() => setExchangeOpen((open) => !open)}
