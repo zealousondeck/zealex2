@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -11,7 +10,7 @@ export const initFlutterwaveDeposit = createServerFn({ method: "POST" })
     if (!key) throw new Error("Flutterwave payments are temporarily unavailable.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: p } = await supabaseAdmin.from("profiles").select("email, full_name").eq("id", context.userId).single();
-    const txRef = `flw_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+    const txRef = `flw_${Date.now()}_${globalThis.crypto.randomUUID().slice(0, 8)}`;
     await supabaseAdmin.from("deposit_requests").insert({
       user_id: context.userId, amount: data.amount, currency: data.currency, reference: txRef, status: "pending", stage: "initiated", note: `Flutterwave ${data.currency} deposit`,
     });

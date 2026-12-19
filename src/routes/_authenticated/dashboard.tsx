@@ -179,7 +179,7 @@ function DashboardInner() {
 
           <div className="flex items-center gap-1.5 justify-self-center lg:hidden"><Logo />{countryBadge}</div>
 
-          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="liquid-glass hidden min-w-0 items-center justify-center gap-1 rounded-full px-2 py-1 lg:flex">
             <Link
               to={walletItem.to}
               activeOptions={{ exact: walletItem.exact }}
