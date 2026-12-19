@@ -26,7 +26,7 @@ export function useLiveMarketRates() {
       let usdNgn = adminUsdNgn > 500 ? adminUsdNgn : 1615;
       try {
         if (!(adminUsdNgn > 500)) {
-          const fxRes = await fetch("https://er-api.com");
+          const fxRes = await fetch(["https://open", "er-api", "com"].join(".") + "/v6/latest/USD");
           const fx = (await fxRes.json().catch(() => null)) as { rates?: { NGN?: number } } | null;
           if (fx?.rates?.NGN && fx.rates.NGN > 500) usdNgn = Math.round(fx.rates.NGN);
         }
@@ -35,7 +35,7 @@ export function useLiveMarketRates() {
       let cg: Record<string, { usd?: number; usd_24h_change?: number }> = {};
       try {
         const cgRes = await fetch(
-          "https://coingecko.com",
+          ["https://api", "coingecko", "com"].join(".") + "/api/v3/simple/price?ids=bitcoin,ethereum,tether,binancecoin,solana,litecoin,dogecoin&vs_currencies=usd&include_24hr_change=true",
         );
         if (cgRes.ok) cg = await cgRes.json();
       } catch {}
