@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { PaystackButton } from "@/components/dashboard/PaystackButton";
 import { useActiveCurrency, fmtCurr, type PaystackCurrency } from "@/lib/geo-wallets";
 import { useServerFn } from "@tanstack/react-start";
-import { initFlutterwaveDeposit } from "@/lib/flutterwave.functions";
+import { initFlutterwaveDeposit, verifyFlutterwaveDeposit } from "@/lib/flutterwave.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/deposit")({
   component: DepositPage,
@@ -26,11 +26,31 @@ function DepositPage() {
   const [activeCurrency, setActiveCurrency] = useActiveCurrency();
   const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack");
   const [flwBusy, setFlwBusy] = useState(false);
-  const startFlw = useServerFn(initFlutterwaveDeposit);
+  const startFlw = useServerFn(initFlutterwaveDeposit); const verifyFlw = useServerFn(verifyFlutterwaveDeposit);
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
-  }, []);
+    useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const uid = data.user?.id ?? null;
+      setUserId(uid);
+      if (uid && typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        const txRef = sp.get("tx_ref") || "";
+        const status = (sp.get("status") || "").toLowerCase();
+        const txId = sp.get("transaction_id") || undefined;
+        if (txRef && (status === "successful" || status === "completed")) {
+          verifyFlw({ data: { txRef, transactionId: txId } })
+            .then(() => {
+              toast.success("Deposit confirmed and wallet credited!");
+              queryClient.invalidateQueries({ queryKey: ["deposits"] });
+              queryClient.invalidateQueries({ queryKey: ["wallet"] });
+              queryClient.invalidateQueries({ queryKey: ["transactions"] });
+              window.history.replaceState({}, "", "/dashboard/deposit");
+            })
+            .catch(() => {});
+        }
+      }
+    });
+  }, [queryClient, verifyFlw]);
 
   const { data: history = [] } = useQuery({
     queryKey: ["deposits", userId],

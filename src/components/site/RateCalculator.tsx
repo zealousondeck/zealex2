@@ -1,3 +1,4 @@
+import { useLiveMarketRates } from "@/lib/live-rates";
 import { useMemo, useState } from "react";
 import { ArrowRight, Calculator } from "lucide-react";
 import {
@@ -15,18 +16,18 @@ import { cn } from "@/lib/utils";
 type Mode = "crypto" | "giftcard";
 
 export function RateCalculator() {
-  const [mode, setMode] = useState<Mode>("crypto");
-  const [cryptoSymbol, setCryptoSymbol] = useState(cryptoAssets[0].symbol);
-  const [cardBrand, setCardBrand] = useState(giftCards[0].brand);
+  const [mode, setMode] = useState<Mode>("crypto"); const { data: liveData } = useLiveMarketRates(); const liveCrypto = liveData?.crypto ?? cryptoAssets; const liveCards = liveData?.giftCards ?? giftCards;
+  const [cryptoSymbol, setCryptoSymbol] = useState(liveCrypto[0].symbol);
+  const [cardBrand, setCardBrand] = useState(liveCards[0].brand);
   const [amount, setAmount] = useState("100");
 
   const { rate, unitLabel, payout } = useMemo(() => {
     const value = parseFloat(amount) || 0;
     if (mode === "crypto") {
-      const asset = cryptoAssets.find((c) => c.symbol === cryptoSymbol) ?? cryptoAssets[0];
+      const asset = liveCrypto.find((c) => c.symbol === cryptoSymbol) ?? liveCrypto[0];
       return { rate: asset.buyRate, unitLabel: asset.symbol, payout: value * asset.buyRate };
     }
-    const card = giftCards.find((c) => c.brand === cardBrand) ?? giftCards[0];
+    const card = liveCards.find((c) => c.brand === cardBrand) ?? liveCards[0];
     return {
       rate: card.ratePerUnit,
       unitLabel: `${card.currency} value`,

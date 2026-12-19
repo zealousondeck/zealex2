@@ -1,38 +1,17 @@
-import { useEffect, useState } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { cryptoAssets, giftCards, nairaFormatter } from "@/lib/market-data";
+import { useLiveMarketRates } from "@/lib/live-rates";
 import { cn } from "@/lib/utils";
 
-type Tick = { label: string; value: string; change: number };
-
-function buildTicks(jitter: number): Tick[] {
-  const crypto = cryptoAssets.map((c) => ({
-    label: c.symbol,
-    value: nairaFormatter.format(
-      Math.round(c.buyRate * (1 + jitter * (c.change24h >= 0 ? 1 : -1) * 0.0004)),
-    ),
-    change: +(c.change24h + jitter * 0.02 * (c.change24h >= 0 ? 1 : -1)).toFixed(2),
-  }));
-  const cards = giftCards.slice(0, 5).map((g) => ({
-    label: `${g.brand} ${g.currency}`,
-    value: `${nairaFormatter.format(g.ratePerUnit)}/$`,
-    change: g.change24h,
-  }));
-  return [...crypto, ...cards];
-}
-
 export function RateTicker() {
-  const [ticks, setTicks] = useState<Tick[]>(() => buildTicks(0));
+  const { data } = useLiveMarketRates();
+  const cList = data?.crypto ?? cryptoAssets;
+  const gList = data?.giftCards ?? giftCards;
 
-  useEffect(() => {
-    let n = 0;
-    const id = setInterval(() => {
-      n += 1;
-      setTicks(buildTicks(Math.sin(n / 2) * 1.5 + 1.5));
-    }, 3000);
-    return () => clearInterval(id);
-  }, []);
-
+  const ticks = [
+    ...cList.map((c) => ({ label: c.symbol, value: nairaFormatter.format(c.buyRate), change: c.change24h })),
+    ...gList.slice(0, 5).map((g) => ({ label: `${g.brand} ${g.currency}`, value: `${nairaFormatter.format(g.ratePerUnit)}/$`, change: g.change24h })),
+  ];
   const row = [...ticks, ...ticks];
 
   return (
@@ -46,15 +25,9 @@ export function RateTicker() {
             <div key={i} className="flex items-center gap-2.5 text-sm">
               <span className="font-display font-bold text-ink-foreground">{t.label}</span>
               <span className="font-semibold text-ink-foreground/70">{t.value}</span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-bold",
-                  up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive",
-                )}
-              >
+              <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-bold", up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive")}>
                 {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {up ? "+" : ""}
-                {t.change}%
+                {up ? "+" : ""}{t.change}%
               </span>
             </div>
           );
