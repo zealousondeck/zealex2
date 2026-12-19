@@ -74,17 +74,11 @@ function WalletPage() {
             </span>
           )}
         </div>
-                <div className="mt-7 grid grid-cols-2 gap-3">
-          <Link
-            to="/dashboard/deposit"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-all hover:brightness-105"
-          >
+                        <div className="mt-7 grid grid-cols-2 gap-3">
+          <Link to="/dashboard/deposit" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-all hover:brightness-105">
             <ArrowDownLeft className="h-4 w-4" /> Deposit
           </Link>
-          <Link
-            to="/dashboard/withdraw"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-3 text-sm font-bold text-ink-foreground backdrop-blur-md transition-all hover:bg-white/25"
-          >
+          <Link to="/dashboard/withdraw" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-3 text-sm font-bold text-ink-foreground backdrop-blur-md transition-all hover:bg-white/25">
             <ArrowUpRight className="h-4 w-4" /> Withdraw
           </Link>
         </div>
