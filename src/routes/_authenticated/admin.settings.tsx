@@ -37,7 +37,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false); const [providers, setProviders] = useState({ flutterwave: true, eisy: true, zendit: true, quidax: true, sogo: false, bitrefill: false, dojah: false, didit: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
+  const [maintenance, setMaintenance] = useState(false); const [launchEnabled, setLaunchEnabled] = useState(true); const [launchTarget, setLaunchTarget] = useState("2026-12-25T00:00"); const [maintEnd, setMaintEnd] = useState(""); const [providers, setProviders] = useState({ flutterwave: true, eisy: true, zendit: true, quidax: true, sogo: false, bitrefill: false, dojah: false, didit: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {

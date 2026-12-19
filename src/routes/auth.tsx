@@ -73,7 +73,7 @@ function AuthPage() {
           email: emailResult.data,
           password: pwResult.data,
           options: {
-            emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
+            emailRedirectTo: `${getSiteUrl()}/auth/confirm?email=${encodeURIComponent(emailResult.data)}`,
             data: { full_name: nameResult.data, country: nationality, referral_code: (typeof window !== "undefined" ? window.localStorage.getItem("zealex_ref") : null) || undefined },
           },
         });

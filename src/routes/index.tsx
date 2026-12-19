@@ -1,3 +1,4 @@
+import { LaunchCountdownBanner } from "@/components/site/CountdownBanners";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
@@ -128,6 +129,7 @@ function Index() {
         })}
       </script>
 
+      <LaunchCountdownBanner />
       <Navbar />
 
       {/* Hero */}

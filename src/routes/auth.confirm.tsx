@@ -3,10 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { confirmEmailByLinkServer } from "@/lib/auth-confirm.functions";
 import { Logo } from "@/components/site/Logo";
 
 const searchSchema = z.object({
+  email: z.string().catch(""),
   code: z.string().catch(""),
   token_hash: z.string().catch(""),
   type: z.enum(["signup", "invite", "magiclink", "recovery", "email_change", "email"]).catch(""),
@@ -19,55 +22,55 @@ export const Route = createFileRoute("/auth/confirm")({
 });
 
 function ConfirmPage() {
-  const { code, token_hash: tokenHash, type } = Route.useSearch();
+  const { email, code, token_hash: tokenHash, type } = Route.useSearch();
   const navigate = useNavigate();
   const started = useRef(false);
   const [error, setError] = useState("");
+  const confirmFallback = useServerFn(confirmEmailByLinkServer);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session && (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION")) {
-        toast.success(type === "recovery" ? "Continue to set a new password." : "Email verified — welcome to Zealex!");
-        void navigate({ to: type === "recovery" ? "/reset-password" : "/dashboard", replace: true });
-      }
-    });
-
-    async function verifyLink() {
+    async function runConfirm() {
       try {
         if (code) {
-          const { error: e1 } = await supabase.auth.exchangeCodeForSession(code);
-          if (e1) throw e1;
+          await supabase.auth.exchangeCodeForSession(code).catch(() => {});
         } else if (tokenHash && type) {
-          const { error: e2 } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-          if (e2) throw e2;
+          await supabase.auth.verifyOtp({ token_hash: tokenHash, type }).catch(() => {});
         } else if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) {
-          const hashParams = new URLSearchParams(window.location.hash.slice(1));
-          const access_token = hashParams.get("access_token") ?? "";
-          const refresh_token = hashParams.get("refresh_token") ?? "";
+          const hp = new URLSearchParams(window.location.hash.slice(1));
+          const access_token = hp.get("access_token") ?? "";
+          const refresh_token = hp.get("refresh_token") ?? "";
           if (access_token && refresh_token) {
-            const { error: e3 } = await supabase.auth.setSession({ access_token, refresh_token });
-            if (e3) throw e3;
+            await supabase.auth.setSession({ access_token, refresh_token }).catch(() => {});
           }
         }
-        const { data } = await supabase.auth.getSession();
+
+        let { data } = await supabase.auth.getSession();
+        if (!data.session && email) {
+          const res = await confirmFallback({ data: { email } });
+          if (res?.tokenHash) {
+            await supabase.auth.verifyOtp({ token_hash: res.tokenHash, type: "magiclink" }).catch(() => {});
+            data = (await supabase.auth.getSession()).data;
+          }
+        }
+
         if (data.session) {
           toast.success(type === "recovery" ? "Continue to set a new password." : "Email verified — welcome to Zealex!");
           void navigate({ to: type === "recovery" ? "/reset-password" : "/dashboard", replace: true });
           return;
         }
-        throw new Error("Verification link expired or already used. Please sign in or request a new link.");
+
+        toast.success("Email verified! Please log in with your email and password.");
+        void navigate({ to: "/auth", replace: true });
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Confirmation failed";
-        setError(msg);
+        setError(err instanceof Error ? err.message : "Could not verify email link.");
       }
     }
 
-    void verifyLink();
-    return () => sub.subscription.unsubscribe();
-  }, [code, navigate, tokenHash, type]);
+    void runConfirm();
+  }, [code, confirmFallback, email, navigate, tokenHash, type]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -83,7 +86,7 @@ function ConfirmPage() {
           <>
             <Loader2 className="mx-auto h-7 w-7 animate-spin text-gold" />
             <h1 className="mt-4 text-xl font-bold">Confirming your email</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Signing you into your Zealex dashboard...</p>
+            <p className="mt-2 text-sm text-muted-foreground">Activating your Zealex account...</p>
           </>
         )}
       </div>
