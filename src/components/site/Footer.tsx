@@ -37,7 +37,7 @@ export function Footer() {
             <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">About us</Link></li>
             <li><Link to="/legal/$slug" params={{ slug: "about" }} className="hover:text-gold">Careers</Link></li>
             <li><Link to="/blog" className="hover:text-gold">Press</Link></li>
-            <li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Contact</Link></li>
+            <li><a href="https://wa.me" target="_blank" rel="noreferrer" className="hover:text-gold">WhatsApp (+2347072682435)</a></li><li><Link to="/legal/$slug" params={{ slug: "contact" }} className="hover:text-gold">Contact</Link></li>
           </ul>
         </div>
 

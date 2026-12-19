@@ -43,7 +43,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="rounded-b-3xl sticky top-0 z-50 border-b border-border/70 bg-background/90 shadow-soft backdrop-blur-xl">
+    <header className="sticky top-2 mx-3 rounded-3xl z-50 border-b border-border/70 bg-background/90 shadow-soft backdrop-blur-xl">
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:flex lg:justify-between lg:px-8">
         <div className="flex items-center lg:order-1">
           <button

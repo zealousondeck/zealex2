@@ -55,7 +55,7 @@ function DepositPage() {
 
       <div className="space-y-4 rounded-3xl border border-white/25 bg-card/75 p-6 shadow-xl backdrop-blur-2xl ring-1 ring-inset ring-white/20">
         <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
-          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack</button>
+          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira · NGN)</button>
           <button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>
         </div>
 

@@ -57,13 +57,12 @@ function WalletPage() {
       <div className="overflow-hidden rounded-2xl bg-gradient-ink p-6 text-ink-foreground shadow-card sm:p-8">
         <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-ink-foreground/75">Available balance</span>
-          <button
-            onClick={() => setHidden((v) => !v)}
+          <div className="flex items-center gap-1.5"><select aria-label="Wallet Currency" value={activeCurrency} onChange={(e) => setActiveCurrency(e.target.value as PaystackCurrency)} className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-bold text-ink-foreground backdrop-blur-md">{(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (<option key={c} value={c} className="bg-ink text-ink-foreground">{c}</option>))}</select><button onClick={() => setHidden((v) => !v)}
             className="grid h-8 w-8 place-items-center rounded-lg bg-white/10"
             aria-label={hidden ? "Show balance" : "Hide balance"}
           >
             {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
+          </button></div>
         </div>
         <div className="mt-3 flex min-h-12 items-baseline gap-2">
           {walletLoading ? (

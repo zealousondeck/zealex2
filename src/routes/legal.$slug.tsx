@@ -51,7 +51,7 @@ const DOCS: Record<string, { title: string; updated: string; sections: Array<{ h
     title: "Contact & 24/7 Support",
     updated: "December 2026",
     sections: [
-      { h: "Customer Support Desk", p: "Email our 24/7 resolution team at support@zealexexchange.com or use the Live Assistant inside your dashboard for real-time assistance." },
+      { h: "Customer Support Desk", p: "Email our 24/7 resolution team at support@zealexexchange.com, chat with us directly on WhatsApp at +2347072682435 (https://wa.me), or use the Live Assistant inside your dashboard for real-time assistance." },
     ],
   },
 };

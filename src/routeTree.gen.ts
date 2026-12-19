@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BillPaymentsRouteImport } from './routes/bill-payments'
@@ -68,6 +69,7 @@ import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_auth
 import { Route as AuthenticatedDashboardWithdrawRouteImport } from './routes/_authenticated/dashboard.withdraw'
 import { Route as ApiFilesSplatRouteImport } from './routes/api.files.$'
 
+const LegalSlugRoute = LegalSlugRouteImport.update({ id: '/legal/$slug', path: '/legal/$slug', getParentRoute: () => rootRouteImport } as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -386,6 +388,7 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/legal/$slug': typeof LegalSlugRoute
   '/auth': typeof AuthRouteWithChildren
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
@@ -445,6 +448,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/legal/$slug': typeof LegalSlugRoute
   '/auth': typeof AuthRouteWithChildren
   '/bill-payments': typeof BillPaymentsRoute
   '/blog': typeof BlogRouteWithChildren
@@ -503,6 +507,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/legal/$slug': typeof LegalSlugRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/bill-payments': typeof BillPaymentsRoute
@@ -742,6 +747,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LegalSlugRoute: typeof LegalSlugRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   BillPaymentsRoute: typeof BillPaymentsRoute
@@ -1302,6 +1308,7 @@ const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LegalSlugRoute: LegalSlugRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   BillPaymentsRoute: BillPaymentsRoute,
