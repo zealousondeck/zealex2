@@ -52,7 +52,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, Permission[]> = {
     "view_audit",
     "manage_settings",
   ],
-  staff_admin: ["view_admin", "manage_users", "manage_rates", "review_kyc", "manage_announcements", "send_notifications"],
+  staff_admin: ["view_admin", "manage_users", "manage_rates", "manage_deposits", "manage_withdrawals", "manage_transactions", "review_kyc", "manage_announcements", "send_notifications"],
   finance: [
     "view_admin",
     "manage_rates",
