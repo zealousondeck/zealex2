@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDownLeft,
@@ -10,6 +11,8 @@ import {
   ShieldCheck,
   Users,
   ArrowRight,
+  Smartphone,
+  History,
 } from "lucide-react";
 import { useState } from "react";
 import { useWallet, useTransactions, useProfile, type Transaction } from "@/lib/dashboard-data";
