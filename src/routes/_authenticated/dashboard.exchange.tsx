@@ -261,7 +261,7 @@ function ExchangePage() {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitState("idle");
-    }
+    } });
   }
 
   const gcCfg = useQuery({ queryKey: ["buy", "cfg"], queryFn: () => getBuyExchangeConfigServer(), enabled: mode === "buy" });
