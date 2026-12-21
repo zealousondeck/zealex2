@@ -1225,7 +1225,7 @@ export const setAdminProfileStatusServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => profileStatusSchema.parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdminRoles(context, ["admin", "super_admin", "support"]);
+    await assertAdminRoles(context, ["admin", "super_admin", "staff_admin", "support"]);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("profiles")
@@ -1275,7 +1275,7 @@ export function useAdminRoles() {
 export const listAdminRolesServer = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdminRoles(context, ["admin", "super_admin", "support"]);
+    await assertAdminRoles(context, ["admin", "super_admin", "staff_admin", "support"]);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin.from("user_roles").select("user_id, role");
     if (error) throw new Error("Unable to load staff roles");
@@ -1317,7 +1317,7 @@ export const mutateAdminRoleServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => roleMutationSchema.extend({ grant: z.boolean() }).parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdminRoles(context, ["admin", "super_admin"]);
+    await assertAdminRoles(context, ["admin", "super_admin", "staff_admin"]);
     if (data.userId === context.userId && !data.grant && data.role === "super_admin") {
       throw new Error("Use another super admin to change your own super admin role");
     }
@@ -1350,7 +1350,7 @@ export function useAuditLogs() {
 export const loadAdminAuditLogsServer = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdminRoles(context, ["admin", "super_admin"]);
+    await assertAdminRoles(context, ["admin", "super_admin", "staff_admin"]);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("audit_logs")
