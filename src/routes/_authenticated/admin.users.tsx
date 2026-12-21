@@ -1,3 +1,7 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getUserOriginsServer, updateUserIdentityServer } from "@/lib/admin-identity.functions";
+import { useMyRoles } from "@/lib/permissions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search, Shield, ShieldOff, UserX, UserCheck, Ban } from "lucide-react";
@@ -33,6 +37,13 @@ const STATUS_STYLES: Record<string, string> = {
 
 function UsersPage() {
   const [search, setSearch] = useState("");
+  const qc = useQueryClient();
+  const { data: myRoles = [] } = useMyRoles();
+  const isFullAdmin = myRoles.includes("admin") || myRoles.includes("super_admin");
+  const loadOrigins = useServerFn(getUserOriginsServer);
+  const saveIdentity = useServerFn(updateUserIdentityServer);
+  const { data: origins = {} } = useQuery({ queryKey: ["admin", "user-origins"], queryFn: () => loadOrigins() });
+  const [editUser, setEditUser] = useState<{ id: string; fullName: string; phone: string; country: string } | null>(null);
   const { data: users, isLoading, isError, error } = useAdminUsers(search);
   const { data: roles, isError: rolesError } = useAdminRoles();
   const grant = useGrantRole();
@@ -115,7 +126,7 @@ function UsersPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="truncate">{u.email ?? "—"}</p>
-                      <p className="text-xs text-muted-foreground">{u.phone ?? "—"}</p>
+                      <p className="text-xs text-muted-foreground">{u.phone ?? "—"} · <span className="font-bold text-gold">Origin: {origins[u.id]?.country ?? "NG"}</span></p>
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded bg-secondary px-2 py-0.5 font-mono text-xs">
@@ -159,7 +170,7 @@ function UsersPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Account status</DropdownMenuLabel>
+                          {isFullAdmin && (<DropdownMenuItem onClick={() => setEditUser({ id: u.id, fullName: u.full_name ?? "", phone: u.phone ?? "", country: origins[u.id]?.country ?? "NG" })}>Edit Identity / Data</DropdownMenuItem>)}<DropdownMenuLabel>Account status</DropdownMenuLabel>
                           <DropdownMenuItem
                             onClick={() =>
                               setStatus.mutate(
@@ -258,6 +269,21 @@ function UsersPage() {
           </table>
         </div>
       </div>
-    </div>
+          {editUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+          <form onSubmit={async (e) => { e.preventDefault(); try { await saveIdentity({ data: { userId: editUser.id, fullName: editUser.fullName, phone: editUser.phone, country: editUser.country } }); toast.success("User identity updated"); setEditUser(null); qc.invalidateQueries({ queryKey: ["admin"] }); } catch (err) { toast.error(err instanceof Error ? err.message : "Failed to update"); } }} className="liquid-glass w-full max-w-md space-y-4 rounded-3xl p-6 shadow-2xl">
+            <h3 className="font-display text-lg font-extrabold">Edit User Identity &amp; Origin</h3>
+            <div className="space-y-3">
+              <div><label className="text-xs font-bold">Full Name</label><input className="mt-1 flex h-10 w-full rounded-xl border border-input bg-background px-3 text-sm" value={editUser.fullName} onChange={(e) => setEditUser({ ...editUser, fullName: e.target.value })} required /></div>
+              <div><label className="text-xs font-bold">Phone Number</label><input className="mt-1 flex h-10 w-full rounded-xl border border-input bg-background px-3 text-sm" value={editUser.phone} onChange={(e) => setEditUser({ ...editUser, phone: e.target.value })} /></div>
+              <div><label className="text-xs font-bold">Signup Country</label><select className="mt-1 flex h-10 w-full rounded-xl border border-input bg-background px-3 text-sm" value={editUser.country} onChange={(e) => setEditUser({ ...editUser, country: e.target.value })}><option value="NG">Nigeria (NG)</option><option value="GH">Ghana (GH)</option><option value="KE">Kenya (KE)</option><option value="ZA">South Africa (ZA)</option><option value="CI">Côte d&apos;Ivoire (CI)</option></select></div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" className="rounded-full" onClick={() => setEditUser(null)}>Cancel</Button>
+              <Button type="submit" variant="gold" className="rounded-full font-bold">Save Identity</Button>
+            </div>
+          </form>
+        </div>
+      )}</div>
   );
 }

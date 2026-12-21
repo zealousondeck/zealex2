@@ -1,3 +1,4 @@
+import { useMyRoles } from "@/lib/permissions";
 import { initKorapayDeposit, verifyKorapayDeposit } from "@/lib/korapay.functions";
 import { useAppSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PaystackButton } from "@/components/dashboard/PaystackButton";
-import { useActiveCurrency, fmtCurr, type PaystackCurrency } from "@/lib/geo-wallets";
+import { useActiveCurrency, useGeoCountry, fmtCurr, type PaystackCurrency } from "@/lib/geo-wallets";
 import { useServerFn } from "@tanstack/react-start";
 import { initFlutterwaveDeposit, verifyFlutterwaveDeposit } from "@/lib/flutterwave.functions";
 
@@ -26,6 +27,14 @@ function DepositPage() {
   const [amount, setAmount] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [activeCurrency, setActiveCurrency] = useActiveCurrency();
+  const { data: geo } = useGeoCountry();
+  const { data: myRoles = [] } = useMyRoles();
+  const isFullAdmin = myRoles.includes("admin") || myRoles.includes("super_admin");
+  const [userCountry, setUserCountry] = useState<string>("");
+  const detectedCountry = (userCountry || geo?.country || "NG").toUpperCase();
+  const COUNTRY_TO_CURR: Record<string, PaystackCurrency> = { NG: "NGN", GH: "GHS", KE: "KES", ZA: "ZAR", CI: "XOF" };
+  const lockedCurrency: PaystackCurrency = COUNTRY_TO_CURR[detectedCountry] ?? "NGN";
+  const depositCurrency: PaystackCurrency = isFullAdmin ? activeCurrency : lockedCurrency;
   const { data: appSettings } = useAppSettings(); const pt = (appSettings?.provider_toggles ?? {}) as Record<string, unknown>; const paystackEnabled = pt.paystack !== false; const koraEnabled = pt.korapay !== false; const flwEnabled = pt.flutterwave !== false; const [gateway, setGateway] = useState<"paystack" | "korapay" | "flutterwave">("paystack"); const startKora = useServerFn(initKorapayDeposit); const verifyKora = useServerFn(verifyKorapayDeposit);
   const [flwBusy, setFlwBusy] = useState(false);
   const startFlw = useServerFn(initFlutterwaveDeposit); const verifyFlw = useServerFn(verifyFlutterwaveDeposit);
@@ -33,7 +42,7 @@ function DepositPage() {
     useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id ?? null;
-      setUserId(uid);
+      setUserId(uid); const uc = String((data.user?.user_metadata as Record<string, unknown>)?.country || ""); if (uc) setUserCountry(uc);
       if (uid && typeof window !== "undefined") {
         const sp = new URLSearchParams(window.location.search);
         const koraRef = sp.get("kora_ref") || ""; if (koraRef) { verifyKora({ data: { reference: koraRef } }).then(() => { toast.success("Korapay deposit confirmed!"); queryClient.invalidateQueries({ queryKey: ["deposits"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); queryClient.invalidateQueries({ queryKey: ["transactions"] }); window.history.replaceState({}, "", "/dashboard/deposit"); }).catch(() => {}); } const txRef = sp.get("tx_ref") || "";
@@ -77,14 +86,14 @@ function DepositPage() {
 
       <div className="space-y-4 rounded-3xl border border-white/25 bg-card/75 p-6 shadow-xl backdrop-blur-2xl ring-1 ring-inset ring-white/20">
         <div className="flex w-full gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
-          {paystackEnabled && (<button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira)</button>)}{koraEnabled && (<button type="button" onClick={() => setGateway("korapay")} className={gateway === "korapay" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Korapay (Multi-Currency)</button>)}
+          {(paystackEnabled && depositCurrency === "NGN") && (<button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira)</button>)}{koraEnabled && (<button type="button" onClick={() => setGateway("korapay")} className={gateway === "korapay" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Korapay (Multi-Currency)</button>)}
           {flwEnabled && (<button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>)}
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="pstk-amt">Amount ({activeCurrency})</Label>
-            <div className="inline-flex gap-1">
+            <Label htmlFor="pstk-amt">Amount ({depositCurrency})</Label>
+            {isFullAdmin ? (<div className="inline-flex gap-1">
               {(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (
                 <button key={c} type="button" onClick={() => setActiveCurrency(c)} className={c === activeCurrency ? "rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-bold text-gold-foreground" : "rounded-full bg-secondary/80 px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground"}>{c}</button>
               ))}
@@ -96,7 +105,7 @@ function DepositPage() {
                 {gateway === "paystack" ? (
           <PaystackButton
             amount={Number(amount) || 0}
-            currency={activeCurrency}
+            currency={depositCurrency}
             onSuccess={() => {
               setAmount("");
               queryClient.invalidateQueries({ queryKey: ["deposits"] });
@@ -113,7 +122,7 @@ function DepositPage() {
             onClick={async () => {
               setFlwBusy(true);
               try {
-                const r = await startKora({ data: { amount: Number(amount), currency: activeCurrency } });
+                const r = await startKora({ data: { amount: Number(amount), currency: depositCurrency } });
                 if (r?.checkoutUrl) window.location.href = r.checkoutUrl;
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : "Unable to start Korapay");
@@ -123,7 +132,7 @@ function DepositPage() {
             }}
           >
             {flwBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Pay {activeCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Korapay
+            Pay {depositCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Korapay
           </Button>
         ) : (
           <Button
@@ -134,7 +143,7 @@ function DepositPage() {
             onClick={async () => {
               setFlwBusy(true);
               try {
-                const r = await startFlw({ data: { amount: Number(amount), currency: activeCurrency } });
+                const r = await startFlw({ data: { amount: Number(amount), currency: depositCurrency } });
                 if (r?.link) window.location.href = r.link;
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : "Unable to start payment");
@@ -144,7 +153,7 @@ function DepositPage() {
             }}
           >
             {flwBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Pay {activeCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Flutterwave
+            Pay {depositCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Flutterwave
           </Button>
         )}
       </div>
