@@ -329,6 +329,8 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                 </>
           )}
         </form>
+          )}
+          {PinModal}
         </div>
       </div>
     );
@@ -704,7 +706,7 @@ function Row({ label, value, hint }: { label: string; value: string; hint?: stri
           <span className="block text-[11px] font-normal text-muted-foreground">{hint}</span>
         )}
       </span>
-    {PinModal}</div>
+    </div>
   );
 }
 
