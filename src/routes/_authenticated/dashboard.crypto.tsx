@@ -328,7 +328,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
               <Button type="submit" variant="gold" className="w-full" disabled={buyBusy || !(rate > 0)}>{buyBusy ? "Processing..." : `Buy ${symbol} Now`}</Button>
                 </>
           )}
-        </form>{PinModal}
+        </form>
           )}
         </div>
       </div>
@@ -651,7 +651,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           </p>
             </>
           )}
-        </form>{PinModal}
+        </form>
 
         <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2">
@@ -705,7 +705,7 @@ function Row({ label, value, hint }: { label: string; value: string; hint?: stri
           <span className="block text-[11px] font-normal text-muted-foreground">{hint}</span>
         )}
       </span>
-    </div>
+    {PinModal}</div>
   );
 }
 

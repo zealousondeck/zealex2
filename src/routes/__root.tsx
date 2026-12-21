@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -272,6 +273,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. */}
       <Outlet />
+        <Analytics />
 
       {isNavigating && <ZealexLoadingScreen />}
 

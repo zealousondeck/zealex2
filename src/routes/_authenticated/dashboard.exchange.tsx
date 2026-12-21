@@ -597,7 +597,7 @@ function ExchangePage() {
                       {gcBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                       Buy {selectedCard.brand} Gift Card
                     </Button>
-                  </form>{PinModal}
+                  </form>
                 </TabsContent>
               </Tabs>
 
@@ -882,7 +882,7 @@ function RecentGiftCardActivity() {
               </CardContent>
             </Card>
           ))}
-        </div>
+        {PinModal}</div>
       )}
     </section>
   );
