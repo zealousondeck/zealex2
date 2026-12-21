@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as KorapayWebhookRouteImport } from './routes/korapay-webhook'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
@@ -74,6 +75,7 @@ import { Route as ApiFilesSplatRouteImport } from './routes/api.files.$'
 const LegalSlugRoute = LegalSlugRouteImport.update({ id: '/legal/$slug', path: '/legal/$slug', getParentRoute: () => rootRouteImport } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({ id: '/forgot-password', path: '/forgot-password', getParentRoute: () => rootRouteImport } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({ id: '/verify-email', path: '/verify-email', getParentRoute: () => rootRouteImport } as any)
+const KorapayWebhookRoute = KorapayWebhookRouteImport.update({ id: '/korapay-webhook', path: '/korapay-webhook', getParentRoute: () => rootRouteImport } as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -392,6 +394,7 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/korapay-webhook': typeof KorapayWebhookRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -454,6 +457,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/korapay-webhook': typeof KorapayWebhookRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -515,6 +519,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/korapay-webhook': typeof KorapayWebhookRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -580,6 +585,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/korapay-webhook'
     | '/forgot-password'
     | '/verify-email'
     | '/auth'
@@ -641,6 +647,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/korapay-webhook'
     | '/forgot-password'
     | '/verify-email'
     | '/auth'
@@ -700,6 +707,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/korapay-webhook'
     | '/forgot-password'
     | '/verify-email'
     | '/_authenticated'
@@ -763,6 +771,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  KorapayWebhookRoute: typeof KorapayWebhookRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   LegalSlugRoute: typeof LegalSlugRoute
@@ -1326,6 +1335,7 @@ const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  KorapayWebhookRoute: KorapayWebhookRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   LegalSlugRoute: LegalSlugRoute,

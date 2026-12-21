@@ -45,7 +45,7 @@ function DepositPage() {
       setUserId(uid); const uc = String((data.user?.user_metadata as Record<string, unknown>)?.country || ""); if (uc) setUserCountry(uc);
       if (uid && typeof window !== "undefined") {
         const sp = new URLSearchParams(window.location.search);
-        const koraRef = sp.get("kora_ref") || ""; if (koraRef) { verifyKora({ data: { reference: koraRef } }).then(() => { toast.success("Korapay deposit confirmed!"); queryClient.invalidateQueries({ queryKey: ["deposits"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); queryClient.invalidateQueries({ queryKey: ["transactions"] }); window.history.replaceState({}, "", "/dashboard/deposit"); }).catch(() => {}); } const txRef = sp.get("tx_ref") || "";
+        const koraRef = sp.get("kora_ref") || sp.get("reference") || ""; if (koraRef) { verifyKora({ data: { reference: koraRef } }).then(() => { toast.success("Korapay deposit confirmed!"); queryClient.invalidateQueries({ queryKey: ["deposits"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); queryClient.invalidateQueries({ queryKey: ["transactions"] }); window.history.replaceState({}, "", "/dashboard/deposit"); }).catch(() => {}); } const txRef = sp.get("tx_ref") || "";
         const status = (sp.get("status") || "").toLowerCase();
         const txId = sp.get("transaction_id") || undefined;
         if (txRef && (status === "successful" || status === "completed")) {

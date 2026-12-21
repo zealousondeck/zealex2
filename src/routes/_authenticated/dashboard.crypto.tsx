@@ -79,6 +79,7 @@ function CryptoExchangeRoute() {
 }
 
 export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" }) {
+  const { requirePin, PinModal } = useTransactionPin();
   const market = useCryptoMarket();
   const { margins } = useCryptoMargins();
   const { data: adminRates } = useCryptoRates();

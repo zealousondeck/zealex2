@@ -74,6 +74,7 @@ type RecentGiftCardTrade = {
 const tradeModes: { id: TradeMode; label: string }[] = [{ id: "sell", label: "Sell Gift Card" }, { id: "buy", label: "Buy Gift Card" }];
 
 function ExchangePage() {
+  const { requirePin, PinModal } = useTransactionPin();
   const { tab, mode: selectedMode } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -208,7 +209,7 @@ function ExchangePage() {
       }
     }
 
-    setSubmitState("loading");
+    await requirePin(async () => { setSubmitState("loading");
     try {
       let giftCardPhotoPaths: string[] = [];
       if (cardPhotos.length > 0) {

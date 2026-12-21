@@ -164,12 +164,12 @@ export const Route = createRootRouteWithContext<{
       {
         property: "og:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/74021bc3-84ad-406d-b818-e6db16ba7857/id-preview-037eb633--b2eef918-7243-48ec-b53c-3839d5d6baca.Zealex.app-1783949892402.png",
+          "https://zealexexchange.com",
       },
       {
         name: "twitter:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/74021bc3-84ad-406d-b818-e6db16ba7857/id-preview-037eb633--b2eef918-7243-48ec-b53c-3839d5d6baca.Zealex.app-1783949892402.png",
+          "https://zealexexchange.com",
       },
     ],
 
