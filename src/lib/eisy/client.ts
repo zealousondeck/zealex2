@@ -1,6 +1,20 @@
 import crypto from "node:crypto";
+import { ProxyAgent, fetch as undiciFetch } from "undici";
 
 let tokenCache: { token: string; exp: number } | null = null;
+let cachedProxyUrl = "";
+let cachedDispatcher: ProxyAgent | undefined;
+
+function getFetch(): typeof fetch {
+  const proxyUrl = (process.env.EISY_PROXY_URL || process.env.QUOTAGUARDSTATIC_URL || process.env.FIXIE_URL || "").trim();
+  if (!proxyUrl) return fetch;
+  if (!cachedDispatcher || cachedProxyUrl !== proxyUrl) {
+    cachedProxyUrl = proxyUrl;
+    cachedDispatcher = new ProxyAgent(proxyUrl);
+  }
+  return ((input: RequestInfo | URL, init?: RequestInit) =>
+    undiciFetch(input as never, { ...(init as never), dispatcher: cachedDispatcher })) as unknown as typeof fetch;
+}
 
 function cfg() {
   const url = (process.env.EISY_API_URL ?? "").trim().replace(/\/+$/, "");
@@ -22,7 +36,8 @@ async function fetchToken() {
   if (tokenCache && Date.now() < tokenCache.exp) return tokenCache.token;
   const c = cfg();
   const auth = Buffer.from(`${c.id}:${c.sec}`).toString("base64");
-  const r = await fetch(`${c.url}/api/v1/auth/token`, {
+  const fx = getFetch();
+  const r = await fx(`${c.url}/api/v1/auth/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
     body: JSON.stringify({ grant_type: "client_credentials" }),
@@ -39,7 +54,8 @@ export async function eisyCall<T = unknown>(method: "GET" | "POST", path: string
   const full = `${c.base}${path.startsWith("/") ? path : `/${path}`}`;
   const ref = crypto.randomUUID();
   const sig = signEisy(method, full, ref, c.id, c.sec, c.ukey);
-  const r = await fetch(`${c.origin}${full}`, {
+  const fx = getFetch();
+  const r = await fx(`${c.origin}${full}`, {
     method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, Reference: ref, UniqueKey: c.ukey, Signature: sig },
     body: body ? JSON.stringify(body) : undefined,
