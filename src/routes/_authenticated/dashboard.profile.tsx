@@ -24,7 +24,7 @@ function ProfilePage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false); const identityLocked = Boolean(profile?.full_name?.trim() && profile?.phone?.trim());
   const [newPassword, setNewPassword] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
   const [txPin, setTxPin] = useState("");
@@ -111,10 +111,10 @@ function ProfilePage() {
       <form onSubmit={handleSaveProfile} className="liquid-glass space-y-4 rounded-3xl p-6">
         <h2 className="font-display text-base font-bold">Personal Information &amp; Contact</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label>Full Name</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
-          <div><Label>Phone Number</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+2348012345678" /></div>
+          <div><Label>Full Name</Label> setFullName(e.target.value)} /></div>
+          <div><Label>Phone Number</Label> setPhone(e.target.value)} placeholder="+2348012345678" /></div>
         </div>
-        <Button type="submit" variant="gold" className="rounded-full px-6 font-bold" disabled={saving}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save Changes</Button>
+        {identityLocked ? (<p className="text-xs font-semibold text-muted-foreground">Verified profile details are locked. Contact Support to request a legal name update.</p>) : (<Button type="submit" variant="gold" className="rounded-full px-6 font-bold" disabled={saving}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save Forever</Button>)}
       </form>
       <form onSubmit={handleSavePin} className="liquid-glass space-y-4 rounded-3xl p-6">
         <div className="flex items-center justify-between">

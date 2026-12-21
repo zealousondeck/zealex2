@@ -9,12 +9,17 @@ export const initKorapayDeposit = createServerFn({ method: "POST" })
     const secret = (process.env.KORAPAY_SECRET_KEY ?? "").trim();
     if (!secret) throw new Error("Korapay payments are temporarily unavailable.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: prof } = await supabaseAdmin.from("profiles").select("email, full_name").eq("id", context.userId).single();
+    const { data: prof } = await supabaseAdmin.from("profiles").select("email, full_name").eq("id", context.userId).maybeSingle();
+    const { data: authUsr } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const email = (prof?.email || authUsr?.user?.email || "").trim();
+    if (!email) throw new Error("Account email is missing. Please re-login.");
+    const cleanName = (prof?.full_name || "Zealex Customer").replace(/[^a-zA-Z\s'-]/g, "").trim() || "Zealex Customer";
     const reference = `kora_${Date.now()}_${globalThis.crypto.randomUUID().slice(0, 8)}`;
+    const amt = Math.round(Number(data.amount));
 
     await supabaseAdmin.from("deposit_requests").insert({
       user_id: context.userId,
-      amount: data.amount,
+      amount: amt,
       currency: data.currency,
       reference,
       status: "pending",
@@ -28,20 +33,21 @@ export const initKorapayDeposit = createServerFn({ method: "POST" })
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: data.amount,
+        amount: amt,
         currency: data.currency,
         reference,
         redirect_url: `${siteUrl}/dashboard/deposit?kora_ref=${encodeURIComponent(reference)}`,
         notification_url: `${siteUrl}/korapay-webhook`,
-        narration: `Zealex Wallet Deposit (${data.currency})`,
-        customer: { name: prof?.full_name || "Zealex User", email: prof?.email },
-        metadata: { user_id: context.userId, currency: data.currency },
+        narration: `Zealex Deposit ${data.currency}`,
+        merchant_bears_cost: true,
+        customer: { name: cleanName, email },
       }),
     });
 
-    const json = (await res.json().catch(() => null)) as { status?: boolean; data?: { checkout_url?: string }; message?: string } | null;
+    const json = (await res.json().catch(() => null)) as { status?: boolean; data?: { checkout_url?: string; message?: string }; message?: string } | null;
     if (!res.ok || !json?.status || !json.data?.checkout_url) {
-      throw new Error(json?.message || "Unable to initialize Korapay checkout");
+      const detail = json?.data?.message || json?.message || "Korapay rejected the payment fields";
+      throw new Error(detail);
     }
     return { checkoutUrl: json.data.checkout_url, reference };
   });
