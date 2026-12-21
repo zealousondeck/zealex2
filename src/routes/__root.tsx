@@ -14,7 +14,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportZealexError } from "../lib/zealex-error-reporting";
+import { reportZealexError } from "../lib/error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { ZealexLoadingScreen } from "@/components/ui/zealex-spinner";
 import { ZealexAssistant } from "@/components/ZealexAssistant";
