@@ -1,4 +1,4 @@
-import { MaintenanceCountdownNotice } from "@/components/site/CountdownBanners";
+﻿import { MaintenanceCountdownNotice } from "@/components/site/CountdownBanners";
 import { JanetTour } from "@/components/dashboard/JanetTour";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -452,7 +452,7 @@ function DashboardInner() {
                     Live Assistant
                   </button>
                   <a
-                    href="mailto:zealousreturn@gmail.com"
+                    href="mailto:support@zealexexchange.com"
                     onClick={() => setMobileNavOpen(false)}
                     className="text-sm text-muted-foreground hover:text-foreground"
                   >

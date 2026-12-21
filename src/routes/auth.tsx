@@ -103,6 +103,15 @@ function AuthPage() {
         });
         if (error) {
           if (error.message.toLowerCase().includes("email not confirmed")) {
+            const { data: confirmedNow } = await (supabase as any).rpc("confirm_user_email_by_address", { _email: emailResult.data });
+            if (confirmedNow) {
+              const retry = await supabase.auth.signInWithPassword({ email: emailResult.data, password: pwResult.data });
+              if (!retry.error) {
+                toast.success("Welcome to Zealex!");
+                navigate({ to: "/dashboard", replace: true });
+                return;
+              }
+            }
             navigate({
               to: "/verify-email",
               search: { email: emailResult.data, unconfirmed: "true" },

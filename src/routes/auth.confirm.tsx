@@ -42,7 +42,7 @@ function ConfirmPage() {
         if (code) {
           await supabase.auth.exchangeCodeForSession(code).catch(() => {});
         } else if (tokenHash && type) {
-          await supabase.auth.verifyOtp({ token_hash: tokenHash, type }).catch(() => {});
+          const otpRes = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }); if (otpRes.error && type === "signup") { await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" }).catch(() => {}); }
         } else if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) {
           const hp = new URLSearchParams(window.location.hash.slice(1));
           const access_token = hp.get("access_token") ?? "";
