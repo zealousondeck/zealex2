@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -38,14 +39,24 @@ const quickActions = [
 
 function WalletPage() {
   const [hidden, setHidden] = useState(false);
-  useEffect(() => { if (typeof window !== "undefined") { setHidden(window.localStorage.getItem("zealex_hide_balance") === "true"); } }, []); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
+    const [authMeta, setAuthMeta] = useState<{ id?: string; name?: string; email?: string }>({});
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const usr = data.user;
+      if (usr) {
+        const metaName = String((usr.user_metadata as Record<string, unknown>)?.full_name || "");
+        setAuthMeta({ id: usr.id, name: metaName, email: usr.email ?? "" });
+        const savedPref = window.localStorage.getItem(`zealex_hide_balance_${usr.id}`);
+        setHidden(savedPref === "true");
+      }
+    });
+  }, []); const { country, geo, services } = useCountryServices(); const { data: multiWallets = [] } = useMultiWallets(); const [activeCurrency, setSelectedCurrency] = useActiveCurrency();
   const { data: profile } = useProfile();
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
 
   const activeWallet = multiWallets.find((w) => w.currency === activeCurrency); const ngnBase = Number(multiWallets.find((w) => w.currency === "NGN")?.balance ?? wallet?.balance ?? 0); const balance = activeWallet && Number(activeWallet.balance) > 0 ? Number(activeWallet.balance) : convertCurrency(ngnBase, "NGN", activeCurrency);
-  const firstName =
-    profile?.full_name?.trim().split(/\s+/)[0] || profile?.email?.split("@")[0] || "trader";
+  const rawFullName = (profile?.full_name || authMeta.name || "").trim(); const firstName = rawFullName ? rawFullName.split(/\s+/)[0] : ((profile?.email || authMeta.email || "").split("@")[0] || "Friend");
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -58,7 +69,7 @@ function WalletPage() {
       <div className="overflow-hidden rounded-2xl bg-gradient-ink p-6 text-ink-foreground shadow-card sm:p-8">
         <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-ink-foreground/75">Available balance</span>
-          <button onClick={() => setHidden((v) => { const next = !v; if (typeof window !== "undefined") window.localStorage.setItem("zealex_hide_balance", String(next)); return next; })}
+          <button onClick={() => setHidden((v) => { const next = !v; if (typeof window !== "undefined") if (authMeta.id) window.localStorage.setItem(`zealex_hide_balance_${authMeta.id}`, String(next)); return next; })}
             className="grid h-8 w-8 place-items-center rounded-lg bg-white/10"
             aria-label={hidden ? "Show balance" : "Hide balance"}
           >
@@ -70,7 +81,7 @@ function WalletPage() {
             <Skeleton className="h-10 w-48 bg-white/10" />
           ) : (
             <span className="text-3xl font-bold tracking-normal sm:text-4xl">
-              {hidden ? "••••••" : formatCurrencyAmount(convertCurrency(balance, "NGN", activeCurrency), activeCurrency)}
+              {hidden ? "••••••" : formatCurrencyAmount(balance, activeCurrency)}
             </span>
           )}
         </div>

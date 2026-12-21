@@ -1,3 +1,4 @@
+import { useAppSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -24,7 +25,7 @@ function DepositPage() {
   const [amount, setAmount] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [activeCurrency, setActiveCurrency] = useActiveCurrency();
-  const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack");
+  const { data: appSettings } = useAppSettings(); const flwEnabled = ((appSettings?.provider_toggles ?? {}) as Record<string, unknown>).flutterwave !== false; const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack");
   const [flwBusy, setFlwBusy] = useState(false);
   const startFlw = useServerFn(initFlutterwaveDeposit); const verifyFlw = useServerFn(verifyFlutterwaveDeposit);
 
@@ -76,7 +77,7 @@ function DepositPage() {
       <div className="space-y-4 rounded-3xl border border-white/25 bg-card/75 p-6 shadow-xl backdrop-blur-2xl ring-1 ring-inset ring-white/20">
         <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
           <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira · NGN)</button>
-          <button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>
+          {flwEnabled && (<button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>)}
         </div>
 
         <div className="space-y-2">

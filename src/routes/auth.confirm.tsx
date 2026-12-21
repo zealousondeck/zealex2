@@ -65,12 +65,22 @@ function ConfirmPage() {
 
         if (targetEmail) {
           const { data: ok } = await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail });
-          if (ok) {
+                    if (ok) {
+            const pendingPw = typeof window !== "undefined" ? (window.sessionStorage.getItem("zealex_pending_pw") || "") : "";
             if (typeof window !== "undefined") {
               window.localStorage.removeItem("zealex_pending_email");
               window.localStorage.removeItem("zealex_pending_ts");
+              window.sessionStorage.removeItem("zealex_pending_pw");
             }
-            toast.success("Email verified! You can now log in.");
+            if (pendingPw) {
+              const signRes = await supabase.auth.signInWithPassword({ email: targetEmail, password: pendingPw });
+              if (!signRes.error) {
+                toast.success("Email verified — welcome to Zealex!");
+                void navigate({ to: "/dashboard", replace: true });
+                return;
+              }
+            }
+            toast.success("Email verified! Please log in.");
             void navigate({ to: "/auth", replace: true });
             return;
           }

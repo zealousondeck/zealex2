@@ -93,7 +93,7 @@ function AuthPage() {
             }
           }
         }
-        if (typeof window !== "undefined") { window.localStorage.setItem("zealex_pending_email", emailResult.data); window.localStorage.setItem("zealex_pending_ts", String(Date.now())); }
+        if (typeof window !== "undefined") { window.localStorage.setItem("zealex_pending_email", emailResult.data); window.localStorage.setItem("zealex_pending_ts", String(Date.now())); window.sessionStorage.setItem("zealex_pending_pw", pwResult.data); }
         toast.success("We sent a verification link to your email");
         navigate({ to: "/verify-email", search: { email: emailResult.data, unconfirmed: "" } });
       } else {
