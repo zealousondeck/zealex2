@@ -1,3 +1,4 @@
+import { initKorapayDeposit, verifyKorapayDeposit } from "@/lib/korapay.functions";
 import { useAppSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ function DepositPage() {
   const [amount, setAmount] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [activeCurrency, setActiveCurrency] = useActiveCurrency();
-  const { data: appSettings } = useAppSettings(); const flwEnabled = ((appSettings?.provider_toggles ?? {}) as Record<string, unknown>).flutterwave !== false; const [gateway, setGateway] = useState<"paystack" | "flutterwave">("paystack");
+  const { data: appSettings } = useAppSettings(); const pt = (appSettings?.provider_toggles ?? {}) as Record<string, unknown>; const koraEnabled = pt.korapay !== false; const flwEnabled = pt.flutterwave !== false; const [gateway, setGateway] = useState<"paystack" | "korapay" | "flutterwave">("paystack"); const startKora = useServerFn(initKorapayDeposit); const verifyKora = useServerFn(verifyKorapayDeposit);
   const [flwBusy, setFlwBusy] = useState(false);
   const startFlw = useServerFn(initFlutterwaveDeposit); const verifyFlw = useServerFn(verifyFlutterwaveDeposit);
 
@@ -35,7 +36,7 @@ function DepositPage() {
       setUserId(uid);
       if (uid && typeof window !== "undefined") {
         const sp = new URLSearchParams(window.location.search);
-        const txRef = sp.get("tx_ref") || "";
+        const koraRef = sp.get("kora_ref") || ""; if (koraRef) { verifyKora({ data: { reference: koraRef } }).then(() => { toast.success("Korapay deposit confirmed!"); queryClient.invalidateQueries({ queryKey: ["deposits"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); queryClient.invalidateQueries({ queryKey: ["transactions"] }); window.history.replaceState({}, "", "/dashboard/deposit"); }).catch(() => {}); } const txRef = sp.get("tx_ref") || "";
         const status = (sp.get("status") || "").toLowerCase();
         const txId = sp.get("transaction_id") || undefined;
         if (txRef && (status === "successful" || status === "completed")) {
@@ -75,8 +76,8 @@ function DepositPage() {
       </div>
 
       <div className="space-y-4 rounded-3xl border border-white/25 bg-card/75 p-6 shadow-xl backdrop-blur-2xl ring-1 ring-inset ring-white/20">
-        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
-          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira · NGN)</button>
+        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
+          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira)</button>{koraEnabled && (<button type="button" onClick={() => setGateway("korapay")} className={gateway === "korapay" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Korapay (Multi-Currency)</button>)}
           {flwEnabled && (<button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>)}
         </div>
 

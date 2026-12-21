@@ -1,3 +1,4 @@
+import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -327,7 +328,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
               <Button type="submit" variant="gold" className="w-full" disabled={buyBusy || !(rate > 0)}>{buyBusy ? "Processing..." : `Buy ${symbol} Now`}</Button>
                 </>
           )}
-        </form>
+        </form>{PinModal}
           )}
         </div>
       </div>
@@ -650,7 +651,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           </p>
             </>
           )}
-        </form>
+        </form>{PinModal}
 
         <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2">

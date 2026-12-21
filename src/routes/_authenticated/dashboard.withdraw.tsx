@@ -1,3 +1,4 @@
+import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { listCountryBanks, verifyIntlAccountName } from "@/lib/intl-banks.functions";
 import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets";
 import { createFileRoute } from "@tanstack/react-router";
@@ -51,7 +52,7 @@ function WithdrawPage() {
   const [manualName, setManualName] = useState("");
   const [manualMode, setManualMode] = useState(false);
   const [saveMethod, setSaveMethod] = useState(true);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(false); const { requirePin, PinModal } = useTransactionPin();
   // Stable per-attempt key: double clicks, retries and reload-resubmits all
   // resolve to the same withdrawal request server-side.
   const idempotencyKey = useRef(
@@ -369,7 +370,7 @@ function WithdrawPage() {
         </Button>
       </form>
 
-      <RequestHistory rows={history} title="Withdrawal history" />
+      {PinModal}<RequestHistory rows={history} title="Withdrawal history" />
     </div>
   );
 }

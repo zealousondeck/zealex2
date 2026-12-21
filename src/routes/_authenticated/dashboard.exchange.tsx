@@ -1,3 +1,4 @@
+import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -596,7 +597,7 @@ function ExchangePage() {
                       {gcBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                       Buy {selectedCard.brand} Gift Card
                     </Button>
-                  </form>
+                  </form>{PinModal}
                 </TabsContent>
               </Tabs>
 

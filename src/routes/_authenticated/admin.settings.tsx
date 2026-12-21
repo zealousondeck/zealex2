@@ -37,7 +37,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false); const [launchEnabled, setLaunchEnabled] = useState(true); const [launchTarget, setLaunchTarget] = useState("2026-12-25T00:00"); const [maintEnd, setMaintEnd] = useState(""); const [providers, setProviders] = useState({ flutterwave: true, eisy: true, zendit: true, quidax: true, sogo: false, bitrefill: false, dojah: false, didit: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
+  const [maintenance, setMaintenance] = useState(false); const [launchEnabled, setLaunchEnabled] = useState(true); const [launchTarget, setLaunchTarget] = useState("2026-12-25T00:00"); const [maintEnd, setMaintEnd] = useState(""); const [providers, setProviders] = useState({ korapay: true, flutterwave: true, didit: true, eisy: true, zendit: true, quidax: true, sogo: false, bitrefill: false, dojah: false, didit: true }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ function SettingsPage() {
     const f: Record<string, string> = {};
     for (const field of FIELDS) f[field.key] = String(data[field.key] ?? "");
     setForm(f);
-    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ flutterwave: pt.flutterwave !== false, eisy: pt.eisy !== false, zendit: pt.zendit !== false, quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), bitrefill: Boolean(pt.bitrefill), dojah: Boolean(pt.dojah), didit: pt.didit !== false }); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
+    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ korapay: pt.korapay !== false, flutterwave: pt.flutterwave !== false, didit: pt.didit !== false, eisy: pt.eisy !== false, zendit: pt.zendit !== false, quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), bitrefill: Boolean(pt.bitrefill), dojah: Boolean(pt.dojah), didit: pt.didit !== false }); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
     const raw = data.assistant_facts;
     if (Array.isArray(raw)) {
       setFacts(
@@ -142,6 +142,8 @@ function SettingsPage() {
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
+<div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Korapay API</p><p className="text-[11px] text-muted-foreground">Multi-Currency Gateway</p></div><Switch checked={providers.korapay} onCheckedChange={(v) => setProviders((p) => ({ ...p, korapay: v }))} /></div>
+<div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Didit KYC</p><p className="text-[11px] text-muted-foreground">Primary Biometric ID</p></div><Switch checked={providers.didit} onCheckedChange={(v) => setProviders((p) => ({ ...p, didit: v }))} /></div>
 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Flutterwave API</p><p className="text-[11px] text-muted-foreground">Multi-Currency Gateway</p></div><Switch checked={providers.flutterwave} onCheckedChange={(v) => setProviders((p) => ({ ...p, flutterwave: v }))} /></div>
                 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
                   <div>
