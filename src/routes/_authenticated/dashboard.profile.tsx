@@ -34,7 +34,7 @@ function ProfilePage() {
     if (profile) { setFullName(profile.full_name ?? ""); setPhone(profile.phone ?? ""); }
     if (typeof window !== "undefined") {
       setAvatarUrl(window.localStorage.getItem("zealex_avatar_url") || "");
-      setHasPin(Boolean(window.localStorage.getItem("zealex_tx_pin")));
+      void (supabase as any).rpc("has_user_tx_pin").then(({ data }: { data?: boolean }) => setHasPin(Boolean(data)));
       setTwoFaEnabled(window.localStorage.getItem("zealex_2fa_enabled") === "true");
     }
   }, [profile]);
@@ -80,12 +80,14 @@ function ProfilePage() {
     finally { setPwBusy(false); }
   }
 
-  function handleSavePin(e: React.FormEvent) {
+  async function handleSavePin(e: React.FormEvent) {
     e.preventDefault();
     if (!/^\d{4}$/.test(txPin)) return toast.error("Enter a valid 4-digit PIN");
-    if (typeof window !== "undefined") window.localStorage.setItem("zealex_tx_pin", txPin);
+    const { error } = await (supabase as any).rpc("set_user_tx_pin", { _pin: txPin });
+    if (error) return toast.error(error.message || "Could not save PIN");
+    if (typeof window !== "undefined") window.localStorage.removeItem("zealex_tx_pin");
     setHasPin(true); setTxPin("");
-    toast.success("4-Digit Transaction PIN saved!");
+    toast.success("4-Digit Transaction PIN saved securely!");
   }
 
   async function handleSignOut() {

@@ -2,18 +2,19 @@ import { useState } from "react";
 import { Lock, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function useTransactionPin() {
   const [open, setOpen] = useState(false);
   const [pinInput, setPinInput] = useState("");
+  const [checking, setChecking] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void | Promise<void>) | null>(null);
 
-  function requirePin(action: () => void | Promise<void>) {
-    if (typeof window === "undefined") return action();
-    const savedPin = window.localStorage.getItem("zealex_tx_pin") || "";
-    if (!savedPin) {
+  async function requirePin(action: () => void | Promise<void>) {
+    const { data: hasPin } = await (supabase as any).rpc("has_user_tx_pin");
+    if (!hasPin) {
       toast.error("Please set your 4-digit Transaction PIN in Profile before transacting.");
       return;
     }
@@ -24,14 +25,23 @@ export function useTransactionPin() {
 
   async function confirmPin(e: React.FormEvent) {
     e.preventDefault();
-    const savedPin = typeof window !== "undefined" ? (window.localStorage.getItem("zealex_tx_pin") || "") : "";
-    if (pinInput.trim() !== savedPin) {
-      toast.error("Incorrect 4-digit Transaction PIN");
+    if (!/^\d{4}$/.test(pinInput.trim())) {
+      toast.error("Enter a valid 4-digit PIN");
       return;
     }
-    setOpen(false);
-    setPinInput("");
-    if (pendingAction) await pendingAction();
+    setChecking(true);
+    try {
+      const { data: valid } = await (supabase as any).rpc("verify_user_tx_pin", { _pin: pinInput.trim() });
+      if (!valid) {
+        toast.error("Incorrect 4-digit Transaction PIN");
+        return;
+      }
+      setOpen(false);
+      setPinInput("");
+      if (pendingAction) await pendingAction();
+    } finally {
+      setChecking(false);
+    }
   }
 
   const PinModal = open ? (
@@ -58,7 +68,9 @@ export function useTransactionPin() {
         />
         <div className="flex gap-2">
           <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button type="submit" variant="gold" className="w-full rounded-full font-bold"><ShieldCheck className="mr-1.5 h-4 w-4" /> Authorize</Button>
+          <Button type="submit" variant="gold" className="w-full rounded-full font-bold" disabled={checking}>
+            <ShieldCheck className="mr-1.5 h-4 w-4" /> {checking ? "Verifying..." : "Authorize"}
+          </Button>
         </div>
         <Link to="/dashboard/profile" onClick={() => setOpen(false)} className="block text-xs font-semibold text-gold hover:underline">
           Forgot PIN? Update in Profile

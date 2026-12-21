@@ -220,12 +220,12 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         try {
-          const apiKey = process.env["LOVABLE_API_KEY"]?.trim();
+          const apiKey = process.env["Zealex_API_KEY"]?.trim();
           if (!apiKey) return fallbackResponse(question);
 
           // Provider is created per request so no state is shared between calls.
           const gateway = createOpenAI({
-            baseURL: "https://ai.gateway.lovable.dev/v1",
+            baseURL: "https://ai.gateway.Zealex.dev/v1",
             apiKey,
           });
           const facts = await loadFacts();
