@@ -97,7 +97,7 @@ function DepositPage() {
               {(["NGN", "GHS", "KES", "ZAR", "XOF"] as PaystackCurrency[]).map((c) => (
                 <button key={c} type="button" onClick={() => setActiveCurrency(c)} className={c === activeCurrency ? "rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-bold text-gold-foreground" : "rounded-full bg-secondary/80 px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground"}>{c}</button>
               ))}
-            </div>
+            </div>) : (<span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-bold text-gold">{depositCurrency} Only</span>)}
           </div>
           <Input id="pstk-amt" type="number" min="0" step="any" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="rounded-xl bg-background/70 backdrop-blur-md" />
         </div>
