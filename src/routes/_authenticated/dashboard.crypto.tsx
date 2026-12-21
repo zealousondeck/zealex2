@@ -329,7 +329,6 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                 </>
           )}
         </form>
-          )}
         </div>
       </div>
     );

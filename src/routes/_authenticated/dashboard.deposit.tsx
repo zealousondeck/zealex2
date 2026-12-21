@@ -76,9 +76,9 @@ function DepositPage() {
       </div>
 
       <div className="space-y-4 rounded-3xl border border-white/25 bg-card/75 p-6 shadow-xl backdrop-blur-2xl ring-1 ring-inset ring-white/20">
-        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
-          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira)</button>{koraEnabled && (<button type="button" onClick={() => setGateway("korapay")} className={gateway === "korapay" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Korapay (Multi-Currency)</button>)}
-          {flwEnabled && (<button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "rounded-xl bg-gold py-2 text-xs font-bold text-gold-foreground shadow-sm" : "rounded-xl py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>)}
+        <div className="flex w-full gap-1 rounded-2xl border border-white/15 bg-secondary/70 p-1 backdrop-blur-md">
+          <button type="button" onClick={() => setGateway("paystack")} className={gateway === "paystack" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Paystack (Naira)</button>{koraEnabled && (<button type="button" onClick={() => setGateway("korapay")} className={gateway === "korapay" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Korapay (Multi-Currency)</button>)}
+          {flwEnabled && (<button type="button" onClick={() => setGateway("flutterwave")} className={gateway === "flutterwave" ? "flex-1 rounded-xl bg-gold px-2 py-2 text-xs font-bold text-gold-foreground shadow-sm" : "flex-1 rounded-xl px-2 py-2 text-xs font-bold text-muted-foreground"}>Flutterwave (Multi-Currency)</button>)}
         </div>
 
         <div className="space-y-2">
@@ -93,7 +93,7 @@ function DepositPage() {
           <Input id="pstk-amt" type="number" min="0" step="any" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="rounded-xl bg-background/70 backdrop-blur-md" />
         </div>
 
-        {gateway === "paystack" ? (
+                {gateway === "paystack" ? (
           <PaystackButton
             amount={Number(amount) || 0}
             currency={activeCurrency}
@@ -104,6 +104,27 @@ function DepositPage() {
               queryClient.invalidateQueries({ queryKey: ["transactions"] });
             }}
           />
+        ) : gateway === "korapay" ? (
+          <Button
+            type="button"
+            variant="gold"
+            className="w-full rounded-xl font-bold"
+            disabled={flwBusy || !(Number(amount) > 0)}
+            onClick={async () => {
+              setFlwBusy(true);
+              try {
+                const r = await startKora({ data: { amount: Number(amount), currency: activeCurrency } });
+                if (r?.checkoutUrl) window.location.href = r.checkoutUrl;
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Unable to start Korapay");
+              } finally {
+                setFlwBusy(false);
+              }
+            }}
+          >
+            {flwBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Pay {activeCurrency} {amount ? Number(amount).toLocaleString() : "0"} with Korapay
+          </Button>
         ) : (
           <Button
             type="button"
