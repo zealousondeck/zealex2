@@ -1,3 +1,4 @@
+import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
 import { LaunchCountdownBanner } from "@/components/site/CountdownBanners";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
@@ -518,6 +519,7 @@ function Index() {
       </Section>
 
       <Footer />
+      <CookieConsentBanner />
     </div>
   );
 }
