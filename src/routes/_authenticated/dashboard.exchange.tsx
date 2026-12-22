@@ -754,7 +754,7 @@ function ExchangePage() {
 
       <PopularGiftCards catalogCards={catalogCards} />
 
-      {PinModal}<RecentGiftCardActivity />
+      {PinModal}{PinModal}<RecentGiftCardActivity />
     </div>
   );
 }
