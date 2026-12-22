@@ -251,12 +251,12 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
           <p className="font-bold">{s.label}</p>
           <p className="text-sm text-muted-foreground">{s.msg}</p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <Field label="Full name" value={kyc.full_name ?? "Verified via Didit"} />
+            <Field label="Full name" value={kyc.full_name ?? "Awaiting verification result"} />
             <Field
               label="ID type"
               value={kyc.provider_result?.id_type ?? kyc.id_type ?? "Pending"}
             />
-            <Field label="Date of birth" value={kyc.date_of_birth ?? "Verified via Didit"} />
+            <Field label="Date of birth" value={kyc.date_of_birth ?? "Awaiting verification result"} />
             <Field label="ID number" value={maskedId(kyc)} />
           </div>
           {kyc.provider === "dojah" && (
@@ -657,12 +657,12 @@ function AdminReviewDialog({
 
         <div className="grid gap-5 p-5 md:grid-cols-2">
           <div className="space-y-3 text-sm">
-            <Field label="Full name" value={submission.full_name} />
+            <Field label="Full name" value={submission.full_name ?? "Awaiting verification result"} />
             <Field
               label="Date of birth"
-              value={submission.date_of_birth ?? "Verified via Didit"}
+              value={submission.date_of_birth ?? "Awaiting verification result"}
             />
-            <Field label="Address" value={submission.address ?? "Verified via Didit"} />
+            <Field label="Address" value={submission.address ?? "Awaiting verification result"} />
             <Field
               label="ID type"
               value={submission.provider_result?.id_type ?? submission.id_type ?? "Pending"}

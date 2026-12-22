@@ -26,15 +26,28 @@ export const listGiftCardRates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin.from("giftcard_rates").select("brand, buy_rate, sell_rate");
-    return (data ?? []).map((r) => ({
-      name: String(r.brand ?? ""),
-      brand: String(r.brand ?? ""),
-      slug: String(r.brand ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      buy_rate: Number(r.buy_rate ?? 0),
-      sell_rate: Number(r.sell_rate ?? 0),
-      rate: Number(r.buy_rate ?? r.sell_rate ?? 0),
-    }));
+    const [{ data: dbRows }, { data: settingsRow }] = await Promise.all([
+      supabaseAdmin.from("giftcard_rates").select("brand, buy_rate, sell_rate"),
+      supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle(),
+    ]);
+    const pt = (settingsRow?.value ?? {}) as Record<string, unknown>;
+    const usdNgn = Number(pt.usd_ngn_rate ?? 0) > 500 ? Number(pt.usd_ngn_rate) : 1615;
+    const dbMap = new Map((dbRows ?? []).map((r) => [String(r.brand ?? "").toLowerCase(), r]));
+
+    return giftCards.map((c) => {
+      const db = dbMap.get(c.brand.toLowerCase());
+      const liveCalc = Math.round(usdNgn * (c.ratePerUnit / 1615));
+      const buyRate = db && Number(db.buy_rate) > 0 ? Number(db.buy_rate) : liveCalc;
+      const sellRate = db && Number(db.sell_rate) > 0 ? Number(db.sell_rate) : liveCalc;
+      return {
+        name: c.brand,
+        brand: c.brand,
+        slug: c.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        buy_rate: buyRate,
+        sell_rate: sellRate,
+        rate: buyRate,
+      };
+    });
   });
 
 const giftCardSellSchema = z.object({
