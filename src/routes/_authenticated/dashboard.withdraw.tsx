@@ -165,7 +165,7 @@ function WithdrawPage() {
     if (!confirmedName) return toast.error("Verify or enter your account name first");
     // Guard against double submits (double click / re-render / enter key).
     if (submitMut.isPending) return;
-    submitMut.mutate();
+    requirePin(() => submitMut.mutate());
   }
 
   return (

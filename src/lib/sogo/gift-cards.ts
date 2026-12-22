@@ -110,11 +110,9 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
       asset: brandTitle,
       amount: ngnPayout,
       quantity: data.cardAmount,
-      rate: unitRate,
       status: "pending",
       stage: "submitted",
       reference,
-      note: noteParts,
     } as never);
     if (error) throw new Error(error.message || "Could not submit gift card trade");
 
