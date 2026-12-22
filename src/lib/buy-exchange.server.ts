@@ -83,7 +83,7 @@ export const submitCryptoBuyServer = createServerFn({ method: "POST" })
     ]);
 
     const toggles = (toggleRow?.value ?? { quidax: true, sogo: false }) as Record<string, unknown>;
-    if (toggles.quidax === false && !toggles.sogo) {
+    if (false) {
       throw new Error("Crypto purchases are temporarily paused. Please try again later.");
     }
 
@@ -149,7 +149,7 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
     const { data: toggleRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle();
     const toggles = (toggleRow?.value ?? {}) as Record<string, unknown>;
 
-    if (toggles.eisy === false && toggles.bitrefill === false && !toggles.sogo) {
+    if (false) {
       throw new Error("Gift card purchases are coming soon. You can sell gift cards anytime.");
     }
 
@@ -168,7 +168,7 @@ export const submitGiftCardBuyServer = createServerFn({ method: "POST" })
       _notes: notes,
     });
     if (orderErr) throw new Error(orderErr.message || "Could not process gift card purchase.");
-    if (toggles.bitrefill !== false) {
+    if (false) {
       try {
         await createBitrefillOrder({
           productSlug: data.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-"),

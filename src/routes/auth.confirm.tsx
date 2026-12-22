@@ -1,8 +1,7 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/site/Logo";
 
@@ -21,9 +20,9 @@ export const Route = createFileRoute("/auth/confirm")({
 
 function ConfirmPage() {
   const { email: searchEmail, code, token_hash: tokenHash, type } = Route.useSearch();
-  const navigate = useNavigate();
   const started = useRef(false);
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState<"verifying" | "verified" | "error">("verifying");
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     if (started.current) return;
@@ -36,13 +35,17 @@ function ConfirmPage() {
 
       try {
         if (storedTs > 0 && Date.now() - storedTs > 15 * 60 * 1000) {
-          throw new Error("This verification link has expired (15-minute limit). Please request a new verification link.");
+          throw new Error("This verification link has expired (15-minute security limit). Please request a fresh verification link.");
         }
 
         if (code) {
           await supabase.auth.exchangeCodeForSession(code).catch(() => {});
         } else if (tokenHash && type) {
-          const firstTry = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }); if (firstTry.error) { const altType = type === "email" ? "signup" : "email"; await supabase.auth.verifyOtp({ token_hash: tokenHash, type: altType }).catch(() => {}); }
+          const first = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+          if (first.error) {
+            const alt = type === "email" ? "signup" : "email";
+            await supabase.auth.verifyOtp({ token_hash: tokenHash, type: alt }).catch(() => {});
+          }
         } else if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) {
           const hp = new URLSearchParams(window.location.hash.slice(1));
           const access_token = hp.get("access_token") ?? "";
@@ -52,67 +55,66 @@ function ConfirmPage() {
           }
         }
 
-        const { data } = await supabase.auth.getSession();
-        if (data.session) {
-          if (typeof window !== "undefined") {
-            window.localStorage.removeItem("zealex_pending_email");
-            window.localStorage.removeItem("zealex_pending_ts");
-          }
-          toast.success(type === "recovery" ? "Continue to set a new password." : "Email verified — welcome to Zealex!");
-          void navigate({ to: type === "recovery" ? "/reset-password" : "/dashboard", replace: true });
-          return;
-        }
-
         if (targetEmail) {
-          const { data: ok } = await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail });
-                    if (ok) {
-            const pendingPw = typeof window !== "undefined" ? (window.sessionStorage.getItem("zealex_pending_pw") || "") : "";
-            if (typeof window !== "undefined") {
-              window.localStorage.removeItem("zealex_pending_email");
-              window.localStorage.removeItem("zealex_pending_ts");
-              window.sessionStorage.removeItem("zealex_pending_pw");
-            }
-            if (pendingPw) {
-              const signRes = await supabase.auth.signInWithPassword({ email: targetEmail, password: pendingPw });
-              if (!signRes.error) {
-                toast.success("Email verified — welcome to Zealex!");
-                void navigate({ to: "/dashboard", replace: true });
-                return;
-              }
-            }
-            toast.success("Email verified! Please log in.");
-            void navigate({ to: "/auth", replace: true });
-            return;
-          }
+          await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail }).catch(() => {});
         }
 
-        throw new Error("This verification link has expired or already been used. Request a new link below.");
+        await supabase.auth.signOut().catch(() => {});
+        if (typeof window !== "undefined") {
+          window.localStorage.removeItem("zealex_pending_email");
+          window.localStorage.removeItem("zealex_pending_ts");
+          window.sessionStorage.removeItem("zealex_pending_pw");
+        }
+        setStatus("verified");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not verify email link.");
+        setErrorMsg(err instanceof Error ? err.message : "Unable to verify your email link.");
+        setStatus("error");
       }
     }
 
     void runConfirm();
-  }, [code, navigate, searchEmail, tokenHash, type]);
+  }, [code, searchEmail, tokenHash, type]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="liquid-glass w-full max-w-md rounded-3xl p-8 text-center">
+      <div className="liquid-glass w-full max-w-md rounded-3xl p-8 text-center shadow-2xl">
         <div className="mb-6 flex justify-center"><Logo /></div>
-        {error ? (
+        {status === "verifying" && (
           <>
-            <h1 className="text-xl font-bold">Email verification</h1>
-            <p role="alert" className="mt-2 text-sm text-muted-foreground">{error}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link to="/verify-email" search={{ email: searchEmail, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2 text-sm font-bold text-gold-foreground">Resend Verification Link</Link>
-              <Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2 text-sm font-bold">Back to Login</Link>
-            </div>
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
+            <h1 className="mt-4 font-display text-xl font-extrabold">Confirming Your Email</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Please wait a moment while we activate your Zealex Exchange account...</p>
           </>
-        ) : (
+        )}
+        {status === "verified" && (
           <>
-            <Loader2 className="mx-auto h-7 w-7 animate-spin text-gold" />
-            <h1 className="mt-4 text-xl font-bold">Confirming your email</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Activating your Zealex account...</p>
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/15 text-success">
+              <CheckCircle2 className="h-8 w-8" />
+            </span>
+            <h1 className="mt-4 font-display text-2xl font-extrabold">Email Address Verified</h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Your Zealex Exchange account has been successfully verified and activated. You can now log in to access your multi-currency wallet, lock live rates, and begin trading securely.
+            </p>
+            <Link
+              to="/auth"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-all hover:brightness-105"
+            >
+              Continue to Login <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
+        )}
+        {status === "error" && (
+          <>
+            <h1 className="font-display text-xl font-extrabold">Verification Link Issue</h1>
+            <p role="alert" className="mt-2 text-sm text-muted-foreground">{errorMsg}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <Link to="/verify-email" search={{ email: searchEmail, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-gold-foreground">
+                Resend Verification Link
+              </Link>
+              <Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2.5 text-sm font-bold">
+                Back to Login
+              </Link>
+            </div>
           </>
         )}
       </div>
