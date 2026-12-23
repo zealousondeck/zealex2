@@ -623,7 +623,7 @@ async function loadPayoutDestination(
   }
   // Older requests kept the destination inside the user note:
   // "Bank · account number · account name".
-  const parts = (wd.note ?? "").split("·").map((p) => p.trim());
+  const parts = (wd.note ?? "").split(/[\u00B7|•\-]+/).map((p) => p.trim()).filter(Boolean);
   if (parts.length >= 3 && /^\d{10}$/.test(parts[1] ?? "")) {
     return { bankName: parts[0], accountNumber: parts[1], accountName: parts[2] };
   }
@@ -665,7 +665,7 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
     const { data: wd } = await supabaseAdmin
       .from("withdrawal_requests")
       .select(
-        "id, user_id, amount, currency, status, stage, reference, note, payment_method_id, bank_name, account_number, account_name, transfer_recipient_code, transfer_code, transfer_reference, wallet_debited_at, wallet_refunded_at",
+        "*",
       )
       .eq("id", data.id)
       .maybeSingle();

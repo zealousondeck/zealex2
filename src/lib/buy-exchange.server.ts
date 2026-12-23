@@ -63,7 +63,7 @@ export const getBuyExchangeConfigServer = createServerFn({ method: "GET" })
     const margins = (marginRow?.value ?? {}) as Record<string, unknown>;
 
     return {
-      cryptoEnabled: toggles.quidax !== false || Boolean(toggles.sogo),
+      cryptoEnabled: toggles.buy_crypto !== false,
       quidaxEnabled: toggles.quidax !== false,
       giftCardBuyEnabled: toggles.eisy !== false || toggles.bitrefill !== false || Boolean(toggles.sogo),
       margins,

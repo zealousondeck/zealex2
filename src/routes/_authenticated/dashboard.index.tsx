@@ -56,7 +56,7 @@ function WalletPage() {
   const { data: transactions, isLoading: txLoading, isError: txError } = useTransactions(6);
 
   const activeWallet = multiWallets.find((w) => w.currency === activeCurrency); const ngnBase = Number(multiWallets.find((w) => w.currency === "NGN")?.balance ?? wallet?.balance ?? 0); const balance = activeWallet && Number(activeWallet.balance) > 0 ? Number(activeWallet.balance) : convertCurrency(ngnBase, "NGN", activeCurrency);
-  const rawFullName = (profile?.full_name || authMeta.name || "").trim(); const firstName = rawFullName ? rawFullName.split(/\s+/)[0] : ((profile?.email || authMeta.email || "").split("@")[0] || "Friend");
+  const rawFullName = (profile?.full_name || authMeta.name || "").trim(); const firstName = rawFullName ? rawFullName.split(/\s+/)[0] : ((profile?.email || authMeta.email || "").split("@")[0] || "Zealexian");
 
   return (
     <div className="space-y-8 sm:space-y-10">
