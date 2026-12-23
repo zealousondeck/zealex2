@@ -44,7 +44,7 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
       {showCap && (
         <svg
           viewBox="0 0 48 36"
-          className="pointer-events-none absolute -top-3.5 -left-2 h-6 w-8 -rotate-12 drop-shadow-sm"
+          className="pointer-events-none absolute -top-2.5 -left-1.5 z-10 h-6 w-8 -rotate-12 drop-shadow"
           aria-hidden="true"
         >
           {/* Red Santa Hat */}

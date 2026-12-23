@@ -218,7 +218,7 @@ export function ZealexAssistant() {
                       <Message key={message.id} from={message.role}>
                         <MessageContent
                           className={cn(
-                            "rounded-2xl",
+                            "min-w-0 max-w-full overflow-visible break-words rounded-2xl px-4 py-3 text-sm leading-relaxed",
                             message.role === "user" &&
                               "group-[.is-user]:bg-gold group-[.is-user]:text-gold-foreground",
                           )}
