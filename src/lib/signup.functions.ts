@@ -26,19 +26,27 @@ export const fallbackServerSignup = createServerFn({ method: "POST" })
     if (error) {
       throw new Error(error.message || "Unable to create account right now.");
     }
-    if (created.user?.id && data.referralCode) {
-      const { data: refProf } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .eq("referral_code", data.referralCode)
-        .maybeSingle();
-      if (refProf?.id && refProf.id !== created.user.id) {
-        await supabaseAdmin.from("referrals").insert({
-          referrer_id: refProf.id,
-          referred_id: created.user.id,
-          status: "pending",
-          reward_amount: 3000,
-        } as never);
+    if (created.user?.id) {
+      await supabaseAdmin.from("profiles").upsert({
+        id: created.user.id,
+        email: data.email,
+        full_name: data.fullName,
+      } as never, { onConflict: "id" });
+
+      if (data.referralCode) {
+        const { data: refProf } = await supabaseAdmin
+          .from("profiles")
+          .select("id")
+          .eq("referral_code", data.referralCode)
+          .maybeSingle();
+        if (refProf?.id && refProf.id !== created.user.id) {
+          await supabaseAdmin.from("referrals").insert({
+            referrer_id: refProf.id,
+            referred_user_id: created.user.id,
+            status: "pending",
+            earnings: 0,
+          } as never);
+        }
       }
     }
     return { userId: created.user?.id ?? null };

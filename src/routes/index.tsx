@@ -35,7 +35,14 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cryptoAssets, faqs, giftCards, nairaFormatter, testimonials } from "@/lib/market-data";
 import { cn } from "@/lib/utils";
 
-if (typeof window !== "undefined") { const r = new URLSearchParams(window.location.search).get("ref"); if (r) window.localStorage.setItem("zealex_ref", r.trim()); }
+if (typeof window !== "undefined") {
+  const sp = new URLSearchParams(window.location.search);
+  const r = sp.get("ref");
+  if (r) window.localStorage.setItem("zealex_ref", r.trim());
+  if (sp.get("code") || sp.get("token_hash") || window.location.hash.includes("access_token=")) {
+    window.location.replace(`/auth/confirm${window.location.search}${window.location.hash}`);
+  }
+}
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
