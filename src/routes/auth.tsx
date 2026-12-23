@@ -14,14 +14,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
 
-const authSearchSchema = z.object({
-  confirmed: z.string().catch(""),
-  email: z.string().catch(""),
-});
-
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: authSearchSchema,
   component: AuthPage,
 });
 
@@ -32,11 +26,13 @@ const nameSchema = z.string().trim().min(2, "Enter your name").max(80);
 type Tab = "login" | "signup";
 
 function AuthPage() {
-  const { confirmed, email: queryEmail } = Route.useSearch();
+  const initialParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const confirmed = initialParams?.get("confirmed") || "";
+  const queryEmail = initialParams?.get("email") || "";
   const navigate = useNavigate(); const runServerSignup = useServerFn(fallbackServerSignup);
   const [tab, setTab] = useState<Tab>("login");
   const [fullName, setFullName] = useState(""); const [nationality, setNationality] = useState("NG");
-  const [email, setEmail] = useState(queryEmail || "");
+  const [email, setEmail] = useState(queryEmail);
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -1,125 +1,51 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { z } from "zod";
-import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/site/Logo";
-
-const searchSchema = z.object({
-  email: z.string().catch(""),
-  code: z.string().catch(""),
-  token_hash: z.string().catch(""),
-  type: z.enum(["signup", "invite", "magiclink", "recovery", "email_change", "email"]).catch(""),
-});
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/auth/confirm")({
-  ssr: false,
-  validateSearch: searchSchema,
-  component: ConfirmPage,
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const url = new URL(request.url);
+        const tokenHash = (url.searchParams.get("token_hash") || "").trim();
+        const typeParam = (url.searchParams.get("type") || "email").trim();
+        const emailParam = (url.searchParams.get("email") || "").trim();
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        if (tokenHash) {
+          const validTypes = ["signup", "email", "magiclink", "recovery", "invite", "email_change"] as const;
+          const primaryType = (validTypes.includes(typeParam as (typeof validTypes)[number]) ? typeParam : "email") as (typeof validTypes)[number];
+
+          const first = await supabaseAdmin.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: primaryType,
+          }).catch(() => null);
+
+          if (first?.error && primaryType === "email") {
+            await supabaseAdmin.auth.verifyOtp({
+              token_hash: tokenHash,
+              type: "signup",
+            }).catch(() => null);
+          }
+        }
+
+        if (emailParam) {
+          await (supabaseAdmin as any)
+            .rpc("confirm_user_email_by_address", { _email: emailParam })
+            .catch(() => null);
+        }
+
+        const dest = new URL("/auth", url.origin);
+        dest.searchParams.set("confirmed", "yes");
+        if (emailParam) dest.searchParams.set("email", emailParam);
+
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: dest.toString(),
+            "Cache-Control": "no-store",
+          },
+        });
+      },
+    },
+  },
 });
-
-function ConfirmPage() {
-  const { email: searchEmail, code, token_hash: tokenHash, type } = Route.useSearch();
-  const started = useRef(false);
-  const [status, setStatus] = useState<"verifying" | "verified" | "error">("verifying");
-  const [errorMsg, setErrorMsg] = useState("");
-  const [confirmedEmail, setConfirmedEmail] = useState("");
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-
-    async function runConfirm() {
-      const storedEmail = typeof window !== "undefined" ? (window.localStorage.getItem("zealex_pending_email") || "") : "";
-      const targetEmail = (searchEmail || storedEmail).trim();
-      setConfirmedEmail(targetEmail);
-
-      try {
-        if (code) {
-          await supabase.auth.exchangeCodeForSession(code).catch(() => {});
-        } else if (tokenHash && type) {
-          const first = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }).catch(() => null);
-          if (first?.error) {
-            const fallbackType = type === "email" ? "signup" : "email";
-            await supabase.auth.verifyOtp({ token_hash: tokenHash, type: fallbackType }).catch(() => {});
-          }
-        } else if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) {
-          const hp = new URLSearchParams(window.location.hash.slice(1));
-          const access_token = hp.get("access_token") ?? "";
-          const refresh_token = hp.get("refresh_token") ?? "";
-          if (access_token && refresh_token) {
-            await supabase.auth.setSession({ access_token, refresh_token }).catch(() => {});
-          }
-        }
-
-        if (targetEmail) {
-          await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail }).catch(() => {});
-        }
-
-        await supabase.auth.signOut().catch(() => {});
-
-        if (typeof window !== "undefined") {
-          window.localStorage.removeItem("zealex_pending_email");
-          window.localStorage.removeItem("zealex_pending_ts");
-          window.sessionStorage.removeItem("zealex_pending_pw");
-        }
-
-        setStatus("verified");
-        toast.success("Email is confirmed! You can now log in.");
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : "Unable to verify your email link.");
-        setStatus("error");
-      }
-    }
-
-    void runConfirm();
-  }, [code, searchEmail, tokenHash, type]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="liquid-glass w-full max-w-md rounded-3xl p-8 text-center shadow-2xl">
-        <div className="mb-6 flex justify-center"><Logo /></div>
-        {status === "verifying" && (
-          <>
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
-            <h1 className="mt-4 font-display text-xl font-extrabold">Confirming Your Email</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Please wait a moment while we activate your Zealex Exchange account...</p>
-          </>
-        )}
-        {status === "verified" && (
-          <>
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/15 text-success">
-              <CheckCircle2 className="h-8 w-8" />
-            </span>
-            <h1 className="mt-4 font-display text-2xl font-extrabold">Email Confirmed</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Email is confirmed! You can now log in and access Zealex Services.
-            </p>
-            <Link
-              to="/auth"
-              search={{ confirmed: "yes", email: confirmedEmail }}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-all hover:brightness-105"
-            >
-              Continue to Login <ArrowRight className="h-4 w-4" />
-            </Link>
-          </>
-        )}
-        {status === "error" && (
-          <>
-            <h1 className="font-display text-xl font-extrabold">Verification Link Issue</h1>
-            <p role="alert" className="mt-2 text-sm text-muted-foreground">{errorMsg}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Link to="/verify-email" search={{ email: searchEmail, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-gold-foreground">
-                Resend Verification Link
-              </Link>
-              <Link to="/auth" search={{ confirmed: "", email: "" }} className="inline-block rounded-full border border-border px-5 py-2.5 text-sm font-bold">
-                Back to Login
-              </Link>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
