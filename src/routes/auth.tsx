@@ -52,8 +52,15 @@ function AuthPage() {
         setTab("signup");
       }
     }
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session?.user) {
+        const { data: uData } = await supabase.auth.getUser();
+        if (uData.user) {
+          navigate({ to: "/dashboard", replace: true });
+        } else {
+          await supabase.auth.signOut().catch(() => {});
+        }
+      }
     });
   }, [navigate]);
 

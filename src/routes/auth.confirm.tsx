@@ -89,16 +89,12 @@ function ConfirmPage() {
 
         if (hasLiveSession) {
           toast.success("Email Confirmed! Welcome to Zealex Exchange.");
-          navigate({ to: "/dashboard", replace: true });
+          window.location.replace("/dashboard");
           return;
         }
 
         setStatus("verified");
-        navigate({
-          to: "/auth",
-          search: { confirmed: "1", email: targetEmail },
-          replace: true,
-        });
+        window.location.replace(`/auth?confirmed=1&email=${encodeURIComponent(targetEmail)}`);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "Unable to verify your email link.");
         setStatus("error");
