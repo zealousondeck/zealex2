@@ -127,32 +127,11 @@ export const verifyPaystackPayment = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _amount: nairaAmount,
       _reference: data.reference,
+      _currency: "NGN",
     });
     if (error) {
-      await supabaseAdmin.from("deposit_requests").upsert({
-        user_id: context.userId,
-        amount: nairaAmount,
-        currency: "NGN",
-        reference: data.reference,
-        status: "completed",
-        stage: "credited",
-      } as never, { onConflict: "reference" });
-      const { data: walletRow } = await supabaseAdmin.from("wallets").select("id, balance").eq("user_id", context.userId).maybeSingle();
-      if (walletRow?.id) {
-        await supabaseAdmin.from("wallets").update({ balance: Number(walletRow.balance ?? 0) + nairaAmount, updated_at: new Date().toISOString() }).eq("id", walletRow.id);
-      } else {
-        await supabaseAdmin.from("wallets").insert({ user_id: context.userId, balance: nairaAmount, currency: "NGN" });
-      }
-      await supabaseAdmin.from("transactions").insert({
-        user_id: context.userId,
-        type: "deposit",
-        category: "wallet",
-        asset: "NGN",
-        amount: nairaAmount,
-        status: "completed",
-        stage: "credited",
-        reference: data.reference,
-      } as never);
+      console.error("[Paystack verify] paystack_credit_deposit failed:", error);
+      throw new VerifyError(`Could not credit wallet: ${error.message}`, true);
     }
 
     const rpcResult = (rpc ?? { duplicate: false, id: null }) as { duplicate?: unknown; id?: unknown };
