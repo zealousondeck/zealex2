@@ -14,8 +14,14 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
 
+const authSearchSchema = z.object({
+  confirmed: z.string().catch(""),
+  email: z.string().catch(""),
+});
+
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: authSearchSchema,
   component: AuthPage,
 });
 
@@ -26,10 +32,11 @@ const nameSchema = z.string().trim().min(2, "Enter your name").max(80);
 type Tab = "login" | "signup";
 
 function AuthPage() {
+  const { confirmed, email: queryEmail } = Route.useSearch();
   const navigate = useNavigate(); const runServerSignup = useServerFn(fallbackServerSignup);
   const [tab, setTab] = useState<Tab>("login");
   const [fullName, setFullName] = useState(""); const [nationality, setNationality] = useState("NG");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(queryEmail || "");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -89,7 +96,7 @@ function AuthPage() {
           if (refCode) {
             const { data: refProf } = await supabase.from("profiles").select("id").eq("referral_code", refCode).maybeSingle();
             if (refProf?.id && refProf.id !== data.user.id) {
-              await supabase.from("referrals").insert({ referrer_id: refProf.id, referred_id: data.user.id, status: "pending", reward_amount: 3000 } as never);
+              await supabase.from("referrals").insert({ referrer_id: refProf.id, referred_user_id: data.user.id, status: "pending", earnings: 0 } as never);
             }
           }
         }
@@ -185,6 +192,15 @@ function AuthPage() {
               </button>
             ))}
           </div>
+
+          {confirmed === "1" && (
+            <div
+              role="status"
+              className="mt-5 rounded-xl border border-success/40 bg-success/10 p-4 text-sm font-semibold text-success"
+            >
+              Email Confirmed! You can now login and access Zealex Services.
+            </div>
+          )}
 
           {duplicateEmail && (
             <div
