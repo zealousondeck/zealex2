@@ -71,6 +71,20 @@ type RecentGiftCardTrade = {
   created_at: string;
 };
 
+const CARD_BADGES: Record<string, { bg: string; tag: string }> = {
+  apple: { bg: "bg-zinc-900 text-white", tag: "" },
+  amazon: { bg: "bg-amber-500 text-black", tag: "a" },
+  steam: { bg: "bg-sky-900 text-sky-200", tag: "ST" },
+  google: { bg: "bg-emerald-600 text-white", tag: "▶" },
+  razer: { bg: "bg-lime-500 text-black", tag: "RZ" },
+  sephora: { bg: "bg-neutral-900 text-white", tag: "S" },
+  nordstrom: { bg: "bg-slate-800 text-white", tag: "N" },
+  ebay: { bg: "bg-rose-600 text-white", tag: "eB" },
+};
+function getCardBadge(brand: string) {
+  const key = Object.keys(CARD_BADGES).find((k) => brand.toLowerCase().includes(k));
+  return key ? CARD_BADGES[key] : { bg: "bg-gold-soft text-gold", tag: brand.slice(0, 2).toUpperCase() };
+}
 const tradeModes: { id: TradeMode; label: string }[] = [{ id: "sell", label: "Sell Gift Card" }, { id: "buy", label: "Buy Gift Card" }];
 
 function ExchangePage() {
@@ -278,7 +292,7 @@ function ExchangePage() {
       const r = await submitGcBuy({ data: { brand: selectedCard.brand, country: cardCountry || (selectedCard.countries?.[0] ?? "US"), usdAmount: usdBuyVal, ngnAmount: ngnBuyCost, recipientEmail: gcEmail.trim() } });
       toast.success(`Gift card order ${r.reference} submitted`);
       setGcEmail("");
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setGcBusy(false); }
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setGcBusy(false); } });
   }
 
   const stats = [

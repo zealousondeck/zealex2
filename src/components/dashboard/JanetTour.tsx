@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Sparkles, ArrowRight, X, CheckCircle2, Bitcoin, Gift, ArrowDownLeft, CreditCard, Receipt } from "lucide-react";
@@ -33,10 +34,12 @@ export function JanetTour() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!window.localStorage.getItem("zealex_janet_tour_seen")) {
-      const timer = window.setTimeout(() => setOpen(true), 800);
-      return () => window.clearTimeout(timer);
-    }
+    supabase.auth.getUser().then(({ data }) => {
+      const uid = data.user?.id || "guest";
+      if (!window.localStorage.getItem(`zealex_janet_tour_seen_${uid}`)) {
+        window.setTimeout(() => setOpen(true), 150);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function JanetTour() {
   }, []);
 
   function closeTour() {
-    if (typeof window !== "undefined") window.localStorage.setItem("zealex_janet_tour_seen", "true");
+    if (typeof window !== "undefined") { supabase.auth.getUser().then(({ data }) => { window.localStorage.setItem(`zealex_janet_tour_seen_${data.user?.id || "guest"}`, "true"); }); }
     setOpen(false);
   }
 

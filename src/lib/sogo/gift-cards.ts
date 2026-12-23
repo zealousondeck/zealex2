@@ -103,6 +103,13 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
     const reference = `GS-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
     const brandTitle = rateRow?.brand ?? baseCard.brand;
 
+    const fullNote = [
+      `Brand: ${brandTitle} (${data.cardCountry})`,
+      `Format: ${data.cardType.toUpperCase()} · Value: ${data.cardCurrency} ${data.cardAmount}`,
+      data.redemptionCode ? `E-Code: ${data.redemptionCode}` : "",
+      data.giftCardPhotoPaths?.length ? `Photos: ${data.giftCardPhotoPaths.join(", ")}` : "",
+      `Notes: ${data.additionalInfo}`,
+    ].filter(Boolean).join(" | ");
     const { error } = await supabaseAdmin.from("transactions").insert({
       user_id: context.userId,
       type: "sell",
@@ -113,6 +120,7 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
       status: "pending",
       stage: "submitted",
       reference,
+      note: fullNote,
     } as never);
     if (error) throw new Error(error.message || "Could not submit gift card trade");
 

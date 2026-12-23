@@ -91,9 +91,9 @@ function ConfirmPage() {
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/15 text-success">
               <CheckCircle2 className="h-8 w-8" />
             </span>
-            <h1 className="mt-4 font-display text-2xl font-extrabold">Email Address Verified</h1>
+            <h1 className="mt-4 font-display text-2xl font-extrabold">Email Confirmed</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Your Zealex Exchange account has been successfully verified and activated. You can now log in to access your multi-currency wallet, lock live rates, and begin trading securely.
+              Email Confirmed — You can now sign in and start viewing Zealex Exchange services, accessing your multi-currency wallet, and trading at live rates.
             </p>
             <Link
               to="/auth"

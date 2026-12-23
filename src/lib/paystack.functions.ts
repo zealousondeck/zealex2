@@ -155,7 +155,7 @@ export const verifyPaystackPayment = createServerFn({ method: "POST" })
       } as never);
     }
 
-    const rpcResult = rpc as { duplicate?: unknown; id?: unknown };
+    const rpcResult = (rpc ?? { duplicate: false, id: null }) as { duplicate?: unknown; id?: unknown };
     const result: PaystackCreditResult = {
       duplicate: Boolean(rpcResult.duplicate),
       id: typeof rpcResult.id === "string" ? rpcResult.id : null,
