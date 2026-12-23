@@ -15,58 +15,78 @@ export const Route = createFileRoute("/didit-webhook")({
           }
         }
 
-        const payload = JSON.parse(rawBody || "{}") as {
-          session_id?: string;
-          status?: string;
-          vendor_data?: string;
-          decision?: {
-            id_verification?: {
-              full_name?: string;
-              first_name?: string;
-              last_name?: string;
-              date_of_birth?: string;
-              document_type?: string;
-              document_number?: string;
-              address?: string;
-            };
-          };
-        };
-
+        const payload = JSON.parse(rawBody || "{}") as Record<string, any>;
         const userId = String(payload.vendor_data ?? "").trim();
+        const sessionId = String(payload.session_id ?? "").trim();
         const status = String(payload.status ?? "").toLowerCase();
-        const idv = payload.decision?.id_verification;
-        const fullName = (idv?.full_name || [idv?.first_name, idv?.last_name].filter(Boolean).join(" ")).trim() || undefined;
-        const dob = idv?.date_of_birth || undefined;
-        const idType = idv?.document_type || undefined;
-        const idNumber = idv?.document_number || undefined;
-        const address = idv?.address || undefined;
+
+        let decision = payload.decision ?? {};
+        const apiKey = (process.env.DIDIT_API_KEY ?? "").trim();
+        if (sessionId && apiKey && !decision?.id_verification) {
+          try {
+            const res = await fetch(`https://didit.me{encodeURIComponent(sessionId)}/decision/`, {
+              headers: { "x-api-key": apiKey },
+            });
+            if (res.ok) {
+              const fullDecision = await res.json();
+              decision = fullDecision?.decision ?? fullDecision ?? decision;
+            }
+          } catch (err) {
+            console.error("[didit-webhook] decision fetch error:", err);
+          }
+        }
+
+        const rawIdv = Array.isArray(decision?.id_verification)
+          ? decision.id_verification[0]
+          : decision?.id_verification ?? decision?.kyc ?? {};
+
+        const fullName = (
+          rawIdv?.full_name ||
+          [rawIdv?.first_name, rawIdv?.last_name].filter(Boolean).join(" ")
+        ).trim() || undefined;
+        const dob = rawIdv?.date_of_birth || rawIdv?.dob || undefined;
+        const idType = rawIdv?.document_type || rawIdv?.id_type || undefined;
+        const idNumber = rawIdv?.document_number || rawIdv?.personal_number || rawIdv?.id_number || undefined;
+        const address = rawIdv?.address || rawIdv?.formatted_address || undefined;
 
         if (userId) {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           if (status === "approved" || status === "in review" || status === "pending") {
             const dbStatus = status === "approved" ? "approved" : "pending";
+            const { data: prof } = await supabaseAdmin
+              .from("profiles")
+              .select("full_name")
+              .eq("id", userId)
+              .maybeSingle();
+
+            const resolvedName = fullName || (prof?.full_name ? String(prof.full_name).trim() : undefined);
+
+            const updateFields: Record<string, unknown> = {
+              status: dbStatus,
+              provider_status: status,
+              provider_verified_at: status === "approved" ? new Date().toISOString() : null,
+              provider_result: {
+                id_type: idType ?? null,
+                id_last4: idNumber ? String(idNumber).slice(-4) : null,
+              },
+            };
+            if (resolvedName) updateFields.full_name = resolvedName;
+            if (dob) updateFields.date_of_birth = dob;
+            if (idType) updateFields.id_type = idType;
+            if (idNumber) updateFields.id_number = idNumber;
+            if (address) updateFields.address = address;
+
             await supabaseAdmin
               .from("kyc_submissions")
-              .update({
-                status: dbStatus,
-                provider_status: status,
-                full_name: fullName,
-                date_of_birth: dob,
-                id_type: idType,
-                id_number: idNumber,
-                address,
-                provider_verified_at: status === "approved" ? new Date().toISOString() : null,
-                provider_result: {
-                  id_type: idType ?? null,
-                  id_last4: idNumber ? idNumber.slice(-4) : null,
-                },
-              } as never)
-              .eq("user_id", userId)
-              .eq("provider", "didit");
+              .update(updateFields as never)
+              .eq("user_id", userId);
 
             if (status === "approved") {
-              if (fullName) {
-                await supabaseAdmin.from("profiles").update({ full_name: fullName, updated_at: new Date().toISOString() }).eq("id", userId);
+              if (resolvedName) {
+                await supabaseAdmin
+                  .from("profiles")
+                  .update({ full_name: resolvedName, updated_at: new Date().toISOString() })
+                  .eq("id", userId);
               }
               await supabaseAdmin.from("notifications").insert({
                 user_id: userId,

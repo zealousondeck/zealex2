@@ -40,15 +40,19 @@ function ReferralsPage() {
   const { data: myReferrals = [] } = useQuery({
     queryKey: ["my-referrals"],
     queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_my_referrals");
+      if (!error && Array.isArray(data)) {
+        return data as (MyRef & { referred_name?: string; referred_email?: string })[];
+      }
       const { data: userData } = await supabase.auth.getUser();
       const uid = userData.user?.id;
-      if (!uid) return [] as MyRef[];
-      const { data } = await supabase
+      if (!uid) return [] as (MyRef & { referred_name?: string; referred_email?: string })[];
+      const { data: rows } = await supabase
         .from("referrals")
         .select("*")
         .eq("referrer_id", uid)
         .order("created_at", { ascending: false });
-      return (data ?? []) as MyRef[];
+      return (rows ?? []) as (MyRef & { referred_name?: string; referred_email?: string })[];
     },
   });
 
@@ -143,7 +147,7 @@ function ReferralsPage() {
               {myReferrals.map((r) => (
                 <li key={r.id} className="flex items-center justify-between px-4 py-3 text-sm">
                   <div>
-                    <p className="font-semibold">User {r.referred_user_id.slice(0, 8)}</p>
+                    <p className="font-semibold">{r.referred_name || `User ${r.referred_user_id.slice(0, 8)}`} <span className="ml-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-muted-foreground">{r.status}</span></p>
                     <p className="text-xs text-muted-foreground">
                       Joined {new Date(r.created_at).toLocaleDateString()}
                     </p>

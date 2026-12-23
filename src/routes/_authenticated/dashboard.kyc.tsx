@@ -251,12 +251,12 @@ function StatusCard({ kyc }: { kyc: Kyc }) {
           <p className="font-bold">{s.label}</p>
           <p className="text-sm text-muted-foreground">{s.msg}</p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <Field label="Full name" value={kyc.full_name ?? "Awaiting verification result"} />
+            <Field label="Full name" value={kyc.full_name || (kyc.status === "approved" ? "Verified User" : "Awaiting verification result")} />
             <Field
               label="ID type"
               value={kyc.provider_result?.id_type ?? kyc.id_type ?? "Pending"}
             />
-            <Field label="Date of birth" value={kyc.date_of_birth ?? "Awaiting verification result"} />
+            <Field label="Date of birth" value={kyc.date_of_birth || (kyc.status === "approved" ? "Verified via Didit" : "Awaiting verification result")} />
             <Field label="ID number" value={maskedId(kyc)} />
           </div>
           {kyc.provider === "dojah" && (
