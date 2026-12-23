@@ -1,4 +1,4 @@
-﻿import { MaintenanceCountdownNotice } from "@/components/site/CountdownBanners";
+import { MaintenanceCountdownNotice } from "@/components/site/CountdownBanners";
 import { JanetTour } from "@/components/dashboard/JanetTour";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -103,7 +103,14 @@ function DashboardInner() {
   const queryClient = useQueryClient();
 
   const { data: notifications } = useNotifications();
-  const { data: isAdmin } = useIsAdmin(); const { data: appSettings } = useAppSettings(); const { data: geo } = useGeoCountry(); const COUNTRY_FLAGS: Record<PaystackCountryCode, string> = { NG: "🇳🇬", GH: "🇬🇭", KE: "🇰🇪", ZA: "🇿🇦", CI: "🇨🇮" }; const countryBadge = geo ? <span title={geo.name} className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/80 px-2 py-0.5 text-xs font-bold text-foreground">{COUNTRY_FLAGS[geo.country]} {geo.country}</span> : null; const isMaintenance = Boolean(appSettings?.maintenance_mode);
+  const { data: isAdmin } = useIsAdmin(); const { data: appSettings } = useAppSettings(); const { data: geo } = useGeoCountry(); const CountryFlagIcon = ({ code }: { code: PaystackCountryCode }) => {
+  if (code === "NG") return <svg viewBox="0 0 3 2" className="h-3.5 w-5 rounded-[2px] shadow-xs"><rect width="1" height="2" x="0" fill="#008751"/><rect width="1" height="2" x="1" fill="#FFF"/><rect width="1" height="2" x="2" fill="#008751"/></svg>;
+  if (code === "GH") return <svg viewBox="0 0 3 2" className="h-3.5 w-5 rounded-[2px] shadow-xs"><rect width="3" height="0.67" y="0" fill="#CE1126"/><rect width="3" height="0.67" y="0.67" fill="#FCD116"/><rect width="3" height="0.67" y="1.33" fill="#006B3F"/><circle cx="1.5" cy="1" r="0.22" fill="#000"/></svg>;
+  if (code === "KE") return <svg viewBox="0 0 3 2" className="h-3.5 w-5 rounded-[2px] shadow-xs"><rect width="3" height="0.6" y="0" fill="#000"/><rect width="3" height="0.8" y="0.6" fill="#BB0000"/><rect width="3" height="0.6" y="1.4" fill="#006600"/></svg>;
+  if (code === "ZA") return <svg viewBox="0 0 3 2" className="h-3.5 w-5 rounded-[2px] shadow-xs"><rect width="3" height="1" y="0" fill="#E03C31"/><rect width="3" height="1" y="1" fill="#001489"/><path d="M0 0 L1.3 1 L0 2 Z" fill="#007749"/></svg>;
+  return <svg viewBox="0 0 3 2" className="h-3.5 w-5 rounded-[2px] shadow-xs"><rect width="1" height="2" x="0" fill="#F77F00"/><rect width="1" height="2" x="1" fill="#FFF"/><rect width="1" height="2" x="2" fill="#009E60"/></svg>;
+};
+const countryBadge = geo ? <span title={geo.name} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-bold text-foreground"><CountryFlagIcon code={geo.country} /><span>{geo.country}</span></span> : null; const isMaintenance = Boolean(appSettings?.maintenance_mode);
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 
   const [exchangeOpen, setExchangeOpen] = useState(false);

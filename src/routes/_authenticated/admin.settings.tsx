@@ -134,6 +134,41 @@ function SettingsPage() {
               </div>
               <Switch checked={maintenance} onCheckedChange={setMaintenance} />
             </div>
+                        <div className="mt-6 space-y-4 rounded-xl border border-gold/40 bg-gold-soft/15 p-4">
+              <div>
+                <p className="font-semibold">Brand Festive &amp; Live Launch Countdown Controls</p>
+                <p className="text-xs text-muted-foreground">
+                  Toggle the Christmas Cap on the Zealex logo or configure the Live Launch Countdown banner.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Christmas Cap on Zealex Logo</p>
+                    <p className="text-[11px] text-muted-foreground">Show festive cap on Zealex coin (turn off after Christmas)</p>
+                  </div>
+                  <Switch checked={providers.christmas_cap} onCheckedChange={(v) => setProviders((p) => ({ ...p, christmas_cap: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Live Launch Countdown Banner</p>
+                    <p className="text-[11px] text-muted-foreground">Show countdown bar on homepage</p>
+                  </div>
+                  <Switch checked={launchEnabled} onCheckedChange={setLaunchEnabled} />
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="launch-target">Live Launch Target Date &amp; Time</Label>
+                  <Input id="launch-target" type="datetime-local" value={launchTarget} onChange={(e) => setLaunchTarget(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="maint-end">Maintenance Est. Resume (Optional)</Label>
+                  <Input id="maint-end" type="datetime-local" value={maintEnd} onChange={(e) => setMaintEnd(e.target.value)} />
+                </div>
+              </div>
+            </div>
+
             <div className="mt-6 space-y-3 rounded-xl border border-border p-4">
               <div>
                 <p className="font-semibold">Partner API Integrations</p>
@@ -192,6 +227,41 @@ function SettingsPage() {
           </>
         )}
       </div>
+
+                        <div className="mt-6 space-y-4 rounded-xl border border-gold/40 bg-gold-soft/15 p-4">
+              <div>
+                <p className="font-semibold">Brand Festive &amp; Live Launch Countdown Controls</p>
+                <p className="text-xs text-muted-foreground">
+                  Toggle the Christmas Cap on the Zealex logo or configure the Live Launch Countdown banner.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Christmas Cap on Zealex Logo</p>
+                    <p className="text-[11px] text-muted-foreground">Show festive cap on Zealex coin (turn off after Christmas)</p>
+                  </div>
+                  <Switch checked={providers.christmas_cap} onCheckedChange={(v) => setProviders((p) => ({ ...p, christmas_cap: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Live Launch Countdown Banner</p>
+                    <p className="text-[11px] text-muted-foreground">Show countdown bar on homepage</p>
+                  </div>
+                  <Switch checked={launchEnabled} onCheckedChange={setLaunchEnabled} />
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="launch-target">Live Launch Target Date &amp; Time</Label>
+                  <Input id="launch-target" type="datetime-local" value={launchTarget} onChange={(e) => setLaunchTarget(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="maint-end">Maintenance Est. Resume (Optional)</Label>
+                  <Input id="maint-end" type="datetime-local" value={maintEnd} onChange={(e) => setMaintEnd(e.target.value)} />
+                </div>
+              </div>
+            </div>
 
             <div className="mt-6 space-y-3 rounded-xl border border-border p-4">
               <div>
