@@ -148,7 +148,7 @@ function WithdrawDialog({
   withdrawal: AdminWithdrawal;
   onClose: () => void;
 }) {
-  const [note, setNote] = useState(withdrawal.note ?? "");
+  const [note, setNote] = useState(withdrawal.note ?? ""); const [confirmReject, setConfirmReject] = useState(false);
   const mut = useUpdateWithdrawalStatus();
   const check = useCheckWithdrawalTransfer();
   const hasTransfer = Boolean(withdrawal.transfer_code || withdrawal.transfer_reference);
@@ -182,7 +182,7 @@ function WithdrawDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
       <div
         className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
         onClick={(e) => e.stopPropagation()}
@@ -240,7 +240,7 @@ function WithdrawDialog({
                 Check Paystack status
               </Button>
             )}
-            <Button variant="outline" onClick={() => decide("rejected")} disabled={mut.isPending || check.isPending}>
+            <Button variant="outline" variant={confirmReject ? "destructive" : "outline"} onClick={() => { if (!note.trim()) { toast.error("Add a reason for rejection first"); return; } if (!confirmReject) { setConfirmReject(true); toast.warning("Click Confirm Reject again to reject and refund"); return; } void decide("rejected"); }} disabled={mut.isPending || check.isPending}>
               Reject
             </Button>
             <Button

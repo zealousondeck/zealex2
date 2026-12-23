@@ -683,7 +683,23 @@ export const updateWithdrawalStatusServer = createServerFn({ method: "POST" })
       if (wd.status === "paid")
         throw new Error("This withdrawal was already paid — it cannot be rejected");
       if (wd.wallet_debited_at && !wd.wallet_refunded_at) {
-        throw new Error("This withdrawal has an unresolved transfer and cannot be rejected yet");
+        const curr = wd.currency || "NGN";
+        const { data: wRow } = await supabaseAdmin
+          .from("wallets")
+          .select("id, balance")
+          .eq("user_id", wd.user_id)
+          .eq("currency", curr)
+          .maybeSingle();
+        if (wRow) {
+          await supabaseAdmin
+            .from("wallets")
+            .update({ balance: Number(wRow.balance || 0) + amount, updated_at: new Date().toISOString() })
+            .eq("id", wRow.id);
+        }
+        await supabaseAdmin
+          .from("withdrawal_requests")
+          .update({ wallet_refunded_at: new Date().toISOString() })
+          .eq("id", wd.id);
       }
       if (
         wd.transfer_code ||
