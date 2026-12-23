@@ -286,7 +286,7 @@ function ExchangePage() {
   const ngnBuyCost = usdBuyVal * (rate > 0 ? rate : 1550);
   async function onBuyGcSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!gcEmail.trim()) { toast.error("Enter recipient email"); return; }
+    if (!gcEmail.trim()) { toast.error("Enter recipient email"); return; } await requirePin(async () => {
     setGcBusy(true);
     try {
       const r = await submitGcBuy({ data: { brand: selectedCard.brand, country: cardCountry || (selectedCard.countries?.[0] ?? "US"), usdAmount: usdBuyVal, ngnAmount: ngnBuyCost, recipientEmail: gcEmail.trim() } });
