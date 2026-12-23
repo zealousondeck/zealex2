@@ -1,9 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { confirmAndCreateSessionToken } from "@/lib/signup.functions";
 import { Logo } from "@/components/site/Logo";
 
 const searchSchema = z.object({
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/auth/confirm")({
 
 function ConfirmPage() {
   const { email: searchEmail, code, token_hash: tokenHash, type } = Route.useSearch();
-  const navigate = useNavigate();
+  const getSessionToken = useServerFn(confirmAndCreateSessionToken);
   const started = useRef(false);
   const [status, setStatus] = useState<"verifying" | "verified" | "error">("verifying");
   const [errorMsg, setErrorMsg] = useState("");
@@ -72,13 +74,21 @@ function ConfirmPage() {
           if (sessData.session) hasLiveSession = true;
         }
 
-        if (targetEmail) {
-          await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail }).catch(() => {});
-        }
-
         if (!hasLiveSession && targetEmail && pendingPw) {
           const loginRes = await supabase.auth.signInWithPassword({ email: targetEmail, password: pendingPw }).catch(() => null);
           if (loginRes?.data?.session) hasLiveSession = true;
+        }
+
+        if (!hasLiveSession && targetEmail) {
+          const handoff = await getSessionToken({ data: { email: targetEmail } }).catch(() => null);
+          if (handoff?.tokenHash) {
+            const otpRes = await supabase.auth.verifyOtp({ token_hash: handoff.tokenHash, type: "magiclink" }).catch(() => null);
+            if (otpRes?.data?.session) hasLiveSession = true;
+          }
+        }
+
+        if (targetEmail) {
+          await (supabase as any).rpc("confirm_user_email_by_address", { _email: targetEmail }).catch(() => {});
         }
 
         if (typeof window !== "undefined") {
@@ -94,7 +104,7 @@ function ConfirmPage() {
         }
 
         setStatus("verified");
-        window.location.replace(`/auth?confirmed=1&email=${encodeURIComponent(targetEmail)}`);
+        window.location.replace(`/auth?confirmed=yes&email=${encodeURIComponent(targetEmail)}`);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "Unable to verify your email link.");
         setStatus("error");
@@ -102,7 +112,7 @@ function ConfirmPage() {
     }
 
     void runConfirm();
-  }, [code, navigate, searchEmail, tokenHash, type]);
+  }, [code, getSessionToken, searchEmail, tokenHash, type]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -126,7 +136,7 @@ function ConfirmPage() {
             </p>
             <Link
               to="/auth"
-              search={{ confirmed: "1", email: confirmedEmail }}
+              search={{ confirmed: "yes", email: confirmedEmail }}
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-gold-foreground shadow-gold transition-all hover:brightness-105"
             >
               Continue to Login <ArrowRight className="h-4 w-4" />
@@ -141,7 +151,7 @@ function ConfirmPage() {
               <Link to="/verify-email" search={{ email: searchEmail, unconfirmed: "true" }} className="inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-gold-foreground">
                 Resend Verification Link
               </Link>
-              <Link to="/auth" className="inline-block rounded-full border border-border px-5 py-2.5 text-sm font-bold">
+              <Link to="/auth" search={{ confirmed: "", email: "" }} className="inline-block rounded-full border border-border px-5 py-2.5 text-sm font-bold">
                 Back to Login
               </Link>
             </div>

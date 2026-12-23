@@ -52,14 +52,9 @@ function AuthPage() {
         setTab("signup");
       }
     }
-    supabase.auth.getSession().then(async ({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user) {
-        const { data: uData } = await supabase.auth.getUser();
-        if (uData.user) {
-          navigate({ to: "/dashboard", replace: true });
-        } else {
-          await supabase.auth.signOut().catch(() => {});
-        }
+        navigate({ to: "/dashboard", replace: true });
       }
     });
   }, [navigate]);
@@ -200,7 +195,7 @@ function AuthPage() {
             ))}
           </div>
 
-          {confirmed === "1" && (
+          {(String(confirmed) === "yes" || String(confirmed) === "1") && (
             <div
               role="status"
               className="mt-5 rounded-xl border border-success/40 bg-success/10 p-4 text-sm font-semibold text-success"

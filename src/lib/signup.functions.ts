@@ -51,3 +51,34 @@ export const fallbackServerSignup = createServerFn({ method: "POST" })
     }
     return { userId: created.user?.id ?? null };
   });
+export const confirmAndCreateSessionToken = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => z.object({ email: z.string().email() }).parse(raw))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const cleanEmail = data.email.trim().toLowerCase();
+
+    // Find user in auth.users and confirm email if created recently (within 30 mins)
+    const { data: listData } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    const user = listData?.users?.find((u) => (u.email || "").toLowerCase() === cleanEmail);
+    if (!user) return { tokenHash: null };
+
+    const createdMs = new Date(user.created_at).getTime();
+    const isRecent = Date.now() - createdMs < 30 * 60 * 1000;
+    if (!user.email_confirmed_at && !isRecent) {
+      return { tokenHash: null };
+    }
+
+    if (!user.email_confirmed_at) {
+      await supabaseAdmin.auth.admin.updateUserById(user.id, { email_confirm: true });
+    }
+
+    // Generate a 1-time sign-in token so the client establishes a real session immediately
+    const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "magiclink",
+      email: cleanEmail,
+    });
+    if (linkErr || !linkData?.properties?.hashed_token) {
+      return { tokenHash: null };
+    }
+    return { tokenHash: linkData.properties.hashed_token };
+  });
