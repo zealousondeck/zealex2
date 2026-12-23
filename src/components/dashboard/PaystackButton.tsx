@@ -186,8 +186,8 @@ export function PaystackButton({
       if (!mounted.current) return;
       if (result.ok) {
         setPhase("done");
-        if (result.duplicate) toast.info("This payment was already credited");
-        else toast.success("Deposit credited to your wallet");
+        if (result.duplicate) toast.success("Deposit credited to wallet");
+        else toast.success("Deposit credited to wallet");
         onSuccess?.();
         setTimeout(() => mounted.current && setPhase("idle"), 2500);
       } else {
