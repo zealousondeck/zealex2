@@ -8,7 +8,7 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
   const showCap = christmasCap !== undefined ? christmasCap : pt.christmas_cap !== false;
 
   return (
-    <svg viewBox="0 0 80 80" className={cn("overflow-visible", className)} aria-hidden="true">
+    <svg viewBox="0 0 84 84" className={cn("overflow-visible", className)} aria-hidden="true">
       <defs>
         <linearGradient id="zx-coin" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#F5C860" />
@@ -19,27 +19,35 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
           <stop offset="0%" stopColor="#FFE7A1" />
           <stop offset="100%" stopColor="#7A4B0F" />
         </linearGradient>
-        <linearGradient id="zx-hat" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="zx-hat" x1="1" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#EF4444" />
-          <stop offset="100%" stopColor="#991B1B" />
+          <stop offset="65%" stopColor="#DC2626" />
+          <stop offset="100%" stopColor="#7F1D1D" />
         </linearGradient>
       </defs>
-      <g transform={showCap ? "translate(10, 14)" : "translate(8, 8)"}>
+
+      <g transform={showCap ? "translate(16, 16)" : "translate(10, 10)"}>
         <circle cx="32" cy="32" r="30" fill="url(#zx-coin)" />
-        <circle cx="32" cy="32" r="30" fill="none" stroke="url(#zx-rim)" strokeWidth="2" />
-        <circle cx="32" cy="32" r="25" fill="none" stroke="#00000022" strokeWidth="1" />
+        <circle cx="32" cy="32" r="30" fill="none" stroke="url(#zx-rim)" strokeWidth="2.2" />
+        <circle cx="32" cy="32" r="25" fill="none" stroke="#00000028" strokeWidth="1" />
         <rect x="26" y="8" width="3.2" height="48" rx="1" fill="#1A120A" />
         <rect x="34.8" y="8" width="3.2" height="48" rx="1" fill="#1A120A" />
         <path d="M20 20 H44 L24 44 H44" fill="none" stroke="#1A120A" strokeWidth="6" strokeLinecap="square" strokeLinejoin="miter" />
       </g>
+
       {showCap && (
-        <g transform="translate(-4, -2) rotate(-26 24 22)">
-          {/* Large Left-Side Velvet Red Santa Cap */}
-          <path d="M8 26 C12 2, 42 -4, 58 10 C48 13, 42 19, 40 26 Z" fill="url(#zx-hat)" />
-          {/* Big White Pom-Pom */}
-          <circle cx="60" cy="11" r="6" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
-          {/* Thick White Fur Cuff */}
-          <rect x="4" y="22.5" width="39" height="9" rx="4.5" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+        <g>
+          <path
+            d="M54 20 C44 4, 18 4, 10 26 C6 36, 7 44, 11 49 L22 44 C20 35, 29 22, 50 22 Z"
+            fill="url(#zx-hat)"
+          />
+          <path
+            d="M14 43 C15 26, 31 14, 53 16 C56 16.5, 57 22, 53 23 C35 22, 23 31, 22 45 C21.5 49, 13.5 48, 14 43 Z"
+            fill="#FFFFFF"
+            stroke="#E5E7EB"
+            strokeWidth="1"
+          />
+          <circle cx="10" cy="51" r="6.8" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
         </g>
       )}
     </svg>

@@ -100,8 +100,7 @@ function Section({
   );
 }
 
-function Index() {
-  return (
+function Index() { const { data: liveData } = useLiveMarketRates(); const liveCrypto = Array.isArray(liveData?.crypto) && liveData.crypto.length > 0 ? liveData.crypto : cryptoAssets; const liveCards = Array.isArray(liveData?.giftCards) && liveData.giftCards.length > 0 ? liveData.giftCards : giftCards; return (
     <div className="min-h-screen bg-background">
       <script type="application/ld+json">
         {JSON.stringify({
