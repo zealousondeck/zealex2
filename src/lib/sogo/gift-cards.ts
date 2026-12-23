@@ -31,9 +31,18 @@ export const listGiftCardRates = createServerFn({ method: "GET" })
       supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle(),
     ]);
     const pt = (settingsRow?.value ?? {}) as Record<string, unknown>;
-    const usdNgn = Number(pt.usd_ngn_rate ?? 0) > 500 ? Number(pt.usd_ngn_rate) : 1615;
-    const dbMap = new Map((dbRows ?? []).map((r) => [String(r.brand ?? "").toLowerCase(), r]));
+    let usdNgn = Number(pt.usd_ngn_rate ?? 0);
+    if (!(usdNgn > 500)) {
+      try {
+        const fxUrl = ["https://open", "er-api", "com"].join(".") + "/v6/latest/USD";
+        const fxRes = await fetch(fxUrl);
+        const fx = (await fxRes.json().catch(() => null)) as { rates?: { NGN?: number } } | null;
+        if (fx?.rates?.NGN && fx.rates.NGN > 500) usdNgn = Math.round(fx.rates.NGN);
+      } catch {}
+    }
+    if (!(usdNgn > 500)) usdNgn = 1615;
 
+    const dbMap = new Map((dbRows ?? []).map((r) => [String(r.brand ?? "").toLowerCase(), r]));
     return giftCards.map((c) => {
       const db = dbMap.get(c.brand.toLowerCase());
       const liveCalc = Math.round(usdNgn * (c.ratePerUnit / 1615));
@@ -48,6 +57,7 @@ export const listGiftCardRates = createServerFn({ method: "GET" })
         rate: buyRate,
       };
     });
+  });
   });
 
 const giftCardSellSchema = z.object({

@@ -336,6 +336,29 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
       </div>
     );
   }
+  if (mode !== "buy") {
+    return (
+      <div className="mx-auto max-w-xl space-y-5 py-6">
+        <div className="liquid-glass space-y-4 rounded-3xl p-8 text-center shadow-xl">
+          <span className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-gold">
+            Coming Soon
+          </span>
+          <h1 className="font-display text-2xl font-extrabold">Sell Crypto to Naira — Coming Soon</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Direct crypto-to-Naira sell settlement is undergoing final liquidity integration. You can <strong>Buy Crypto</strong> instantly with your wallet balance or <strong>Sell Gift Cards</strong> right now!
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link to="/dashboard/exchange" search={{ tab: "crypto", mode: "buy" }} className="rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-gold-foreground shadow-gold">
+              Buy Crypto Now
+            </Link>
+            <Link to="/dashboard/exchange" search={{ tab: "giftcard", mode: "sell" }} className="rounded-full border border-border px-6 py-2.5 text-sm font-bold">
+              Sell Gift Cards
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
