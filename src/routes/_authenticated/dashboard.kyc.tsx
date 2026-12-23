@@ -506,9 +506,9 @@ function AdminKycQueue() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate font-semibold">{k.full_name ?? "Didit Applicant"}</p>
-                {k.provider === "dojah" && k.status === "approved" && (
+                {(k.provider === "didit" || k.provider === "dojah") && k.status === "approved" && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-1 text-[11px] font-semibold text-success">
-                    <BadgeCheck className="h-3.5 w-3.5" /> Verified via Dojah
+                    <BadgeCheck className="h-3.5 w-3.5" /> Verified via {k.provider === "didit" ? "Didit" : "Dojah"}
                   </span>
                 )}
               </div>

@@ -257,13 +257,7 @@ function RootComponent() {
         return;
       }
 
-      if (!window.location.pathname.startsWith("/auth")) { router.invalidate(); }
-
-      if (event === "SIGNED_IN") {
-        queryClient.clear();
-      } else if (event !== "SIGNED_OUT") {
-        queryClient.invalidateQueries();
-      }
+      if (event === "SIGNED_OUT") { queryClient.clear(); if (!window.location.pathname.startsWith("/auth")) { router.invalidate(); } }
     });
 
     return () => sub.subscription.unsubscribe();
