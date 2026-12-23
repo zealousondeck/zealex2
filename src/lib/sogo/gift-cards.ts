@@ -58,7 +58,6 @@ export const listGiftCardRates = createServerFn({ method: "GET" })
       };
     });
   });
-  });
 
 const giftCardSellSchema = z.object({
   slug: z.string().min(1).max(100),
@@ -103,15 +102,6 @@ export const submitGiftCardSell = createServerFn({ method: "POST" })
     const ngnPayout = roundMoney(data.cardAmount * unitRate);
     const reference = `GS-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
     const brandTitle = rateRow?.brand ?? baseCard.brand;
-
-    const noteParts = [
-      `Brand: ${brandTitle} (${data.cardCountry})`,
-      `Format: ${data.cardType.toUpperCase()} · Face Value: ${data.cardCurrency} ${data.cardAmount}`,
-      `Rate: ₦${unitRate.toLocaleString("en-NG")}/${data.cardCurrency}`,
-      data.redemptionCode ? `E-Code: ${data.redemptionCode}` : "",
-      data.giftCardPhotoPaths?.length ? `Photos: ${data.giftCardPhotoPaths.join(", ")}` : "",
-      data.additionalInfo,
-    ].filter(Boolean).join(" | ");
 
     const { error } = await supabaseAdmin.from("transactions").insert({
       user_id: context.userId,
