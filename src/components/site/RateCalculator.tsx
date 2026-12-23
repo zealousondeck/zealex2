@@ -1,6 +1,6 @@
 import { useLiveMarketRates } from "@/lib/live-rates";
 import { useMemo, useState } from "react";
-import { ArrowRight, Calculator } from "lucide-react";
+import { Link } from "@tanstack/react-router"; import { ArrowRight, Calculator } from "lucide-react"; import { AssetBadge } from "@/components/AssetBadge";
 import {
   Select,
   SelectContent,
@@ -33,7 +33,7 @@ export function RateCalculator() {
       unitLabel: `${card.currency} value`,
       payout: value * card.ratePerUnit,
     };
-  }, [mode, cryptoSymbol, cardBrand, amount]);
+  }, [mode, cryptoSymbol, cardBrand, amount, liveCrypto, liveCards]);
 
   return (
     <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7">
@@ -74,9 +74,9 @@ export function RateCalculator() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {cryptoAssets.map((c) => (
+                  {liveCrypto.map((c) => (
                     <SelectItem key={c.symbol} value={c.symbol}>
-                      {c.name} ({c.symbol})
+                      <span className="inline-flex items-center gap-2"><AssetBadge name={c.symbol} className="h-5 w-5 text-[10px]" /><span>{c.name} ({c.symbol})</span></span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -87,9 +87,9 @@ export function RateCalculator() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {giftCards.map((c) => (
-                    <SelectItem key={c.brand} value={c.brand}>
-                      {c.brand}
+                  {liveCards.map((c) => (
+                    <SelectItem key=<span className="inline-flex items-center gap-2"><AssetBadge name={c.brand} className="h-5 w-5 text-[10px]" /><span>{c.brand}</span></span> value=<span className="inline-flex items-center gap-2"><AssetBadge name={c.brand} className="h-5 w-5 text-[10px]" /><span>{c.brand}</span></span>>
+                      <span className="inline-flex items-center gap-2"><AssetBadge name={c.brand} className="h-5 w-5 text-[10px]" /><span>{c.brand}</span></span>
                     </SelectItem>
                   ))}
                 </SelectContent>

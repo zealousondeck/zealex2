@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 export function Footer() {
   const [email, setEmail] = useState("");
   return (
-    <footer className="border-t border-border bg-ink text-ink-foreground">
+    <footer id="contact" className="border-t border-border bg-ink text-ink-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-6">
         <div className="space-y-4 lg:col-span-2">
           <div className="[&_span]:!text-white"><Logo /></div>

@@ -1,6 +1,6 @@
 import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
 import { LaunchCountdownBanner } from "@/components/site/CountdownBanners";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router"; import { useLiveMarketRates } from "@/lib/live-rates"; import { AssetBadge } from "@/components/AssetBadge";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -216,7 +216,7 @@ function Index() {
                 </h3>
 
                 <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft">
-                  {cryptoAssets.slice(0, 5).map((c, i) => (
+                  {liveCrypto.slice(0, 5).map((c, i) => (
                     <RateRow
                       key={c.symbol}
                       label={c.name}
@@ -237,7 +237,7 @@ function Index() {
                 </h3>
 
                 <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft">
-                  {giftCards.slice(0, 5).map((g, i) => (
+                  {liveCards.slice(0, 5).map((g, i) => (
                     <RateRow
                       key={g.brand}
                       label={g.brand}
@@ -337,18 +337,18 @@ function Index() {
                 <span
                   className={cn(
                     "grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-                    i <= 2
+                    i <= 3
                       ? "bg-gradient-gold text-gold-foreground"
                       : "bg-white/10 text-ink-foreground/50",
                   )}
                 >
-                  {i <= 2 ? <BadgeCheck className="h-4 w-4" /> : i + 1}
+                  {i <= 3 ? <BadgeCheck className="h-4 w-4" /> : i + 1}
                 </span>
 
                 <span
                   className={cn(
                     "text-sm font-semibold",
-                    i <= 2 ? "text-ink-foreground" : "text-ink-foreground/50",
+                    i <= 3 ? "text-ink-foreground" : "text-ink-foreground/50",
                   )}
                 >
                   {stage}

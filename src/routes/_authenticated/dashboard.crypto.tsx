@@ -1,3 +1,4 @@
+import { AssetBadge } from "@/components/AssetBadge";
 import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -273,7 +274,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {SUPPORTED_COINS.map((c) => (
-                        <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>
+                        <SelectItem key={c.symbol} value={c.symbol}><span className="inline-flex items-center gap-2"><AssetBadge name={c.symbol} className="h-5 w-5 text-[10px]" /><span>{c.name} ({c.symbol})</span></span></SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -320,7 +321,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
           ) : (
             <>
           <div className="grid gap-4 sm:grid-cols-2">
-                <div><Label>Coin</Label><Select value={symbol} onValueChange={pickCoin}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_COINS.map((c) => <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>)}</SelectContent></Select></div>
+                <div><Label>Coin</Label><Select value={symbol} onValueChange={pickCoin}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_COINS.map((c) => <SelectItem key={c.symbol} value={c.symbol}><span className="inline-flex items-center gap-2"><AssetBadge name={c.symbol} className="h-5 w-5 text-[10px]" /><span>{c.name} ({c.symbol})</span></span></SelectItem>)}</SelectContent></Select></div>
                 <div><Label>Network</Label><Select value={network} onValueChange={setNetwork}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{coin.networks.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></div>
               </div>
               <div><Label>Amount in NGN</Label><Input type="number" min="1000" value={buyNgn} onChange={(e) => setBuyNgn(e.target.value)} /></div>
@@ -441,7 +442,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {SUPPORTED_COINS.map((c) => (
-                        <SelectItem key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</SelectItem>
+                        <SelectItem key={c.symbol} value={c.symbol}><span className="inline-flex items-center gap-2"><AssetBadge name={c.symbol} className="h-5 w-5 text-[10px]" /><span>{c.name} ({c.symbol})</span></span></SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -497,7 +498,7 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
                 <SelectContent>
                   {SUPPORTED_COINS.map((c) => (
                     <SelectItem key={c.symbol} value={c.symbol}>
-                      {c.name} ({c.symbol})
+                      <span className="inline-flex items-center gap-2"><AssetBadge name={c.symbol} className="h-5 w-5 text-[10px]" /><span>{c.name} ({c.symbol})</span></span>
                     </SelectItem>
                   ))}
                 </SelectContent>

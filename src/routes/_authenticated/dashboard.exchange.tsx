@@ -1,3 +1,4 @@
+import { AssetBadge } from "@/components/AssetBadge";
 import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -407,7 +408,7 @@ function ExchangePage() {
                       <SelectContent>
                         {catalogCards.map((card) => (
                           <SelectItem key={card.brand} value={card.brand}>
-                            {card.brand} · {card.currency}
+                            <span className="inline-flex items-center gap-2"><AssetBadge name={card.brand} className="h-5 w-5 text-[10px]" /><span>{card.brand} · {card.currency}</span></span>
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -577,7 +578,7 @@ function ExchangePage() {
                           <SelectTrigger id="buy-gc-brand" className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {catalogCards.map((card) => (
-                              <SelectItem key={card.brand} value={card.brand}>{card.brand} ({card.currency})</SelectItem>
+                              <SelectItem key={card.brand} value={card.brand}><span className="inline-flex items-center gap-2"><AssetBadge name={card.brand} className="h-5 w-5 text-[10px]" /><span>{card.brand} ({card.currency})</span></span></SelectItem>
                             ))}
                           </SelectContent>
                         </Select>

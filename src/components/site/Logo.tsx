@@ -8,7 +8,7 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
   const showCap = christmasCap !== undefined ? christmasCap : pt.christmas_cap !== false;
 
   return (
-    <svg viewBox="0 0 72 72" className={cn("overflow-visible", className)} aria-hidden="true">
+    <svg viewBox="0 0 80 80" className={cn("overflow-visible", className)} aria-hidden="true">
       <defs>
         <linearGradient id="zx-coin" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#F5C860" />
@@ -24,23 +24,22 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
           <stop offset="100%" stopColor="#991B1B" />
         </linearGradient>
       </defs>
-      {/* Main Gold Coin shifted slightly down-right so Santa Cap crowns the top cleanly */}
-      <g transform={showCap ? "translate(4, 8)" : "translate(4, 4)"}>
-        <circle cx="32" cy="32" r="29" fill="url(#zx-coin)" />
-        <circle cx="32" cy="32" r="29" fill="none" stroke="url(#zx-rim)" strokeWidth="2" />
-        <circle cx="32" cy="32" r="24" fill="none" stroke="#00000022" strokeWidth="1" />
-        <rect x="26" y="9" width="3.2" height="46" rx="1" fill="#1A120A" />
-        <rect x="34.8" y="9" width="3.2" height="46" rx="1" fill="#1A120A" />
+      <g transform={showCap ? "translate(10, 14)" : "translate(8, 8)"}>
+        <circle cx="32" cy="32" r="30" fill="url(#zx-coin)" />
+        <circle cx="32" cy="32" r="30" fill="none" stroke="url(#zx-rim)" strokeWidth="2" />
+        <circle cx="32" cy="32" r="25" fill="none" stroke="#00000022" strokeWidth="1" />
+        <rect x="26" y="8" width="3.2" height="48" rx="1" fill="#1A120A" />
+        <rect x="34.8" y="8" width="3.2" height="48" rx="1" fill="#1A120A" />
         <path d="M20 20 H44 L24 44 H44" fill="none" stroke="#1A120A" strokeWidth="6" strokeLinecap="square" strokeLinejoin="miter" />
       </g>
       {showCap && (
-        <g transform="translate(2, 0) rotate(-14 26 16)">
-          {/* Velvet Red Santa Cap */}
-          <path d="M10 20 C13 4, 34 -1, 48 10 C40 12, 35 16, 34 20 Z" fill="url(#zx-hat)" />
-          {/* White Fluffy Pom-Pom */}
-          <circle cx="50" cy="11" r="4.8" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="0.8" />
-          {/* White Fur Trim */}
-          <rect x="7" y="17.5" width="30" height="7" rx="3.5" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="0.8" />
+        <g transform="translate(-4, -2) rotate(-26 24 22)">
+          {/* Large Left-Side Velvet Red Santa Cap */}
+          <path d="M8 26 C12 2, 42 -4, 58 10 C48 13, 42 19, 40 26 Z" fill="url(#zx-hat)" />
+          {/* Big White Pom-Pom */}
+          <circle cx="60" cy="11" r="6" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+          {/* Thick White Fur Cuff */}
+          <rect x="4" y="22.5" width="39" height="9" rx="4.5" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
         </g>
       )}
     </svg>
@@ -50,7 +49,7 @@ export function ZealexCoin({ className, christmasCap }: { className?: string; ch
 export function Logo({ className, invert = false }: { className?: string; invert?: boolean }) {
   return (
     <Link to="/" className={cn("group inline-flex items-center gap-2", className)}>
-      <ZealexCoin className="h-10 w-10 shrink-0 drop-shadow-sm transition-transform group-hover:rotate-6" />
+      <ZealexCoin className="h-11 w-11 shrink-0 drop-shadow-sm transition-transform group-hover:rotate-6" />
       <span className={cn("font-display text-lg font-extrabold tracking-tight", invert ? "text-ink-foreground" : "text-foreground")}>
         Zealex
       </span>
