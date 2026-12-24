@@ -229,12 +229,14 @@ export function CryptoExchangePage({ mode = "sell" }: { mode?: "buy" | "sell" })
     const onBuy = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!buyAddr.trim()) { toast.error("Enter receiving wallet address"); return; }
-      setBuyBusy(true);
-      try {
-        const r = await submitBuy({ data: { symbol: symbol as "BTC"|"ETH"|"USDT"|"BNB"|"SOL", network, ngnAmount: Number(buyNgn)||0, walletAddress: buyAddr.trim() } });
-        toast.success(`Order ${r.reference} submitted (${r.coinQuantity} ${symbol})`);
-        setBuyAddr("");
-      } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setBuyBusy(false); }
+      await requirePin(async () => {
+        setBuyBusy(true);
+        try {
+          const r = await submitBuy({ data: { symbol: symbol as "BTC"|"ETH"|"USDT"|"BNB"|"SOL", network, ngnAmount: Number(buyNgn)||0, walletAddress: buyAddr.trim() } });
+          toast.success(`Order ${r.reference} submitted (${r.coinQuantity} ${symbol})`);
+          setBuyAddr("");
+        } catch (err) { toast.error(err instanceof Error ? err.message : "Purchase failed"); } finally { setBuyBusy(false); }
+      });
     };
     return (
       <div className="space-y-6">

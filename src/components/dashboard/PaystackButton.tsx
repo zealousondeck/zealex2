@@ -75,7 +75,7 @@ export function useVerifyDeposit() {
             updateAttempt(userId, reference, { status: "failed", reason: lastError });
             return { ok: false as const, message: lastError, final: true };
           }
-          if (attempt < MAX - 1) await sleep(1500 * (attempt + 1));
+          if (attempt < MAX - 1) await sleep(500);
         }
       }
       updateAttempt(userId, reference, { status: "pending", reason: lastError });
@@ -126,6 +126,7 @@ export function PaystackButton({
 
   useEffect(() => {
     loadKey();
+    loadScript().catch(() => {});
   }, [loadKey]);
 
   const pay = useCallback(async () => {

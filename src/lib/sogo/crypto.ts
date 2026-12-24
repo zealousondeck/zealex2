@@ -135,13 +135,9 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
     const idempotencyKey = reservation.intentKey;
 
     const { data: toggleRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "provider_toggles").maybeSingle();
-    const toggles = (toggleRow?.value ?? { quidax: true, sogo: false }) as Record<string, unknown>;
+    const toggles = (toggleRow?.value ?? { quidax: true, sogo_crypto: false }) as Record<string, unknown>;
     const useQuidax = toggles.quidax !== false;
-    const useSogo = Boolean(toggles.sogo);
-
-    if (!useQuidax && !useSogo) {
-      throw new Error("Crypto deposit address generation is currently paused by administrator.");
-    }
+    const useSogo = Boolean(toggles.sogo_crypto ?? toggles.sogo);
 
     try {
       if (useQuidax) {
@@ -209,7 +205,20 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
 
       
 
-      throw new Error("Unable to generate a deposit address right now. Please try again shortly.");
+      const { data: rateRow } = await supabaseAdmin
+        .from("crypto_rates")
+        .select("deposit_address, wallet_address")
+        .ilike("symbol", input.asset)
+        .maybeSingle();
+      const manualAddr = String((rateRow as Record<string, unknown> | null)?.deposit_address ?? (rateRow as Record<string, unknown> | null)?.wallet_address ?? "").trim();
+      if (manualAddr) {
+        return { address: manualAddr, providerReference: reference, providerStatus: "active" };
+      }
+      throw new Error(
+        !useQuidax && !useSogo
+          ? "Automated crypto address generation is turned off in Admin Settings. Please switch it on or set a treasury wallet address."
+          : "Unable to generate a deposit address right now. Please try again shortly."
+      );
     }
   });
 

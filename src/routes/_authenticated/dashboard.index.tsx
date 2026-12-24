@@ -303,7 +303,7 @@ function TargetRateLockCard() {
       <div className="flex items-center justify-between">
         <div>
           <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-gold">New · Pro Feature</span>
-          <h3 className="mt-1 font-display text-base font-bold">Auto-Rate Target Lock</h3>
+          <h3 className="mt-1 font-display text-base font-bold">Auto-Rate Target Lock <span className="ml-2 inline-flex items-center rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-foreground">Coming Soon</span></h3>
           <p className="text-xs text-muted-foreground">Set your target rate — Zealex auto-executes the instant the market hits your price (0.5% lock fee).</p>
         </div>
       </div>

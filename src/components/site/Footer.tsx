@@ -61,6 +61,9 @@ export function Footer() {
           </ul>
         </div>
       </div>
+      <div className="border-t border-white/10 px-4 py-6 text-center text-xs text-ink-foreground/65 sm:px-6">
+        <p>Zealex Exchange is owned and operated by <strong className="text-ink-foreground">Jinfson Enterprises (RC 8786365)</strong>. All rights reserved.</p>
+      </div>
     </footer>
   );
 }
