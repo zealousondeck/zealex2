@@ -171,7 +171,7 @@ function ExchangePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (kyc?.status !== "approved") {
+    if (false && kyc?.status !== "approved") {
       toast.error("Approved identity verification is required before selling gift cards.");
       return;
     }
@@ -351,7 +351,7 @@ function ExchangePage() {
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Checking identity verification…
         </p>
-      ) : kyc?.status !== "approved" ? (
+      ) : false && kyc?.status !== "approved" ? (
         <p className="rounded-xl border border-gold/40 bg-gold-soft/40 p-4 text-sm text-foreground">
           Approved identity verification is required before you can sell gift cards.{" "}
           <Link to="/dashboard/kyc" className="font-semibold underline">

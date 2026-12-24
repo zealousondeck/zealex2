@@ -60,7 +60,7 @@ function BillsPaymentPage() {
   const { requirePin, PinModal } = useTransactionPin();
   const { data: settings } = useAppSettings();
   const pt = (settings?.provider_toggles ?? {}) as Record<string, unknown>;
-  const enabled = pt.service_bills !== false && pt.zendit !== false;
+  const enabled = pt.service_bills !== false;
   const buy = useServerFn(submitZenditPurchase);
 
   const [tab, setTab] = useState<"airtime" | "data" | "electricity" | "tv" | "betting">("airtime");

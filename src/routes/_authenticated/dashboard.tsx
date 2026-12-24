@@ -60,7 +60,7 @@ const navItems = [
   { to: "/dashboard/deposit", label: "Deposit", icon: ArrowDownLeft, exact: false },
   { to: "/dashboard/withdraw", label: "Withdraw", icon: ArrowUpRight, exact: false },
   { to: "/dashboard/kyc", label: "Verification", icon: ShieldCheck, exact: false },
-  { to: "/dashboard/referrals", label: "Referrals", icon: Users, exact: false },
+  { to: "/dashboard/referrals", label: "Refer & Earn", icon: Users, exact: false },
   { to: "/dashboard/announcements", label: "Announcements", icon: Megaphone, exact: false },
   { to: "/dashboard/notifications", label: "Notifications", icon: Bell, exact: false },
   { to: "/dashboard/profile", label: "Profile", icon: User, exact: false },

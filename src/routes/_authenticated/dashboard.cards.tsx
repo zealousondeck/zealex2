@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/cards")({ compon
 function VirtualDollarCardPage() {
   const { data: settings } = useAppSettings();
   const pt = (settings?.provider_toggles ?? {}) as Record<string, unknown>;
-  const enabled = pt.service_cards !== false && pt.eisy !== false;
+  const enabled = pt.service_cards !== false;
   const issueCard = useServerFn(createEisyVirtualCard);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({

@@ -1,3 +1,5 @@
+import { useKycGate } from "@/lib/giftcard-exchange";
+import { Link } from "@tanstack/react-router";
 import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
 import { listCountryBanks, verifyIntlAccountName } from "@/lib/intl-banks.functions";
 import { useActiveCurrency, fmtCurr } from "@/lib/geo-wallets";
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/withdraw")({
 
 function WithdrawPage() {
   const queryClient = useQueryClient();
-  const { data: wallet } = useWallet();
+  const { data: wallet } = useWallet(); const { data: kyc, isLoading: isKycLoading } = useKycGate();
   const { data: savedMethods = [] } = usePaymentMethods();
 
   const banksFn = useServerFn(listNigerianBanks);

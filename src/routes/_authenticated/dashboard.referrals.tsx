@@ -69,8 +69,29 @@ function ReferralsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Referrals</h1>
-        <p className="text-sm text-muted-foreground">Earn when your friends trade.</p>
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Refer &amp; Earn</h1>
+        <p className="text-sm text-muted-foreground">Invite friends to Zealex Exchange and earn instant cash bonuses when they trade.</p>
+      </div>
+
+      <div className="rounded-2xl border border-gold/40 bg-gold-soft/20 p-5">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-gold">How Refer &amp; Earn Works</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
+          <div className="rounded-xl border border-border bg-card p-3.5">
+            <span className="font-display text-xs font-extrabold text-gold">STEP 1</span>
+            <p className="mt-1 font-bold">Share Your Link</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Copy your unique referral link below and send it to friends on WhatsApp, Instagram, or X.</p>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-3.5">
+            <span className="font-display text-xs font-extrabold text-gold">STEP 2</span>
+            <p className="mt-1 font-bold">Friend Registers &amp; Trades</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Your friend signs up with your link and completes a qualifying crypto or gift card trade.</p>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-3.5">
+            <span className="font-display text-xs font-extrabold text-gold">STEP 3</span>
+            <p className="mt-1 font-bold">Earn Instant Cash</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Your referral bonus is credited automatically to your Zealex wallet — withdraw anytime.</p>
+          </div>
+        </div>
       </div>
 
       <div className="rounded-3xl bg-gradient-ink p-6 text-ink-foreground shadow-card">

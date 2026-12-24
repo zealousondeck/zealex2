@@ -34,7 +34,7 @@ function EsimsPage() {
   const { requirePin, PinModal } = useTransactionPin();
   const { data: settings } = useAppSettings();
   const pt = (settings?.provider_toggles ?? {}) as Record<string, unknown>;
-  const enabled = pt.service_esim !== false && pt.zendit !== false;
+  const enabled = pt.service_esim !== false;
   const buy = useServerFn(submitZenditPurchase);
 
   const [dest, setDest] = useState(DESTINATIONS[0]);

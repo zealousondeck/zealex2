@@ -109,7 +109,7 @@ export const listAdminWalletsServer = createServerFn({ method: "GET" })
   .validator((data: unknown) => adminWalletListSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     let walletQuery = supabaseAdmin
       .from("wallets")
       .select("id, user_id, currency, balance, updated_at")
@@ -157,7 +157,7 @@ export const adjustAdminWalletServer = createServerFn({ method: "POST" })
   .validator((data: unknown) => adminWalletAdjustmentSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: result, error } = await supabaseAdmin.rpc("admin_adjust_wallet", {
       _admin_id: context.userId,
       _wallet_id: data.walletId,
@@ -189,7 +189,7 @@ export const loadAdminStatsServer = createServerFn({ method: "GET" })
       "kyc_officer",
       "moderator",
     ]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const queryTables = [
       "profiles",
       "profiles",
@@ -202,7 +202,7 @@ export const loadAdminStatsServer = createServerFn({ method: "GET" })
       "transactions",
     ];
     const queries = await Promise.all([
-      supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }),
+      db.from("profiles").select("id", { count: "exact", head: true }),
       supabaseAdmin
         .from("profiles")
         .select("id", { count: "exact", head: true })
@@ -321,7 +321,7 @@ export const loadAdminDailySeriesServer = createServerFn({ method: "GET" })
       "kyc_officer",
       "moderator",
     ]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const since = new Date();
     since.setDate(since.getDate() - 13);
     const { data, error } = await supabaseAdmin
@@ -358,7 +358,7 @@ export const loadAdminRecentTransactionsServer = createServerFn({ method: "GET" 
       "kyc_officer",
       "moderator",
     ]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data, error } = await supabaseAdmin
       .from("transactions")
       .select("*")
@@ -387,7 +387,7 @@ export const loadAdminRecentSignupsServer = createServerFn({ method: "GET" })
       "kyc_officer",
       "moderator",
     ]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data, error } = await supabaseAdmin
       .from("profiles")
       .select("id, full_name, email, avatar_url, created_at")
@@ -412,7 +412,7 @@ export const listAdminUsersServer = createServerFn({ method: "GET" })
   .validator((data: unknown) => adminSearchSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context, ["admin", "super_admin", "support", "moderator"]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     let query = supabaseAdmin
       .from("profiles")
       .select("*")
@@ -517,7 +517,7 @@ export const reviewDepositServer = createServerFn({ method: "POST" })
   .validator((data: unknown) => adminDepositDecisionSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: result, error } = await supabaseAdmin.rpc("admin_review_deposit", {
       _admin_id: context.userId,
       _deposit_id: data.id,
@@ -549,7 +549,7 @@ export const reviewKycServer = createServerFn({ method: "POST" })
   .validator((data: unknown) => kycReviewSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context, ["admin", "super_admin", "kyc_officer"]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: result, error } = await (supabaseAdmin as any).rpc("admin_review_kyc", {
       _admin_id: context.userId,
       _submission_id: data.id,
@@ -643,7 +643,7 @@ async function debitWallet(
 }
 
 async function importClient() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
   return supabaseAdmin;
 }
 
@@ -1138,7 +1138,7 @@ export const updateTransactionStatusServer = createServerFn({ method: "POST" })
           ? "rejected"
           : data.stage;
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: result, error } = await (supabaseAdmin as any).rpc(
       "settle_exchange_transaction",
       {
@@ -1178,7 +1178,7 @@ export const updateAdminRateServer = createServerFn({ method: "POST" })
     }
 
     const table = data.kind === "crypto" ? "crypto_rates" : "giftcard_rates";
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: updated, error } = await supabaseAdmin
       .from(table)
       .update({ buy_rate: data.buyRate, sell_rate: data.sellRate } as never)
@@ -1242,7 +1242,7 @@ export const setAdminProfileStatusServer = createServerFn({ method: "POST" })
   .validator((data: unknown) => profileStatusSchema.parse(data))
   .handler(async ({ data, context }) => {
     await assertAdminRoles(context, ["admin", "super_admin", "staff_admin", "support"]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { error } = await supabaseAdmin
       .from("profiles")
       .update({ account_status: data.status })
@@ -1292,7 +1292,7 @@ export const listAdminRolesServer = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdminRoles(context, ["admin", "super_admin", "staff_admin", "support"]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data, error } = await supabaseAdmin.from("user_roles").select("user_id, role");
     if (error) throw new Error("Unable to load staff roles");
     return (data ?? []) as { user_id: string; role: string }[];
@@ -1337,7 +1337,7 @@ export const mutateAdminRoleServer = createServerFn({ method: "POST" })
     if (data.userId === context.userId && !data.grant && data.role === "super_admin") {
       throw new Error("Use another super admin to change your own super admin role");
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data: result, error } = await supabaseAdmin.rpc("admin_mutate_role", {
       _admin_id: context.userId,
       _target_user_id: data.userId,
@@ -1367,7 +1367,7 @@ export const loadAdminAuditLogsServer = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdminRoles(context, ["admin", "super_admin", "staff_admin"]);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let db: any = context.supabase; try { const mod = await import("@/integrations/supabase/client.server"); const probe = await mod.db.from("profiles").select("id").limit(1); if (!probe.error) db = mod.supabaseAdmin; } catch {}
     const { data, error } = await supabaseAdmin
       .from("audit_logs")
       .select("*")
