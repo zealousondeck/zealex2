@@ -27,75 +27,159 @@ export const Route = createFileRoute("/_authenticated/admin/rates")({
 
 function downloadRateFlyer(coinList: CryptoRate[], giftList: GiftcardRate[]) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const g2d = canvas.getContext("2d");
-  if (!g2d) return;
+  canvas.width = 1280;
+  canvas.height = 720;
+  const g = canvas.getContext("2d");
+  if (!g) return;
 
-  g2d.fillStyle = "#0A0A0A";
-  g2d.fillRect(0, 0, 1080, 1350);
+  const bg = g.createLinearGradient(0, 0, 1280, 720);
+  bg.addColorStop(0, "#FBF8F1");
+  bg.addColorStop(0.55, "#F5EFE0");
+  bg.addColorStop(1, "#E8D8B5");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 1280, 720);
 
-  const grad = g2d.createLinearGradient(0, 0, 1080, 0);
-  grad.addColorStop(0, "#F5C860");
-  grad.addColorStop(1, "#8A5A15");
-  g2d.fillStyle = grad;
-  g2d.fillRect(0, 0, 1080, 18);
+  g.fillStyle = "#D9A441";
+  g.beginPath();
+  g.arc(72, 62, 22, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#1A120A";
+  g.font = "900 22px sans-serif";
+  g.fillText("Z", 64, 70);
+  g.fillStyle = "#8A5A15";
+  g.font = "800 32px sans-serif";
+  g.fillText("Zealex", 104, 73);
 
-  g2d.fillStyle = "#F5C860";
-  g2d.font = "800 48px sans-serif";
-  g2d.fillText("ZEALEX EXCHANGE", 64, 110);
+  g.textAlign = "center";
+  g.fillStyle = "#0F172A";
+  g.font = "800 46px sans-serif";
+  g.fillText("Market Updates", 640, 118);
 
-  g2d.fillStyle = "#A8A29E";
-  g2d.font = "600 24px sans-serif";
-  const today = new Date().toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  g2d.fillText(`OFFICIAL LIVE RATES  ·  ${today.toUpperCase()}`, 64, 155);
+  const now = new Date();
+  const datePart = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
+  const timePart = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+  g.fillStyle = "#475569";
+  g.font = "700 18px sans-serif";
+  g.fillText(`${datePart}, ${timePart} WAT`, 640, 154);
+  g.textAlign = "left";
 
-  g2d.fillStyle = "#F5C860";
-  g2d.font = "800 26px sans-serif";
-  g2d.fillText("CRYPTOCURRENCY RATES (NGN)", 64, 235);
+  const usdtRow = coinList.find((c) => c.symbol.toUpperCase() === "USDT");
+  const usdtNgn = Number(usdtRow?.buy_rate || 1580);
+  const usdtGhs = Math.round((usdtNgn / 104) * 100) / 100;
 
-  let rowY = 265;
-  for (const item of coinList.filter((x) => x.is_active).slice(0, 5)) {
-    g2d.fillStyle = "#171717";
-    g2d.fillRect(64, rowY, 952, 74);
-    g2d.fillStyle = "#FFFFFF";
-    g2d.font = "700 28px sans-serif";
-    g2d.fillText(`${item.name} (${item.symbol})`, 92, rowY + 47);
-    g2d.fillStyle = "#F5C860";
-    g2d.textAlign = "right";
-    g2d.fillText(nairaFormatter.format(Number(item.buy_rate || 0)), 988, rowY + 47);
-    g2d.textAlign = "left";
-    rowY += 88;
+  const hdrGrad = g.createLinearGradient(92, 198, 512, 198);
+  hdrGrad.addColorStop(0, "#B88328");
+  hdrGrad.addColorStop(1, "#7A4B0F");
+
+  g.fillStyle = "#FFFFFF";
+  g.fillRect(92, 198, 420, 148);
+  g.strokeStyle = "#E2D6BA";
+  g.lineWidth = 1.5;
+  g.strokeRect(92, 198, 420, 148);
+  g.fillStyle = hdrGrad;
+  g.fillRect(92, 198, 420, 44);
+  g.fillStyle = "#FFFFFF";
+  g.font = "700 19px sans-serif";
+  g.textAlign = "center";
+  g.fillText("USDT Rates", 302, 227);
+  g.textAlign = "left";
+
+  g.fillStyle = "#008751";
+  g.fillRect(142, 260, 10, 18);
+  g.fillStyle = "#FFFFFF";
+  g.fillRect(152, 260, 10, 18);
+  g.fillStyle = "#008751";
+  g.fillRect(162, 260, 10, 18);
+  g.fillStyle = "#0F172A";
+  g.font = "700 20px sans-serif";
+  g.fillText("NGN:", 198, 276);
+  g.fillText(nairaFormatter.format(usdtNgn), 305, 276);
+
+  g.fillStyle = "#CE1126";
+  g.fillRect(142, 310, 30, 6);
+  g.fillStyle = "#FCD116";
+  g.fillRect(142, 316, 30, 6);
+  g.fillStyle = "#006B3F";
+  g.fillRect(142, 322, 30, 6);
+  g.fillStyle = "#0F172A";
+  g.fillText("GHS:", 198, 326);
+  g.fillText(`GH₵ ${usdtGhs.toFixed(2)}`, 305, 326);
+
+  const activeCards = giftList.filter((item) => item.is_active).slice(0, 2);
+  if (activeCards.length > 0) {
+    g.fillStyle = "#FFFFFF";
+    g.fillRect(92, 368, 420, 148);
+    g.strokeStyle = "#E2D6BA";
+    g.strokeRect(92, 368, 420, 148);
+    g.fillStyle = hdrGrad;
+    g.fillRect(92, 368, 420, 44);
+    g.fillStyle = "#FFFFFF";
+    g.textAlign = "center";
+    g.fillText("Top Gift Cards ($100+)", 302, 397);
+    g.textAlign = "left";
+    activeCards.forEach((gc, idx) => {
+      const y = 444 + idx * 50;
+      g.fillStyle = "#0F172A";
+      g.font = "700 18px sans-serif";
+      g.fillText(gc.brand.slice(0, 14), 124, y);
+      g.fillStyle = "#8A5A15";
+      g.fillText(`${nairaFormatter.format(Number(gc.buy_rate || 0))}/$`, 315, y);
+    });
   }
 
-  rowY += 30;
-  g2d.fillStyle = "#F5C860";
-  g2d.font = "800 26px sans-serif";
-  g2d.fillText("TOP GIFT CARD RATES (PER $1)", 64, rowY);
-  rowY += 30;
+  const coins = coinList.filter((c) => c.is_active && c.symbol.toUpperCase() !== "USDT").slice(0, 5);
+  const tableH = 44 + Math.max(coins.length, 1) * 54;
+  g.fillStyle = "#FFFFFF";
+  g.fillRect(558, 198, 630, tableH);
+  g.strokeStyle = "#E2D6BA";
+  g.strokeRect(558, 198, 630, tableH);
+  g.fillStyle = hdrGrad;
+  g.fillRect(558, 198, 630, 44);
+  g.fillStyle = "#FFFFFF";
+  g.font = "700 19px sans-serif";
+  g.textAlign = "center";
+  g.fillText("Crypto Rates (NGN)", 873, 227);
+  g.textAlign = "left";
 
-  for (const card of giftList.filter((x) => x.is_active).slice(0, 5)) {
-    g2d.fillStyle = "#171717";
-    g2d.fillRect(64, rowY, 952, 74);
-    g2d.fillStyle = "#FFFFFF";
-    g2d.font = "700 28px sans-serif";
-    g2d.fillText(`${card.brand} (${card.currency})`, 92, rowY + 47);
-    g2d.fillStyle = "#F5C860";
-    g2d.textAlign = "right";
-    g2d.fillText(`${nairaFormatter.format(Number(card.buy_rate || 0))}/$`, 988, rowY + 47);
-    g2d.textAlign = "left";
-    rowY += 88;
-  }
+  coins.forEach((c, idx) => {
+    const rowTop = 242 + idx * 54;
+    g.fillStyle = "#D9A441";
+    g.beginPath();
+    g.arc(614, rowTop + 27, 15, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#1A120A";
+    g.font = "800 14px sans-serif";
+    g.textAlign = "center";
+    g.fillText(c.symbol.slice(0, 3), 614, rowTop + 32);
+    g.textAlign = "left";
 
-  g2d.fillStyle = "#D4AF37";
-  g2d.font = "700 26px sans-serif";
-  g2d.fillText("Instant Naira Payouts  ·  https://zealexexchange.com", 64, 1275);
-  g2d.fillStyle = "#78716C";
-  g2d.font = "500 20px sans-serif";
-  g2d.fillText("Operated by Jinfson Enterprises (RC 8786365)", 64, 1312);
+    g.fillStyle = "#0F172A";
+    g.font = "700 20px sans-serif";
+    g.fillText(`${c.symbol}:`, 654, rowTop + 34);
+    g.fillText(nairaFormatter.format(Number(c.buy_rate || 0)), 775, rowTop + 34);
+
+    const chg = Number(c.change_24h || 0);
+    const up = chg >= 0;
+    g.fillStyle = up ? "#16A34A" : "#DC2626";
+    g.font = "700 18px sans-serif";
+    g.fillText(`${up ? "▲" : "▼"} ${Math.abs(chg).toFixed(2)}%`, 1035, rowTop + 34);
+  });
+
+  g.fillStyle = "rgba(255, 255, 255, 0.9)";
+  g.fillRect(210, 588, 860, 74);
+  g.strokeStyle = "#D9A441";
+  g.strokeRect(210, 588, 860, 74);
+  g.textAlign = "center";
+  g.fillStyle = "#1E293B";
+  g.font = "600 16px sans-serif";
+  g.fillText("Trade USDT, Bitcoin, Gift Cards & Digital Services with instant Naira payouts on zealexexchange.com", 640, 620);
+  g.fillStyle = "#7A4B0F";
+  g.font = "700 14px sans-serif";
+  g.fillText("Owned & operated by Jinfson Enterprises (RC 8786365)", 640, 646);
+  g.textAlign = "left";
 
   const link = document.createElement("a");
-  link.download = `zealex-rates-${new Date().toISOString().slice(0, 10)}.png`;
+  link.download = `zealex-market-updates-${now.toISOString().slice(0, 10)}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

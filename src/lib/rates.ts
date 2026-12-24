@@ -57,11 +57,9 @@ export function useUpsertCryptoRate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (row: Partial<CryptoRate> & { symbol: string; name: string }) => {
-      const { data, error } = await supabase
-        .from(CRYPTO)
-        .upsert(row as any, { onConflict: "symbol" })
-        .select()
-        .maybeSingle();
+      const { data, error } = row.id
+        ? await supabase.from(CRYPTO).update(row as any).eq("id", row.id).select().maybeSingle()
+        : await supabase.from(CRYPTO).insert(row as any).select().maybeSingle();
       if (error) throw error;
       await logAudit("rate.crypto.upsert", "crypto_rates", (data as any)?.id, row);
       return data;

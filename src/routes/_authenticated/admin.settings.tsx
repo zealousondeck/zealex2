@@ -37,7 +37,7 @@ function SettingsPage() {
   const { data, isLoading } = useAppSettings();
   const update = useUpdateSetting();
   const [form, setForm] = useState<Record<string, string>>({});
-  const [maintenance, setMaintenance] = useState(false); const [launchEnabled, setLaunchEnabled] = useState(true); const [launchTarget, setLaunchTarget] = useState("2026-12-25T00:00"); const [maintEnd, setMaintEnd] = useState(""); const [providers, setProviders] = useState({ christmas_cap: true, sell_crypto: false, buy_crypto: true, sell_giftcard: true, buy_giftcard: true, paystack: true, korapay: true, flutterwave: true, didit: true, eisy: true, zendit: true, blockradar: true, busha: true, quidax: true, sogo: false, sogo_crypto: false, sogo_giftcard: true, bitrefill: false, dojah: false }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
+  const [maintenance, setMaintenance] = useState(false); const [launchEnabled, setLaunchEnabled] = useState(true); const [launchTarget, setLaunchTarget] = useState("2026-12-25T00:00"); const [maintEnd, setMaintEnd] = useState(""); const [providers, setProviders] = useState({ christmas_cap: true, sell_crypto: false, buy_crypto: true, sell_giftcard: true, buy_giftcard: true, paystack: true, korapay: true, flutterwave: true, didit: true, eisy: true, zendit: true, blockradar: true, busha: true, quidax: true, sogo: false, sogo_crypto: false, sogo_giftcard: true, service_bills: true, service_esim: true, service_cards: true, service_rmb: false, bitrefill: false, dojah: false }); const [countryServices, setCountryServices] = useState(DEFAULT_COUNTRY_SERVICES);
   const [facts, setFacts] = useState<Fact[]>([]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ function SettingsPage() {
     const f: Record<string, string> = {};
     for (const field of FIELDS) f[field.key] = String(data[field.key] ?? "");
     setForm(f);
-    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ christmas_cap: pt.christmas_cap !== false, sell_crypto: Boolean(pt.sell_crypto), buy_crypto: pt.buy_crypto !== false, sell_giftcard: pt.sell_giftcard !== false, buy_giftcard: pt.buy_giftcard !== false, paystack: pt.paystack !== false, korapay: pt.korapay !== false, flutterwave: pt.flutterwave !== false, didit: pt.didit !== false, eisy: pt.eisy !== false, zendit: pt.zendit !== false, blockradar: pt.blockradar !== false, busha: pt.busha !== false, quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), sogo_crypto: Boolean(pt.sogo_crypto ?? pt.sogo), sogo_giftcard: pt.sogo_giftcard !== false && (pt.sogo_giftcard === true || pt.sogo !== false), bitrefill: Boolean(pt.bitrefill), dojah: Boolean(pt.dojah) }); setLaunchEnabled(pt.launch_countdown_enabled !== false); if (pt.launch_countdown_target) setLaunchTarget(String(pt.launch_countdown_target).slice(0, 16)); if (pt.maintenance_end_at) setMaintEnd(String(pt.maintenance_end_at).slice(0, 16)); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
+    setMaintenance(Boolean(data.maintenance_mode)); const pt = (data.provider_toggles ?? {}) as Record<string, unknown>; setProviders({ christmas_cap: pt.christmas_cap !== false, sell_crypto: Boolean(pt.sell_crypto), buy_crypto: pt.buy_crypto !== false, sell_giftcard: pt.sell_giftcard !== false, buy_giftcard: pt.buy_giftcard !== false, paystack: pt.paystack !== false, korapay: pt.korapay !== false, flutterwave: pt.flutterwave !== false, didit: pt.didit !== false, eisy: pt.eisy !== false, zendit: pt.zendit !== false, blockradar: pt.blockradar !== false, busha: pt.busha !== false, quidax: pt.quidax !== false, sogo: Boolean(pt.sogo), sogo_crypto: Boolean(pt.sogo_crypto ?? pt.sogo), service_bills: pt.service_bills !== false, service_esim: pt.service_esim !== false, service_cards: pt.service_cards !== false, service_rmb: Boolean(pt.service_rmb), sogo_giftcard: pt.sogo_giftcard !== false && (pt.sogo_giftcard === true || pt.sogo !== false), bitrefill: Boolean(pt.bitrefill), dojah: Boolean(pt.dojah) }); setLaunchEnabled(pt.launch_countdown_enabled !== false); if (pt.launch_countdown_target) setLaunchTarget(String(pt.launch_countdown_target).slice(0, 16)); if (pt.maintenance_end_at) setMaintEnd(String(pt.maintenance_end_at).slice(0, 16)); const cs = (data.country_services ?? {}) as Record<string, Record<string, boolean>>; setCountryServices({ NG: { ...DEFAULT_COUNTRY_SERVICES.NG, ...cs.NG }, GH: { ...DEFAULT_COUNTRY_SERVICES.GH, ...cs.GH }, KE: { ...DEFAULT_COUNTRY_SERVICES.KE, ...cs.KE }, ZA: { ...DEFAULT_COUNTRY_SERVICES.ZA, ...cs.ZA }, CI: { ...DEFAULT_COUNTRY_SERVICES.CI, ...cs.CI } });
     const raw = data.assistant_facts;
     if (Array.isArray(raw)) {
       setFacts(
@@ -177,6 +177,34 @@ function SettingsPage() {
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Bills &amp; Utility Payments</p>
+                    <p className="text-[11px] text-muted-foreground">Airtime, Data, Power, TV &amp; Sports</p>
+                  </div>
+                  <Switch checked={providers.service_bills} onCheckedChange={(v) => setProviders((p) => ({ ...p, service_bills: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Travel eSIMs (QR)</p>
+                    <p className="text-[11px] text-muted-foreground">Global eSIM Data Packages &amp; QR Codes</p>
+                  </div>
+                  <Switch checked={providers.service_esim} onCheckedChange={(v) => setProviders((p) => ({ ...p, service_esim: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Virtual Dollar Card</p>
+                    <p className="text-[11px] text-muted-foreground">USD Visa &amp; Mastercard Issuance</p>
+                  </div>
+                  <Switch checked={providers.service_cards} onCheckedChange={(v) => setProviders((p) => ({ ...p, service_cards: v }))} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Buy RMB (Coming Soon)</p>
+                    <p className="text-[11px] text-muted-foreground">Alipay / WeChat CNY Supplier Payouts</p>
+                  </div>
+                  <Switch checked={providers.service_rmb} onCheckedChange={(v) => setProviders((p) => ({ ...p, service_rmb: v }))} />
+                </div>
 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Sell Crypto</p><p className="text-[11px] text-muted-foreground">Allow users to submit Sell Crypto orders</p></div><Switch checked={providers.sell_crypto} onCheckedChange={(v) => setProviders((p) => ({ ...p, sell_crypto: v }))} /></div>
 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Buy Crypto</p><p className="text-[11px] text-muted-foreground">Allow users to Buy Crypto with NGN</p></div><Switch checked={providers.buy_crypto} onCheckedChange={(v) => setProviders((p) => ({ ...p, buy_crypto: v }))} /></div>
 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-3"><div><p className="text-sm font-semibold">Sell Gift Cards</p><p className="text-[11px] text-muted-foreground">Allow users to sell gift cards</p></div><Switch checked={providers.sell_giftcard} onCheckedChange={(v) => setProviders((p) => ({ ...p, sell_giftcard: v }))} /></div>
