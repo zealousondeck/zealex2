@@ -205,12 +205,9 @@ export const generateCryptoDepositAddress = createServerFn({ method: "POST" })
 
       
 
-      const { data: rateRow } = await supabaseAdmin
-        .from("crypto_rates")
-        .select("deposit_address, wallet_address")
-        .ilike("symbol", input.asset)
-        .maybeSingle();
-      const manualAddr = String((rateRow as Record<string, unknown> | null)?.deposit_address ?? (rateRow as Record<string, unknown> | null)?.wallet_address ?? "").trim();
+      const { data: wSetting } = await supabaseAdmin.from("app_settings").select("value").eq("key", "deposit_wallets").maybeSingle();
+      const wMap = (wSetting?.value ?? {}) as Record<string, string>;
+      const manualAddr = String(wMap[`${input.asset.toUpperCase()}:${input.network ?? ""}`] ?? Object.entries(wMap).find(([k]) => k.startsWith(`${input.asset.toUpperCase()}:`))?.[1] ?? "").trim();
       if (manualAddr) {
         return { address: manualAddr, providerReference: reference, providerStatus: "active" };
       }
