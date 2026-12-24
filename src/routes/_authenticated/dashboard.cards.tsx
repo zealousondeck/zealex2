@@ -43,7 +43,7 @@ function VirtualDollarCardPage() {
         <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gold-soft text-gold"><CreditCard className="h-5 w-5" /></span>
         <div>
           <h1 className="font-display text-2xl font-extrabold">Virtual Dollar Card</h1>
-          <p className="text-sm text-muted-foreground">Issue USD Visa or Mastercard cards for global online payments.</p>
+          <p className="text-sm text-muted-foreground">Issue USD Visa or Mastercard cards (${cardFeeUsd} creation fee · ₦{cardRateNgn.toLocaleString()}/$).</p>
         </div>
       </div>
       {!enabled ? (

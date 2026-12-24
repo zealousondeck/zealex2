@@ -1,3 +1,4 @@
+import { useAppSettings } from "@/lib/settings";
 import { useKycGate } from "@/lib/giftcard-exchange";
 import { Link } from "@tanstack/react-router";
 import { useTransactionPin } from "@/components/dashboard/TransactionPinGuard";
@@ -81,7 +82,7 @@ function WithdrawPage() {
     },
   });
 
-  const balance = Number(wallet?.balance ?? 0);
+  const { data: appSettings } = useAppSettings(); const pt = (appSettings?.provider_toggles ?? {}) as Record<string, unknown>; const bankFee = Number(pt.withdrawal_bank_fee ?? 50); const balance = Number(wallet?.balance ?? 0);
   const amountNumber = Number(amount) || 0;
 
   const resolveMut = useMutation({
@@ -120,12 +121,12 @@ function WithdrawPage() {
     mutationFn: () =>
       submitFn({
         data: {
-          amount: amountNumber,
+          amount: amountNumber > 0 ? amountNumber + bankFee : 0,
           bankCode,
           bankName,
           accountNumber,
           accountName: (accountName ?? manualName.trim()) || undefined,
-          note: note || undefined,
+          note: [note.trim(), bankFee > 0 ? `Bank charge: NGN ${bankFee}` : ""].filter(Boolean).join(" | ") || undefined,
           saveMethod,
           idempotencyKey: idempotencyKey.current,
         },
@@ -149,7 +150,7 @@ function WithdrawPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not submit withdrawal"),
   });
 
-  const overBalance = amountNumber > balance;
+  const overBalance = (amountNumber > 0 ? amountNumber + bankFee : 0) > balance;
   const confirmedName = accountName ?? (manualMode ? manualName.trim() : "");
   const canSubmit =
     amountNumber > 0 &&
