@@ -236,7 +236,7 @@ const countryBadge = geo ? <span title={geo.name} className="inline-flex items-c
               </DropdownMenuTrigger>
               <DropdownMenuContent align="center" className="w-52 rounded-xl p-1.5">
                 <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">Your workspace</DropdownMenuLabel>
-                {navItems.filter((item) => item.label === "Referrals" || item.label === "Announcements").map((item) => (
+                {navItems.filter((item) => item.label === "Refer & Earn" || item.label === "Announcements").map((item) => (
                   <DropdownMenuItem key={item.to} asChild className="rounded-lg px-3 py-2.5">
                     <Link to={item.to}><item.icon className="h-4 w-4" />{item.label}</Link>
                   </DropdownMenuItem>

@@ -14,6 +14,19 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
 
+const DISPOSABLE_DOMAINS = new Set([
+  "mailinator.com", "tempmail.com", "temp-mail.org", "guerrillamail.com", "guerrillamail.net",
+  "10minutemail.com", "10minutemail.net", "yopmail.com", "yopmail.fr", "throwawaymail.com",
+  "trashmail.com", "fakeinbox.com", "getnada.com", "dispostable.com", "maildrop.cc",
+  "sharklasers.com", "grr.la", "spam4.me", "mintemail.com", "mohmal.com", "emailondeck.com",
+  "trash-mail.com", "mytemp.email", "burnermail.io", "tempail.com", "harakirimail.com"
+]);
+
+function isDisposableEmail(rawEmail: string): boolean {
+  const domain = rawEmail.trim().toLowerCase().split("@")[1] ?? "";
+  return !domain || !domain.includes(".") || DISPOSABLE_DOMAINS.has(domain);
+}
+
 export const Route = createFileRoute("/auth")({
   ssr: false,
   component: AuthPage,
